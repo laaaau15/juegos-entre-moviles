@@ -1,5 +1,5 @@
 /* Personajes para «Quién es quién de famosos».
-   Formato: "Nombre|quién es". Para añadir más, basta con meter líneas nuevas en su grupo. */
+   Formato: "Nombre|quién es" y, si el nombre no lleva a su página de Wikipedia, "Nombre|quién es|Título exacto en es.wikipedia". Para añadir más, basta con meter líneas nuevas en su grupo. */
 window.FAMOSOS = {
   futbol: {
     nombre: "Fútbol", icono: "⚽", color: "#2ec4a0",
@@ -11,7 +11,7 @@ Vinícius Júnior|Futbolista brasileño
 Jude Bellingham|Futbolista inglés
 Lamine Yamal|Futbolista español
 Pedri|Futbolista español
-Rodri|Futbolista español
+Rodri|Futbolista español|Rodrigo Hernández Cascante
 Luka Modrić|Futbolista croata
 Mohamed Salah|Futbolista egipcio
 Robert Lewandowski|Futbolista polaco
@@ -27,7 +27,7 @@ Fernando Torres|Futbolista español
 David Villa|Futbolista español
 Gerard Piqué|Futbolista español
 Carles Puyol|Futbolista español
-Raúl González|Futbolista español
+Raúl González|Futbolista español|Raúl González Blanco
 Zinedine Zidane|Futbolista y entrenador francés
 Ronaldinho|Futbolista brasileño
 Ronaldo Nazário|Futbolista brasileño
@@ -38,14 +38,14 @@ David Beckham|Futbolista inglés
 Thierry Henry|Futbolista francés
 Zlatan Ibrahimović|Futbolista sueco
 Karim Benzema|Futbolista francés
-Luis Suárez|Futbolista uruguayo
+Luis Suárez|Futbolista uruguayo|Luis Suárez Díaz
 Thibaut Courtois|Portero belga
 Manuel Neuer|Portero alemán
 Gianluigi Buffon|Portero italiano
 Pep Guardiola|Entrenador español
 Carlo Ancelotti|Entrenador italiano
 José Mourinho|Entrenador portugués
-Luis de la Fuente|Seleccionador español
+Luis de la Fuente|Seleccionador español|Luis de la Fuente Castillo
 Alexia Putellas|Futbolista española
 Aitana Bonmatí|Futbolista española
 Jenni Hermoso|Futbolista española
@@ -55,13 +55,13 @@ Marta Vieira da Silva|Futbolista brasileña
 Nico Williams|Futbolista español
 Dani Carvajal|Futbolista español
 Álvaro Morata|Futbolista español
-Joaquín Sánchez|Futbolista español
+Joaquín Sánchez|Futbolista español|Joaquín Sánchez Rodríguez
 Kaká|Futbolista brasileño
 Paolo Maldini|Futbolista italiano`,
   },
   musica: {
     nombre: "Música", icono: "🎤", color: "#ff8fb8",
-    lista: `Rosalía|Cantante española
+    lista: `Rosalía|Cantante española|Rosalía (cantante)
 Shakira|Cantante colombiana
 Bad Bunny|Cantante puertorriqueño
 Taylor Swift|Cantante estadounidense
@@ -89,8 +89,8 @@ Enrique Iglesias|Cantante español
 Julio Iglesias|Cantante español
 Alejandro Sanz|Cantante español
 David Bisbal|Cantante español
-Aitana|Cantante española
-Quevedo|Cantante español
+Aitana|Cantante española|Aitana Ocaña
+Quevedo|Cantante español|Quevedo (cantante)
 Lola Índigo|Cantante española
 C. Tangana|Cantante español
 Melendi|Cantante español
@@ -102,8 +102,7 @@ Camarón de la Isla|Cantaor español
 Paco de Lucía|Guitarrista español
 Joaquín Sabina|Cantautor español
 Joan Manuel Serrat|Cantautor español
-Estopa|Dúo de hermanos español
-Amaia|Cantante española
+Amaia|Cantante española|Amaia Romero
 Ana Mena|Cantante española
 Bizarrap|Productor argentino
 Luis Miguel|Cantante mexicano
@@ -171,7 +170,7 @@ Ana Obregón|Actriz y presentadora española
 Arturo Valls|Actor y presentador español
 Ibai Llanos|Streamer español
 El Rubius|Youtuber español
-Chicote|Cocinero y presentador español
+Alberto Chicote|Cocinero y presentador español
 Karlos Arguiñano|Cocinero y presentador español`,
   },
   deporte: {
@@ -185,7 +184,7 @@ Garbiñe Muguruza|Tenista española
 Paula Badosa|Tenista española
 Arantxa Sánchez Vicario|Tenista española
 Fernando Alonso|Piloto de Fórmula 1 español
-Carlos Sainz|Piloto de Fórmula 1 español
+Carlos Sainz Jr.|Piloto de Fórmula 1 español
 Lewis Hamilton|Piloto de Fórmula 1 británico
 Max Verstappen|Piloto de Fórmula 1 neerlandés
 Ayrton Senna|Piloto de Fórmula 1 brasileño
