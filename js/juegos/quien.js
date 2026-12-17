@@ -169,8 +169,10 @@
       const COLS = P.length > 24 ? 5 : 4;
       function frente(p) {
         const f = FOTOS[titulo(p)], g = window.FAMOSOS[p[2]] || {};
-        const img = f ? `<img src="${esc(f.s)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : "";
-        return `<span class="qc-cara" style="--c:${colorDe(p[0])}"><span class="ini">${esc(iniciales(p[0]))}</span>${img}<span class="cat">${g.icono || ""}</span><span class="nom">${esc(p[0])}</span></span>`;
+        const ini = `<span class="ini">${esc(iniciales(p[0]))}</span>`;
+        // con foto no se ponen las iniciales; si la foto no carga, se cambian por ellas
+        const img = f ? `<img src="${esc(f.s)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='${ini.replace(/"/g, "&quot;")}'">` : ini;
+        return `<span class="qc-cara" style="--c:${colorDe(p[0])}">${img}<span class="cat">${g.icono || ""}</span><span class="nom">${esc(p[0])}</span></span>`;
       }
       function carta(p, i, fija) {
         const baja = !fija && S.bajadas[i];
