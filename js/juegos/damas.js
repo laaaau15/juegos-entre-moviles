@@ -92,6 +92,7 @@
     icono: "👑",
     color: "linear-gradient(140deg,#c9865a,#7a4fdb)",
     desc: "Reglas españolas: comer es obligatorio.",
+    reglas: ["Cada uno tiene 12 fichas en las casillas oscuras. Se juega solo por las oscuras, en diagonal.", "Las fichas normales avanzan <b>una casilla en diagonal hacia delante</b>.", "Para <b>comer</b>, salta por encima de una ficha del otro que tengas al lado en diagonal (hacia delante) si detrás hay hueco. Si después puedes seguir saltando, sigues en la misma jugada.", "<b>Comer es obligatorio</b>, y si hay varias formas, hay que elegir la que coma más fichas. Las fichas que pueden comer parpadean.", "Si una ficha llega a la última fila, se corona y es <b>dama 👑</b>: se mueve y come en diagonal a cualquier distancia, hacia delante y hacia atrás.", "Toca tu ficha y luego la casilla amarilla adonde quieres ir. Gana quien deje al otro sin fichas o sin poder moverse."],
     iniciar(ctx) {
       let sel = null;
       return App.turnos(ctx, {

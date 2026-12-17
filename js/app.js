@@ -25,6 +25,7 @@
   let sala = null;   // Conexion.Sala
   let actual = null; // {juego, partida, ctx, desmontar}
   let pantalla = "";
+  let ayudaDe = null; // juego en curso, para el botón ❓
   let ultimaPartida = null; // la última partida que ha visto este móvil (para resolver elecciones simultáneas)
 
   /* ---------- utilidades para los juegos ---------- */
@@ -102,13 +103,23 @@
       <span class="sala" title="Código de la sala">${esc(sala ? sala.codigo : "")}</span>
       <span class="vs">${ficha(y)}<b>${esc(y.nombre)}</b><span>vs</span>${r ? ficha(r) + `<b>${esc(r.nombre)}</b>` : "<b>…</b>"}
         <span class="punto ${r ? (pres ? "si" : "no") : ""}" title="${pres ? "Conectado" : "Sin conexión"}"></span></span>
+      ${ayudaDe ? `<button class="btn mini" id="b-ayuda" aria-label="Cómo se juega">❓</button>` : ""}
       <button class="btn mini" id="b-menu" aria-label="Opciones">☰</button></div>`;
   }
   function refrescarBarra() {
     const b = document.querySelector(".barra");
     if (b) { b.outerHTML = barra(); enlazarBarra(); }
   }
+  function reglasHTML(j) {
+    return `<ol class="reglas">${(j.reglas || []).map((r) => `<li><span>${r}</span></li>`).join("")}</ol>`;
+  }
+  function mostrarReglas(j) {
+    LS.set("jm_reglas_" + j.id, 1);
+    return dialogo(`<h3>${j.icono} Cómo se juega a ${esc(j.nombre)}</h3>${reglasHTML(j)}`, [{ txt: "¡Entendido!", valor: 1, clase: "tomate" }]);
+  }
   function enlazarBarra() {
+    const ay = document.getElementById("b-ayuda");
+    if (ay && ayudaDe) ay.onclick = () => mostrarReglas(ayudaDe);
     const b = document.getElementById("b-menu");
     if (!b) return;
     b.onclick = async () => {
@@ -248,6 +259,7 @@
   }
 
   function irMenu() {
+    ayudaDe = null;
     if (actual) { try { actual.desmontar && actual.desmontar(); } catch (e) {} actual = null; }
     if (sala) LS.del("jm_partida_" + sala.codigo);
     if (sala && !sala.rival) return pantallaEspera(sala.codigo);
@@ -268,7 +280,7 @@
     const j = JUEGOS.find((x) => x.id === id);
     if (!j) return;
     let op = opcionesPrevias;
-    if (!op && j.opciones && j.opciones.length) {
+    if (!op && ((j.opciones && j.opciones.length) || (j.reglas && j.reglas.length))) {
       op = await pedirOpciones(j);
       if (!op) return;
     }
@@ -283,16 +295,19 @@
   function pedirOpciones(j) {
     return new Promise((res) => {
       const sel = {};
-      j.opciones.forEach((o) => (sel[o.id] = LS.get("jm_op_" + j.id + "_" + o.id, o.valores[0][0])));
+      const ops = j.opciones || [];
+      ops.forEach((o) => (sel[o.id] = LS.get("jm_op_" + j.id + "_" + o.id, o.valores[0][0])));
+      if (j.reglas) LS.set("jm_reglas_" + j.id, 1);
       pintar("opciones", `${barra()}
         <h2 class="titulo-menu">${j.icono} ${esc(j.nombre)}</h2>
-        <div class="col">${j.opciones.map((o) => `<div class="tarjeta"><h3>${esc(o.nombre)}</h3><div class="chips" data-o="${o.id}">${o.valores
+        ${j.reglas ? `<div class="tarjeta" style="margin-bottom:12px"><h3>📖 Cómo se juega</h3>${reglasHTML(j)}</div>` : ""}
+        <div class="col">${ops.map((o) => `<div class="tarjeta"><h3>${esc(o.nombre)}</h3><div class="chips" data-o="${o.id}">${o.valores
           .map(([v, t]) => `<button class="chip" data-v="${esc(v)}" aria-pressed="${String(sel[o.id]) === String(v)}">${esc(t)}</button>`).join("")}</div></div>`).join("")}</div>
         <div class="crece"></div>
         <div class="col" style="margin-top:18px"><button class="btn grande tomate" id="b-ya">¡A jugar!</button><button class="btn plano blanco-txt" id="b-no">Volver</button></div>`,
         (el) => {
           el.querySelectorAll(".chips").forEach((g) => g.querySelectorAll(".chip").forEach((c) => (c.onclick = () => {
-            const o = j.opciones.find((x) => x.id === g.dataset.o);
+            const o = ops.find((x) => x.id === g.dataset.o);
             const val = o.valores.find(([v]) => String(v) === c.dataset.v)[0];
             sel[o.id] = val; LS.set("jm_op_" + j.id + "_" + o.id, val);
             g.querySelectorAll(".chip").forEach((x) => x.setAttribute("aria-pressed", x === c));
@@ -311,6 +326,7 @@
     const clave = "jm_partida_" + sala.codigo;
     const reg = { juego: d.juego, partida: d.partida, config: d.config, opciones: d.opciones, empieza: d.empieza, estado: reanudando ? d.estado : null };
     LS.set(clave, reg);
+    ayudaDe = j;
     pintar("juego", `${barra()}<section id="juego" class="crece col"></section>`);
     const ctx = {
       el: document.getElementById("juego"),
@@ -334,7 +350,11 @@
     ultimaPartida = d.partida;
     actual = { juego: d.juego, partida: d.partida, ctx, yoElegi: !!yoElegi, t0: Date.now() };
     try { actual.desmontar = j.iniciar(ctx); } catch (e) { console.error(e); aviso("Algo ha fallado al empezar el juego"); }
-    if (!reanudando && !yoElegi) { SONIDO.turno(); vibrar(60); }
+    if (!reanudando && !yoElegi) {
+      SONIDO.turno(); vibrar(60);
+      // la primera vez que le toca un juego, quien no lo eligió ve también cómo se juega
+      if (j.reglas && !LS.get("jm_reglas_" + j.id, 0)) mostrarReglas(j);
+    }
   }
 
   function salir() {

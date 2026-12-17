@@ -99,6 +99,7 @@
     icono: "🚢",
     color: "linear-gradient(140deg,#29b6ff,#4d6bff)",
     desc: "Coloca tus barcos y hunde los del otro.",
+    reglas: ["Cada uno coloca 5 barcos en su mar sin que el otro los vea: de 5, 4, 3, 3 y 2 casillas. Los barcos <b>no pueden tocarse</b>, ni en diagonal.", "Toca un barco para elegirlo, tócalo otra vez para girarlo y toca el agua para moverlo. O dale a «Al azar».", "Por turnos, dispara tocando una casilla del mar del otro: <b>agua</b>, <b>tocado</b> o <b>hundido</b>.", "Si das a un barco, <b>vuelves a disparar</b>. Si cae en el agua, le toca al otro.", "Gana quien hunda primero toda la flota del otro."],
     preparar() { return {}; },
 
     iniciar(ctx) {

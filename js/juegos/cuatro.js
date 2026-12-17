@@ -38,6 +38,7 @@
     icono: "🔴",
     color: "linear-gradient(140deg,#4d7cff,#7a4fdb)",
     desc: "Suelta fichas y junta cuatro en línea.",
+    reglas: ["Por turnos, toca una columna y tu ficha cae hasta abajo del todo.", "Gana quien junte primero <b>4 fichas suyas seguidas</b>: en horizontal, en vertical o en diagonal.", "Truco: además de hacer tu línea, fíjate en la del otro y tápala a tiempo.", "Si se llena el tablero sin 4 en línea, es empate."],
     iniciar(ctx) {
       return App.turnos(ctx, {
         fichas: ['<span style="width:22px;height:22px;border-radius:50%;background:#ff4f6d;display:inline-block;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)"></span>',

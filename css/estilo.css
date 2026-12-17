@@ -133,3 +133,9 @@ input.codigo{text-transform:uppercase;letter-spacing:.35em;text-align:center;fon
 .fin .emoji-fin{font-size:4.5rem;line-height:1;animation:flota 2s ease-in-out infinite}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- cómo se juega ---------- */
+.reglas{margin:4px 0 0;padding-left:0;list-style:none;counter-reset:r;display:flex;flex-direction:column;gap:9px;font-size:.95rem;line-height:1.3}
+.reglas li{counter-increment:r;display:flex;gap:10px;align-items:flex-start}
+.reglas li::before{content:counter(r);flex:none;width:24px;height:24px;border-radius:50%;background:var(--lila);color:#fff;font-weight:800;font-size:.8rem;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.velo .tarjeta{max-height:88vh;overflow:auto}

@@ -25,6 +25,7 @@
     icono: "🔲",
     color: "linear-gradient(140deg,#1fd1a5,#4d7cff)",
     desc: "Traza rayas, cierra cajas y quédatelas.",
+    reglas: ["Por turnos, toca entre dos puntos vecinos para trazar una raya.", "Si con tu raya cierras los 4 lados de una caja, la caja es tuya (se pinta de tu color) y <b>vuelves a jugar</b>.", "Cuidado con poner el tercer lado de una caja: el otro la cerrará.", "Cuando no quedan rayas, gana quien tenga <b>más cajas</b>."],
     opciones: [{ id: "n", nombre: "Tamaño", valores: [[4, "4×4 (rápida)"], [5, "5×5"], [6, "6×6 (larga)"]] }],
     preparar(op) { return { n: +op.n || 5 }; },
     iniciar(ctx) {

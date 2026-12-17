@@ -45,6 +45,7 @@
     icono: "⚫",
     color: "linear-gradient(140deg,#0f9c7a,#2a1b3d)",
     desc: "Encierra las fichas del otro y dales la vuelta.",
+    reglas: ["Empiezan 4 fichas en el centro. Las negras empiezan.", "Pon tu ficha de forma que <b>encierres en línea recta</b> (horizontal, vertical o diagonal) fichas del otro entre la nueva y otra tuya.", "Todas las fichas encerradas <b>se dan la vuelta</b> y pasan a ser tuyas.", "Solo puedes poner donde encierres algo: esas casillas brillan. Si no puedes, pasa el turno solo.", "Cuando nadie puede jugar, gana quien tenga <b>más fichas</b>."],
     iniciar(ctx) {
       return App.turnos(ctx, {
         fichas: ['<span style="width:22px;height:22px;border-radius:50%;background:#2a1b3d;display:inline-block"></span>',
