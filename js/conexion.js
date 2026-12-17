@@ -44,7 +44,8 @@
       await crypto.subtle.deriveBits({ name: "PBKDF2", salt: TE.encode("juegos-entre-moviles-v1"), iterations: 100000, hash: "SHA-256" }, km, 384)
     );
     return {
-      tema: "juegosmoviles/v1/" + hex(bits.slice(32, 44)),
+      // mismo prefijo que Cerebritos por si el servidor solo deja ese canal; la huella es distinta
+      tema: "cerebritos/v5/jm" + hex(bits.slice(32, 44)),
       clave: await crypto.subtle.importKey("raw", bits.slice(0, 32), "AES-GCM", false, ["encrypt", "decrypt"]),
     };
   }
