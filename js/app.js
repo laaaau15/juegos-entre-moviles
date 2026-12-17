@@ -17,9 +17,9 @@
   const JUEGOS = [];
   // Los que vendrán (se van activando a medida que se programan)
   const PRONTO = [
-    ["🤔", "¿Qué tengo en el coco?"], ["🔤", "Palabras en el tablero"], ["🔴", "4 en raya"], ["♟️", "Ajedrez"],
-    ["🎲", "Parchís"], ["🪿", "La oca"], ["⚫", "Damas"], ["🎲", "Mentiroso con dados"], ["🃏", "Cartas españolas"],
-    ["🌈", "Cartas de colores"], ["🔲", "Puntos y cajas"], ["🔷", "Hex y reversi"],
+    ["🤔", "¿Qué tengo en el coco?"], ["🔤", "Palabras en el tablero"], ["♟️", "Ajedrez"],
+    ["🎲", "Parchís"], ["🪿", "La oca"], ["🎲", "Mentiroso con dados"], ["🃏", "Cartas españolas"],
+    ["🌈", "Cartas de colores"], ["🔷", "Hex"],
   ];
 
   let sala = null;   // Conexion.Sala

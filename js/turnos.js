@@ -1,0 +1,133 @@
+/* ============================================================
+   turnos.js — base común para juegos de tablero por turnos
+   (4 en raya, reversi, damas, puntos y cajas…).
+   Los dos móviles aplican las mismas jugadas en el mismo orden,
+   así que los dos tienen siempre el mismo tablero.
+
+   App.turnos(ctx, {
+     inicial()              -> estado nuevo (debe tener turno: 0)
+     aplicar(e, mov, quien) -> aplica la jugada y pone e.turno al que le toca
+     pintar(el, e, api)     -> dibuja el tablero; api = {yo, miTurno, jugar(mov), nombre(i), aviso}
+     fin(e)                 -> null o {ganador: 0|1|-1 (empate), texto}
+     fichas: ["🔴","🟡"]    -> cómo se ve cada jugador (0 = el que empieza)
+     puntos(e)              -> opcional, [p0, p1] para el marcador de la partida
+   })
+   ============================================================ */
+(function () {
+  "use strict";
+  App.util.css("turnos", `
+.t-jug{display:flex;gap:8px;margin-bottom:10px}
+.t-jug>div{flex:1;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.55);border-radius:16px;padding:6px 10px;font-weight:800;min-width:0;transition:background .2s,transform .2s}
+.t-jug>div.activo{background:#fff;box-shadow:0 4px 0 rgba(42,27,61,.15);transform:translateY(-2px)}
+.t-jug .f{font-size:1.4rem;line-height:1;flex:none;display:flex}
+.t-jug .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;font-size:.95rem}
+.t-jug .p{font-size:1.3rem}
+.t-zona{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:0}
+.t-pie{display:flex;justify-content:center;margin-top:10px}
+.t-pie .btn{background:rgba(255,255,255,.6);box-shadow:none;min-height:38px;font-size:.88rem;padding:6px 14px}
+.t-fin{position:fixed;left:0;right:0;bottom:0;padding:0 14px calc(14px + var(--sa-b));z-index:30;display:flex;justify-content:center;animation:subeFin .35s cubic-bezier(.2,1.3,.5,1)}
+.t-fin .tarjeta{max-width:520px;width:100%;text-align:center;padding:14px 16px}
+.t-fin .emoji-fin{font-size:2.6rem}
+.t-fin h2{margin:.1em 0 .2em;font-size:1.5rem}
+@keyframes subeFin{from{transform:translateY(100%)}}
+`);
+
+  App.turnos = function (ctx, cfg) {
+    const esc = ctx.esc;
+    const yo = ctx.empiezoYo ? 0 : 1;
+    const nombres = yo === 0 ? ["Tú", ctx.rival.nombre || "Rival"] : [ctx.rival.nombre || "Rival", "Tú"];
+    let S = ctx.estado || { e: cfg.inicial(), fin: null, n: 0 };
+    const guardar = () => ctx.guardar(S);
+    guardar();
+    let vivo = true;
+
+    function comprobarFin() {
+      if (S.fin) return;
+      const f = cfg.fin(S.e);
+      if (!f) return;
+      const gano = f.ganador === -1 ? null : f.ganador === yo;
+      S.fin = { ...f, gano, marcador: ctx.marcador(gano) };
+      guardar();
+      setTimeout(() => { if (gano === true) { ctx.sonido.gana(); ctx.vibrar([60, 40, 60]); } else if (gano === false) ctx.sonido.pierde(); }, 350);
+    }
+
+    function aplicar(mov, quien) {
+      if (S.fin) return;
+      const antes = S.e.turno;
+      cfg.aplicar(S.e, mov, quien);
+      S.n++;
+      guardar();
+      comprobarFin();
+      pintar();
+      if (!S.fin && S.e.turno === yo && antes !== yo) { ctx.sonido.turno(); ctx.vibrar(40); }
+    }
+
+    const api = {
+      yo,
+      get miTurno() { return !S.fin && S.e.turno === yo; },
+      nombre: (i) => nombres[i],
+      aviso: ctx.aviso,
+      sonido: ctx.sonido,
+      vibrar: ctx.vibrar,
+      esc,
+      jugar(mov) {
+        if (S.fin) return;
+        if (S.e.turno !== yo) { ctx.aviso("Espera tu turno"); return; }
+        ctx.enviar({ t: "mov", mov, n: S.n });
+        aplicar(mov, yo);
+      },
+      refrescar: () => pintar(),
+    };
+
+    function pintar() {
+      if (!vivo) return;
+      const pts = cfg.puntos ? cfg.puntos(S.e) : null;
+      const fichas = cfg.fichas || ["●", "○"];
+      const t = S.fin ? -1 : S.e.turno;
+      const turnoTxt = S.fin ? "Partida terminada" : S.e.turno === yo ? (cfg.textoTurno ? cfg.textoTurno(S.e, true) : "Te toca") : `Le toca a ${esc(nombres[S.e.turno])}`;
+      ctx.el.innerHTML = `
+        <div class="turno ${!S.fin && S.e.turno === yo ? "mio" : "suyo"}">${!S.fin && S.e.turno === yo ? "👉 " : "⏳ "}${turnoTxt}</div>
+        <div class="t-jug">${[0, 1].map((i) => `<div class="${t === i ? "activo" : ""}"><span class="f">${fichas[i]}</span><span class="n">${esc(nombres[i])}</span>${pts ? `<span class="p">${pts[i]}</span>` : ""}</div>`).join("")}</div>
+        <div class="t-zona" id="t-zona"></div>
+        <div class="t-pie">${S.fin ? "" : `<button class="btn mini" id="t-rinde">🏳️ Rendirse</button>`}</div>
+        ${S.fin ? `<div class="t-fin"><div class="tarjeta col" style="gap:8px">
+          <div class="emoji-fin">${S.fin.gano === true ? "🏆" : S.fin.gano === false ? "🙃" : "🤝"}</div>
+          <h2>${S.fin.gano === true ? "¡Has ganado!" : S.fin.gano === false ? `Gana ${esc(nombres[1 - yo])}` : "¡Empate!"}</h2>
+          ${S.fin.texto ? `<p class="peq" style="margin:0">${esc(S.fin.texto)}</p>` : ""}
+          <p class="peq" style="margin:0">Marcador: tú ${S.fin.marcador.yo} · ${esc(nombres[1 - yo])} ${S.fin.marcador.el}</p>
+          <div class="fila"><button class="btn crece" id="t-menu">Otro juego</button><button class="btn tomate crece" id="t-otra">🔁 Revancha</button></div>
+        </div></div>` : ""}`;
+      cfg.pintar(ctx.el.querySelector("#t-zona"), S.e, api);
+      const r = ctx.el.querySelector("#t-rinde");
+      if (r) r.onclick = async () => {
+        if (!(await ctx.confirmar("¿Seguro que te rindes?", "Me rindo", "No"))) return;
+        ctx.enviar({ t: "rinde" });
+        S.fin = { ganador: 1 - yo, texto: "Te has rendido.", gano: false, marcador: ctx.marcador(false) };
+        guardar(); pintar();
+      };
+      const o = ctx.el.querySelector("#t-otra"); if (o) o.onclick = () => ctx.otraVez();
+      const m = ctx.el.querySelector("#t-menu"); if (m) m.onclick = () => ctx.menu();
+    }
+
+    ctx.alRecibir((m) => {
+      if (m.t === "mov") aplicar(m.mov, 1 - yo);
+      else if (m.t === "rinde" && !S.fin) {
+        S.fin = { ganador: yo, texto: `${nombres[1 - yo]} se ha rendido.`, gano: true, marcador: ctx.marcador(true) };
+        guardar(); ctx.sonido.gana(); pintar();
+      }
+    });
+
+    const rd = () => pintar();
+    window.addEventListener("resize", rd);
+    pintar();
+    return () => { vivo = false; window.removeEventListener("resize", rd); };
+  };
+
+  /** Tamaño de un tablero cuadrado que quepa en la pantalla desde el elemento el */
+  App.ladoTablero = function (el, proporcion) {
+    const arriba = el.getBoundingClientRect().top + window.scrollY;
+    const ancho = el.clientWidth || 360;
+    const alto = window.innerHeight - arriba - 70;
+    return Math.max(220, Math.min(ancho, alto / (proporcion || 1)));
+  };
+})();
