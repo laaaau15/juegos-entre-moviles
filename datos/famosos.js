@@ -11,7 +11,6 @@ Vinícius Júnior|Futbolista brasileño
 Jude Bellingham|Futbolista inglés
 Lamine Yamal|Futbolista español
 Pedri|Futbolista español
-Rodri|Futbolista español|Rodrigo Hernández Cascante
 Luka Modrić|Futbolista croata
 Mohamed Salah|Futbolista egipcio
 Robert Lewandowski|Futbolista polaco
@@ -257,7 +256,7 @@ Nelson Mandela|Presidente sudafricano
 Martin Luther King|Activista estadounidense
 Abraham Lincoln|Presidente estadounidense
 Winston Churchill|Primer ministro británico
-Isabel II|Reina del Reino Unido
+Isabel II|Reina del Reino Unido|Isabel II del Reino Unido
 Clara Campoamor|Política española
 Rosalía de Castro|Poeta española
 Antoni Gaudí|Arquitecto español
@@ -265,7 +264,6 @@ Hernán Cortés|Conquistador español
 Juan Sebastián Elcano|Navegante español
 Steve Jobs|Empresario estadounidense
 Bill Gates|Empresario estadounidense
-Amancio Ortega|Empresario español
 Walt Disney|Productor estadounidense
 Coco Chanel|Diseñadora francesa
 Amelia Earhart|Aviadora estadounidense`,

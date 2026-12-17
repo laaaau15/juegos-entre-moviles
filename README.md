@@ -4,7 +4,7 @@ Juegos para dos personas en la misma habitación, cada una con su móvil. Sin te
 
 ## Juegos
 
-- **Quién es quién de famosos** 🕵️: futbolistas, cantantes, actores, deportistas y personajes históricos. Los dos móviles ven el mismo tablero y cada uno tiene su famoso secreto. Las preguntas se hacen en voz alta; el móvil sirve para bajar caras, pasar el turno y decir «¡Ya lo sé!» (si fallas, pierdes). Los famosos van rotando: no se repiten hasta haber salido los demás.
+- **Quién es quién de famosos** 🕵️: con foto de cada famoso (la imagen principal de su página en la Wikipedia en español, que siempre es libre, de Wikimedia Commons; se piden al empezar y se guardan en el móvil; si no hay foto salen sus iniciales). Futbolistas, cantantes, actores, deportistas y personajes históricos. Los dos móviles ven el mismo tablero y cada uno tiene su famoso secreto. Las preguntas se hacen en voz alta; el móvil sirve para bajar caras, pasar el turno y decir «¡Ya lo sé!» (si fallas, pierdes). Los famosos van rotando: no se repiten hasta haber salido los demás.
 - **Hundir la flota** 🚢: 10×10, cinco barcos (5, 4, 3, 3 y 2) que no pueden tocarse. Si das, vuelves a disparar. Al hundir un barco se marca el agua de alrededor.
 
 Pronto: ¿Qué tengo en el coco?, palabras en el tablero, 4 en raya, ajedrez, parchís, la oca, damas, mentiroso con dados, cartas españolas, cartas de colores, puntos y cajas, hex y reversi.
@@ -18,7 +18,7 @@ Web estática (sin compilar), pensada para GitHub Pages.
 - `js/conexion.js`: **módulo común de conexión**. Sala por código; canal MQTT que es una huella del código y mensajes cifrados con AES-GCM (clave PBKDF2 sacada del código). Se conecta a dos servidores MQTT a la vez y publica en los dos. Cada mensaje va numerado y se reenvía hasta que el otro móvil confirma, así que aguanta recargas y móviles que se duermen.
 - `js/app.js`: pantallas comunes (nombre, crear/unirse, menú de juegos, opciones, marcador) y el arranque de cada juego.
 - `js/juegos/*.js`: **un archivo por juego**. Cada juego se registra con `App.registrar({ id, nombre, icono, color, desc, opciones, preparar, iniciar })`.
-- `datos/famosos.js`: la lista de famosos (una línea `Nombre|quién es` por persona; para añadir más basta con meter líneas).
+- `datos/famosos.js`: la lista de famosos (una línea `Nombre|quién es` por persona; si el nombre no lleva a su página de Wikipedia, se añade `|Título exacto de la página`).
 
 Para probar con otro servidor MQTT: `?broker=wss://servidor/mqtt`.
 
@@ -26,3 +26,4 @@ Para probar con otro servidor MQTT: `?broker=wss://servidor/mqtt`.
 
 - Fuente Bricolage Grotesque (licencia OFL), servida desde la propia web.
 - MQTT.js (MIT).
+- Fotos de los famosos: Wikimedia Commons vía Wikipedia. El autor y la licencia de cada foto salen en el juego, en «📷 Créditos de las fotos».
