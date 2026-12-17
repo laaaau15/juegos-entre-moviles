@@ -75,6 +75,7 @@
   App.registrar({
     id: "diezmil",
     solo: true,
+    jugadores: [2, 4],
     nombre: "10.000",
     icono: "🎲",
     color: "linear-gradient(140deg,#1fd1a5,#4d7cff)",
@@ -99,14 +100,15 @@
         bot: (e, q) => botDiezmil(e, q, meta),
         textoTurno: (e) => (e.fase === "tirar" ? "Te toca tirar" : "Aparta los dados que puntúan"),
         puntos: (e) => e.tot,
-        inicial: () => ({ turno: 0, tot: [0, 0], dados: [], pts: 0, n: 6, fase: "tirar", farkle: false, nt: 0 }),
+        inicial: () => ({ turno: 0, np: ctx.jugadores.length, q: 0, tot: Array(ctx.jugadores.length).fill(0), dados: [], pts: 0, n: 6, fase: "tirar", farkle: false, nt: 0 }),
         aplicar(e, mov, quien) {
           if (e.turno !== quien) return;
+          e.q = quien;
           if (mov.a === "tira" && e.fase === "tirar") {
             if (!Array.isArray(mov.d) || mov.d.length !== e.n) return;
             e.dados = mov.d.map((x) => Math.min(6, Math.max(1, x | 0))); e.nt++;
             e.farkle = false; e.banco = null;
-            if (!hayPuntos(e.dados)) { e.farkle = true; e.perdido = e.pts; e.pts = 0; e.n = 6; e.fase = "tirar"; e.turno = 1 - quien; }
+            if (!hayPuntos(e.dados)) { e.farkle = true; e.perdido = e.pts; e.pts = 0; e.n = 6; e.fase = "tirar"; e.turno = (quien + 1) % e.np; }
             else e.fase = "elegir";
           } else if (mov.a === "guarda" && e.fase === "elegir") {
             const idx = [...new Set(mov.i)].filter((i) => i >= 0 && i < e.dados.length);
@@ -115,12 +117,12 @@
             if (!p) return;
             e.pts += p; e.n -= idx.length;
             if (e.n === 0) { e.n = 6; e.cal = true; } else e.cal = false;
-            if (mov.banca) { e.tot[quien] += e.pts; e.banco = e.pts; e.pts = 0; e.n = 6; e.dados = []; e.fase = "tirar"; e.turno = 1 - quien; }
+            if (mov.banca) { e.tot[quien] += e.pts; e.banco = e.pts; e.pts = 0; e.n = 6; e.dados = []; e.fase = "tirar"; e.turno = (quien + 1) % e.np; }
             else { e.dados = []; e.fase = "tirar"; }
           }
         },
         fin(e) {
-          if (e.tot[0] >= meta || e.tot[1] >= meta) return { ganador: e.tot[0] >= e.tot[1] ? 0 : 1, texto: `Ha llegado a ${fmt(Math.max(...e.tot))} puntos.` };
+          if (e.tot.some((t) => t >= meta)) return { ganador: e.tot.indexOf(Math.max(...e.tot)), texto: `Ha llegado a ${fmt(Math.max(...e.tot))} puntos.` };
           return null;
         },
         pintar(el, e, api) {
@@ -128,7 +130,7 @@
           if (!eligiendo) sel = new Set();
           const nueva = e.nt !== ultVisto; ultVisto = e.nt;
           const v = e.dados;
-          const msg = e.farkle ? `💥 ¡Farkle! ${api.esc(api.nombre(1 - e.turno))} pierde ${fmt(e.perdido || 0)} puntos` : e.banco ? `✅ ${api.esc(api.nombre(1 - e.turno))} se apunta ${fmt(e.banco)}` : e.cal && !v.length ? "🔥 ¡Los 6 dados puntúan! Tira otra vez los 6" : "";
+          const msg = e.farkle ? `💥 ¡Farkle! ${api.esc(api.nombre(e.q))} pierde ${fmt(e.perdido || 0)} puntos` : e.banco ? `✅ ${api.esc(api.nombre(e.q))} se apunta ${fmt(e.banco)}` : e.cal && !v.length ? "🔥 ¡Los 6 dados puntúan! Tira otra vez los 6" : "";
           el.innerHTML = `<div class="dz ${api.miTurno ? "" : "bloq"}">
             <div class="dz-info"><div><small>Acumulado en el turno</small><b id="dz-pts">${fmt(e.pts)}</b></div><div><small>Meta</small><b>${fmt(meta)}</b></div></div>
             <div class="dz-msg ${e.farkle ? "mal" : ""}">${msg}</div>

@@ -26,6 +26,7 @@
   const LETRAS = "ABCDEFGHJKLMNPQRSTUVWXYZ"; // sin I ni O para no confundir
   const LATIDO_MS = 4000;
   const AUSENTE_MS = 13000;
+  const MAX_JUGADORES = 4;
 
   const TE = new TextEncoder(), TD = new TextDecoder();
   const hex = (a) => Array.from(a, (x) => x.toString(16).padStart(2, "0")).join("");
@@ -70,8 +71,8 @@
     constructor(codigo, yo) {
       this.codigo = codigo;
       this.yo = yo;
-      this.rival = null;            // {id, nombre, color}
-      this.rivalVisto = 0;
+      this.otros = {};              // los demás jugadores: id -> {id, nombre, color}
+      this.visto = {};              // id -> última vez que se oyó
       this.clientes = [];
       this.oyentes = {};
       this.k = "jm_sala_" + codigo + "_" + yo.id;
@@ -79,18 +80,24 @@
       this.sal = g.sal || [];      // mensajes enviados sin confirmar [{s,t,d}]
       this.n = g.n || 0;            // último número enviado
       this.rec = g.rec || {};       // último número recibido de cada móvil
-      if (g.rival) this.rival = g.rival;
+      this.acks = g.acks || {};     // último número que ha confirmado cada móvil
+      this.otros = g.otros || (g.rival ? { [g.rival.id]: g.rival } : {});
+      this._pres = {};
       this.cola = Promise.resolve();
     }
     _guardar() {
-      localStorage.setItem(this.k, JSON.stringify({ sal: this.sal.slice(-200), n: this.n, rec: this.rec, rival: this.rival }));
+      localStorage.setItem(this.k, JSON.stringify({ sal: this.sal.slice(-200), n: this.n, rec: this.rec, acks: this.acks, otros: this.otros }));
     }
     on(tipo, fn) { (this.oyentes[tipo] = this.oyentes[tipo] || []).push(fn); return () => this.off(tipo, fn); }
     off(tipo, fn) { const l = this.oyentes[tipo]; if (l) { const i = l.indexOf(fn); if (i >= 0) l.splice(i, 1); } }
     _emitir(tipo, ...a) { (this.oyentes[tipo] || []).slice().forEach((f) => { try { f(...a); } catch (e) { console.error(e); } }); }
 
     get conectado() { return this.clientes.some((c) => c.connected); }
-    get rivalPresente() { return !!this.rival && Date.now() - this.rivalVisto < AUSENTE_MS; }
+    /** El primer otro jugador (para los juegos de dos) */
+    get rival() { const l = Object.values(this.otros); return l[0] || null; }
+    presente(id) { return !!this.otros[id] && Date.now() - (this.visto[id] || 0) < AUSENTE_MS; }
+    get rivales() { return Object.values(this.otros); }
+    get rivalPresente() { return this.rivales.some((o) => this.presente(o.id)); }
 
     async conectar() {
       const c = await claves(this.codigo);
@@ -138,47 +145,58 @@
       this.clientes.forEach((c) => { if (c.connected) try { c.publish(this.tema, b, { qos: 1 }); } catch (e) {} });
     }
     _latido(reenviar) {
-      const ult = this.rival ? this.rec[this.rival.id] || 0 : 0;
-      this._publicar({ de: this.yo.id, hb: 1, yo: this.yo, ack: ult });
+      this._publicar({ de: this.yo.id, hb: 1, yo: this.yo, ack: this.rec });
       if (reenviar) this.sal.forEach((m) => this._publicar({ de: this.yo.id, ...m }));
-      const antes = this._presente;
-      this._presente = this.rivalPresente;
-      if (antes !== this._presente) this._emitir("rival", this.rival, this._presente);
+      this._avisaCambios();
+    }
+    _avisaCambios() {
+      this.rivales.forEach((o) => {
+        const ahora = this.presente(o.id);
+        if (this._pres[o.id] !== ahora) { this._pres[o.id] = ahora; this._emitir("rival", o, ahora); }
+      });
     }
     _recibir(m) {
       if (!m || m.de === this.yo.id) return;
-      // Solo dos jugadores: el primero que aparece se queda la plaza
-      if (this.rival && this.rival.id !== m.de) {
-        if (this.rivalPresente) { if (m.hb) this._publicar({ de: this.yo.id, llena: m.de }); return; }
-        // el rival anterior se fue hace rato: el nuevo ocupa su sitio
-        this.rec = {};
-        this.sal = [];
-        this.rival = null;
+      if (m.llena) { if (m.llena === this.yo.id) this._emitir("llena"); return; }
+      let nuevo = false;
+      if (!this.otros[m.de]) {
+        // Máximo 4 jugadores: si está llena, solo entra quien sustituya a alguien que se fue hace rato
+        if (this.rivales.length >= MAX_JUGADORES - 1) {
+          const ausente = this.rivales.find((o) => !this.presente(o.id));
+          if (!ausente) { if (m.hb) this._publicar({ de: this.yo.id, llena: m.de }); return; }
+          delete this.otros[ausente.id]; delete this.rec[ausente.id]; delete this.acks[ausente.id]; delete this._pres[ausente.id];
+        }
+        this.otros[m.de] = m.yo || { id: m.de, nombre: "Jugador", color: "#999" };
+        this.acks[m.de] = this.n; // lo enviado antes de que llegara no se le debe
+        nuevo = true;
       }
-      if (m.llena === this.yo.id) { this._emitir("llena"); return; }
-      const nuevo = !this.rival;
-      if (m.yo) this.rival = m.yo;
-      if (!this.rival) this.rival = { id: m.de, nombre: "Rival" };
-      const estabaAusente = !this.rivalPresente;
-      this.rivalVisto = Date.now();
+      if (m.yo) this.otros[m.de] = m.yo;
+      const estabaAusente = !this.presente(m.de);
+      this.visto[m.de] = Date.now();
       if (nuevo) { this._guardar(); this._latido(true); }
-      if (nuevo || estabaAusente) { this._presente = true; this._emitir("rival", this.rival, true); if (!nuevo) this._latido(true); }
-      if (m.ack != null) {
-        const antes = this.sal.length;
-        this.sal = this.sal.filter((x) => x.s > m.ack);
-        if (antes !== this.sal.length) this._guardar();
-        // si el otro no tiene lo último, reenviarlo
-        if (m.hb && this.sal.length) this.sal.forEach((x) => this._publicar({ de: this.yo.id, ...x }));
+      this._avisaCambios();
+      if (!nuevo && estabaAusente) this._latido(true);
+      if (m.ack != null && typeof m.ack === "object") {
+        const a = m.ack[this.yo.id];
+        if (a != null) {
+          if (a > (this.acks[m.de] || 0)) this.acks[m.de] = a;
+          const ids = this.rivales.map((o) => o.id);
+          const antes = this.sal.length;
+          this.sal = this.sal.filter((x) => ids.some((id) => (this.acks[id] || 0) < x.s));
+          if (antes !== this.sal.length) this._guardar();
+          // si ese móvil no tiene lo último, reenviárselo
+          if (m.hb) this.sal.filter((x) => x.s > a).forEach((x) => this._publicar({ de: this.yo.id, ...x }));
+        }
       }
       if (m.s != null) {
         const ult = this.rec[m.de] || 0;
         if (m.s > ult) {
           this.rec[m.de] = m.s;
           this._guardar();
-          this._emitir("mensaje", m.t, m.d);
-          this._emitir("t:" + m.t, m.d);
+          this._emitir("mensaje", m.t, m.d, m.de);
+          this._emitir("t:" + m.t, m.d, m.de);
         }
-        this._publicar({ de: this.yo.id, ack: this.rec[m.de] });
+        this._publicar({ de: this.yo.id, ack: { [m.de]: this.rec[m.de] } });
       }
     }
     /** Envía un mensaje fiable al otro móvil */
@@ -196,5 +214,5 @@
     olvidar() { localStorage.removeItem(this.k); }
   }
 
-  window.Conexion = { Sala, codigoNuevo, limpiarCodigo };
+  window.Conexion = { Sala, codigoNuevo, limpiarCodigo, MAX_JUGADORES };
 })();

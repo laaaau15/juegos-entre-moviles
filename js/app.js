@@ -100,7 +100,9 @@
     const y = yo();
     return `<div class="barra">
       <span class="sala" title="Código de la sala">${sala && sala.solo ? "SOLO" : esc(sala ? sala.codigo : "")}</span>
-      <span class="vs">${ficha(y)}<b>${esc(y.nombre)}</b><span>vs</span>${r ? ficha(r) + `<b>${esc(r.nombre)}</b>` : "<b>…</b>"}
+      <span class="vs">${ficha(y)}<b>${esc(y.nombre)}</b>${sala && sala.rivales && sala.rivales.length > 1
+        ? sala.rivales.map((o) => `<span class="ficha-p ${sala.presente(o.id) ? "" : "ausente"}" title="${esc(o.nombre)}">${ficha(o)}</span>`).join("")
+        : `<span>vs</span>${r ? ficha(r) + `<b>${esc(r.nombre)}</b>` : "<b>…</b>"}`}
         ${sala && sala.solo ? "" : `<span class="punto ${r ? (pres ? "si" : "no") : ""}" title="${pres ? "Conectado" : "Sin conexión"}"></span>`}</span>
       ${ayudaDe ? `<button class="btn mini" id="b-ayuda" aria-label="Cómo se juega">❓</button>` : ""}
       <button class="btn mini" id="b-menu" aria-label="Opciones">☰</button></div>`;
@@ -211,16 +213,20 @@
     pintar("conectando", `<div class="crece"></div><div class="centro"><h2><span class="espera">🔌</span> Conectando…</h2></div><div class="crece"></div>`);
     despierto();
     sala = new Conexion.Sala(codigo, yo());
-    sala.on("rival", () => { refrescarBarra(); if (pantalla === "espera" && sala.rivalPresente) { SONIDO.bien(); vibrar(80); irMenu(); } });
+    sala.on("rival", (o, pres) => {
+      refrescarBarra();
+      if (pantalla === "espera" && sala.rivalPresente) { SONIDO.bien(); vibrar(80); irMenu(); }
+      else if (pantalla === "menu") { if (pres && o) aviso(`${o.nombre} se ha unido`); irMenu(); }
+    });
     sala.on("conexion", refrescarBarra);
-    sala.on("llena", () => { aviso("Esa sala ya tiene dos jugadores", 4000); salir(); });
+    sala.on("llena", () => { aviso("Esa sala ya tiene cuatro jugadores", 4000); salir(); });
     sala.on("t:empezar", (d) => {
       // Si los dos eligen a la vez, gana la partida con el identificador menor (los dos móviles deciden lo mismo)
       if (actual && actual.yoElegi && d.previa !== actual.partida && Date.now() - actual.t0 < 6000 && actual.partida < d.partida) return;
       montar(d, false);
     });
-    sala.on("t:menu", () => { if (actual) aviso(`${sala.rival ? sala.rival.nombre : "Tu rival"} ha vuelto al menú`); irMenu(); });
-    sala.on("t:g", (d) => { if (actual && d.p === actual.partida && actual.ctx._fn) actual.ctx._fn(d.d); });
+    sala.on("t:menu", (d, de) => { if (actual) { const o = sala.otros[de]; aviso(`${o ? o.nombre : "Alguien"} ha vuelto al menú`); } irMenu(); });
+    sala.on("t:g", (d, de) => { if (actual && d.p === actual.partida && actual.ctx._fn) actual.ctx._fn(d.d, de); });
 
     // Si había una partida a medias, se monta antes de conectar para no perder mensajes
     const guardada = LS.get("jm_partida_" + codigo, null);
@@ -243,6 +249,7 @@
     sala = {
       codigo: "SOLO", yo: yo(), solo: true, conectado: true, rivalPresente: true,
       rival: { id: "bot", nombre: "Máquina", color: "#8d82a6" },
+      get rivales() { return [this.rival]; }, otros: {}, presente: () => true,
       on() { return () => {}; }, off() {}, enviar() {}, cerrar() {}, olvidar() {},
     };
     despierto();
@@ -256,12 +263,12 @@
       <div class="tarjeta centro">
         <h2>Tu sala</h2>
         <div class="codigo-grande" aria-label="Código ${esc(codigo.split("").join(" "))}">${codigo.split("").map((l) => `<span>${l}</span>`).join("")}</div>
-        <p>Dile a la otra persona que abra la web y escriba este código, o mándale el enlace.</p>
+        <p>Dile a quien quiera jugar (hasta 4 en total) que abra la web y escriba este código, o mándale el enlace.</p>
         <div class="col" style="margin-top:14px">
           <button class="btn menta" id="b-comp">📲 Mandar enlace</button>
         </div>
       </div>
-      <p class="centro lema" style="margin-top:20px"><span class="espera">⏳</span> Esperando a tu rival…</p>
+      <p class="centro lema" style="margin-top:20px"><span class="espera">⏳</span> Esperando a que entre alguien…</p>
       <div class="crece"></div>`,
       (el) => {
         el.querySelector("#b-comp").onclick = async () => {
@@ -277,13 +284,17 @@
     if (actual) { try { actual.desmontar && actual.desmontar(); } catch (e) {} actual = null; }
     if (sala) LS.del("jm_partida_" + sala.codigo);
     if (sala && !sala.rival) return pantallaEspera(sala.codigo);
+    const presentes = sala.solo ? [] : sala.rivales.filter((o) => sala.presente(o.id));
+    const nj = 1 + (sala.solo ? 1 : presentes.length);
+    const cabe = (j) => { const [a, b] = j.jugadores || [2, 2]; return sala.solo ? !!j.solo : nj >= a && nj <= b; };
+    const rango = (j) => { const [a, b] = j.jugadores || [2, 2]; return a === b ? `Para ${a}` : `De ${a} a ${b}`; };
     pintar("menu", `${barra()}
       <h2 class="titulo-menu">¿A qué jugamos?</h2>
       <div class="juegos">
-        ${JUEGOS.filter((j) => !sala.solo || j.solo).map((j) => `<button class="juego" style="background:${j.color}" data-j="${j.id}"><span class="ico">${j.icono}</span><b>${esc(j.nombre)}</b><small>${esc(j.desc)}</small></button>`).join("")}
+        ${JUEGOS.filter(cabe).map((j) => `<button class="juego" style="background:${j.color}" data-j="${j.id}"><span class="ico">${j.icono}</span><b>${esc(j.nombre)}</b><small>${esc(j.desc)}</small></button>`).join("")}
       </div>
-      ${sala.solo && JUEGOS.some((j) => !j.solo) ? `<div class="sub-menu">Para jugar con alguien</div><div class="juegos">${JUEGOS.filter((j) => !j.solo).map((j) => `<div class="juego pronto"><span class="sello">CON ALGUIEN</span><span class="ico">${j.icono}</span><b>${esc(j.nombre)}</b></div>`).join("")}</div>` : ""}
-      ${sala.solo ? "" : `<p class="centro lema" style="font-size:.9rem;margin-top:12px">Lo que elijas empieza también en el móvil de ${esc(sala.rival.nombre)}.</p>`}
+      ${JUEGOS.some((j) => !cabe(j)) ? `<div class="sub-menu">${sala.solo ? "Para jugar con alguien" : `Ahora sois ${nj}: estos piden otro número`}</div><div class="juegos">${JUEGOS.filter((j) => !cabe(j)).map((j) => `<div class="juego pronto"><span class="sello">${sala.solo ? "CON ALGUIEN" : rango(j).toUpperCase()}</span><span class="ico">${j.icono}</span><b>${esc(j.nombre)}</b></div>`).join("")}</div>` : ""}
+      ${sala.solo ? "" : `<p class="centro lema" style="font-size:.9rem;margin-top:12px">Lo que elijas empieza también en ${presentes.length > 1 ? "los otros móviles" : "el móvil de " + esc(sala.rival.nombre)}.</p>`}
       <div class="sub-menu">Muy pronto</div>
       <div class="juegos">
         ${PRONTO.map(([i, n]) => `<div class="juego pronto"><span class="sello">PRONTO</span><span class="ico">${i}</span><b>${esc(n)}</b></div>`).join("")}
@@ -300,9 +311,11 @@
       if (!op) return;
     }
     const partida = Math.random().toString(36).slice(2, 9);
-    const jugadores = [sala.yo.id, sala.rival.id];
-    const config = j.preparar ? j.preparar(op || {}, { yo: sala.yo, rival: sala.rival, jugadores }) : {};
-    const d = { juego: id, partida, previa: ultimaPartida, config, opciones: op || {}, empieza: jugadores[Math.random() < 0.5 ? 0 : 1] };
+    const otros = sala.solo ? [sala.rival] : sala.rivales.filter((o) => sala.presente(o.id));
+    const lista = [sala.yo, ...otros];
+    const jugadores = lista.map((p) => p.id);
+    const config = j.preparar ? j.preparar(op || {}, { yo: sala.yo, rival: sala.rival, jugadores, n: lista.length }) : {};
+    const d = { juego: id, partida, previa: ultimaPartida, config, opciones: op || {}, jugadores, info: lista, empieza: jugadores[Math.floor(Math.random() * jugadores.length)] };
     sala.enviar("empezar", d);
     montar(d, true);
   }
@@ -336,16 +349,21 @@
   /** Monta un juego. d = {juego, partida, config, opciones, empieza, estado?} */
   function montar(d, yoElegi, reanudando) {
     const j = JUEGOS.find((x) => x.id === d.juego);
+    if (d.jugadores && !d.jugadores.includes(sala.yo.id)) return; // esta partida no cuenta conmigo
     if (!j) { aviso("Tu rival ha elegido un juego que este móvil aún no tiene. Recarga la página."); return; }
     if (actual) { try { actual.desmontar && actual.desmontar(); } catch (e) {} }
     const clave = "jm_partida_" + sala.codigo;
-    const reg = { juego: d.juego, partida: d.partida, config: d.config, opciones: d.opciones, empieza: d.empieza, estado: reanudando ? d.estado : null };
+    const reg = { juego: d.juego, partida: d.partida, config: d.config, opciones: d.opciones, empieza: d.empieza, jugadores: d.jugadores, info: d.info, estado: reanudando ? d.estado : null };
     LS.set(clave, reg);
     ayudaDe = j;
     pintar("juego", `${barra()}<section id="juego" class="crece col"></section>`);
     const ctx = {
       el: document.getElementById("juego"),
-      yo: sala.yo, rival: sala.rival || { nombre: "Rival" },
+      yo: sala.yo, rival: (d.info && d.info.find((p) => p.id !== sala.yo.id)) || sala.rival || { nombre: "Rival" },
+      // todos los jugadores en el mismo orden en todos los móviles
+      jugadores: (d.info || [sala.yo, sala.rival]).map((p) => (p.id === sala.yo.id ? sala.yo : p)),
+      yoIdx: Math.max(0, (d.jugadores || [sala.yo.id]).indexOf(sala.yo.id)),
+      empiezaIdx: Math.max(0, (d.jugadores || [d.empieza]).indexOf(d.empieza)),
       config: d.config, opciones: d.opciones || {},
       empiezoYo: d.empieza === sala.yo.id,
       solo: !!sala.solo,
@@ -361,6 +379,12 @@
       guardar: (estado) => { reg.estado = estado; LS.set(clave, reg); },
       otraVez: () => elegir(d.juego, d.opciones),
       menu: () => { sala.enviar("menu", {}); irMenu(); },
+      /** Marcador para varios jugadores: suma una victoria a cada id de la lista; devuelve {id: victorias} */
+      marcadorN: (ganadores) => {
+        const k = "jm_marcn_" + sala.codigo + "_" + d.juego, m = LS.get(k, {});
+        (ganadores || []).forEach((i) => (m[i] = (m[i] || 0) + 1));
+        LS.set(k, m); return m;
+      },
       /** Suma una partida al marcador de esta sala: true = gano yo, false = gana el rival, null = solo leer */
       marcador: (ganoYo) => {
         const k = "jm_marc_" + sala.codigo + "_" + d.juego, m = LS.get(k, { yo: 0, el: 0 });

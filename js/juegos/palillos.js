@@ -35,6 +35,7 @@
   App.registrar({
     id: "palillos",
     solo: true,
+    jugadores: [2, 4],
     nombre: "Palillos",
     icono: "🥢",
     color: "linear-gradient(140deg,#ffc93c,#ff8a5c)",
@@ -55,24 +56,25 @@
         fichas: ["🥢", "🥢"],
         bot: (e) => botPalillos(e.f),
         textoTurno: () => "Te toca: elige palillos",
-        inicial: () => ({ turno: 0, f: base.slice(), ult: null }),
+        inicial: () => ({ turno: 0, np: ctx.jugadores.length, f: base.slice(), ult: null }),
         aplicar(e, mov, quien) {
           if (e.turno !== quien) return;
           const r = mov.r, k = mov.k;
           if (!(r >= 0 && r < e.f.length) || !(k >= 1 && k <= e.f[r])) return;
-          e.f[r] -= k; e.ult = { r, k };
-          e.turno = 1 - quien;
+          e.f[r] -= k; e.ult = { r, k, q: quien };
+          e.turno = (quien + 1) % e.np;
         },
         fin(e) {
           if (e.f.some((x) => x > 0)) return null;
-          return { ganador: e.turno, texto: "El otro se ha llevado el último palillo." };
+          const perdedor = (e.turno + e.np - 1) % e.np;
+          return { ganador: e.np === 2 ? e.turno : -2, ganadores: Array.from({ length: e.np }, (_, i) => i).filter((i) => i !== perdedor), texto: e.np === 2 ? "El otro se ha llevado el último palillo." : "Pierde quien se ha llevado el último palillo." };
         },
         pintar(el, e, api) {
           if (sel && (!api.miTurno || e.f[sel.r] <= sel.i)) sel = null;
           const cuantos = sel ? e.f[sel.r] - sel.i : 0;
           el.innerHTML = `<div class="pl ${api.miTurno ? "" : "bloq"}">${e.f.map((n, r) => `<div class="pl-fila">${Array.from({ length: n }, (_, i) =>
             `<button class="pl-p ${sel && sel.r === r && i >= sel.i ? "sel" : ""}" data-r="${r}" data-i="${i}" aria-label="Palillo"></button>`).join("")}</div>`).join("")}
-            ${e.ult && !sel ? `<p class="lema" style="margin:4px 0 0">${api.esc(api.nombre(1 - e.turno))} quitó ${e.ult.k} de la fila ${e.ult.r + 1}</p>` : ""}
+            ${e.ult && !sel ? `<p class="lema" style="margin:4px 0 0">${api.esc(api.nombre(e.ult.q))} quitó ${e.ult.k} de la fila ${e.ult.r + 1}</p>` : ""}
             <div class="pl-acc">${api.miTurno ? `<button class="btn grande tomate" id="pl-quita" ${cuantos ? "" : "disabled"}>${cuantos ? `Quitar ${cuantos} palillo${cuantos > 1 ? "s" : ""}` : "Toca un palillo"}</button>` : ""}</div></div>`;
           el.querySelectorAll(".pl-p").forEach((b) => (b.onclick = () => {
             if (!api.miTurno) return api.aviso("Espera tu turno");

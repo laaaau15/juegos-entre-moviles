@@ -5,7 +5,7 @@
    ============================================================ */
 (function () {
   "use strict";
-  const COL = ["#ff4f6d", "#4d7cff"];
+  const COL = ["#ff4f6d", "#4d7cff", "#1fb58f", "#ffb300"];
   App.util.css("cajas", `
 .cj{background:#fff;border-radius:22px;box-shadow:0 6px 0 rgba(42,27,61,.15),0 14px 26px rgba(42,27,61,.2);padding:6px;touch-action:manipulation}
 .cj svg{display:block;width:100%;height:auto}
@@ -33,6 +33,7 @@
   App.registrar({
     id: "cajas",
     solo: true,
+    jugadores: [2, 4],
     nombre: "Puntos y cajas",
     icono: "🔲",
     color: "linear-gradient(140deg,#1fd1a5,#4d7cff)",
@@ -44,10 +45,10 @@
       const n = ctx.config.n || 5;
       const ini = (s) => (String(s || "?").trim()[0] || "?").toUpperCase();
       return App.turnos(ctx, {
-        fichas: COL.map((c) => `<span style="width:20px;height:20px;border-radius:6px;background:${c};display:inline-block"></span>`),
+        fichas: COL.slice(0, 2).map((c) => `<span style="width:20px;height:20px;border-radius:6px;background:${c};display:inline-block"></span>`),
         bot: (e) => botCajas(e, n),
         textoTurno: () => "Te toca: traza una raya",
-        puntos: (e) => [0, 1].map((j) => e.cajas.filter((c) => c === j).length),
+        puntos: (e) => Array.from({ length: ctx.jugadores.length }, (_, j) => j).map((j) => e.cajas.filter((c) => c === j).length),
         inicial: () => ({
           turno: 0,
           h: Array.from({ length: n + 1 }, () => Array(n).fill(null)), // rayas horizontales [fila][col]
@@ -66,17 +67,21 @@
             if (e.cajas[i] == null && e.h[r][c] != null && e.h[r + 1][c] != null && e.v[r][c] != null && e.v[r][c + 1] != null) { e.cajas[i] = quien; cerro++; }
           }
           e.cerro = cerro;
-          if (!cerro) e.turno = 1 - quien;
+          if (!cerro) e.turno = (quien + 1) % ctx.jugadores.length;
         },
         fin(e) {
           if (e.cajas.some((c) => c == null)) return null;
-          const a = e.cajas.filter((c) => c === 0).length, b = n * n - a;
-          return { ganador: a === b ? -1 : a > b ? 0 : 1, texto: `${a} cajas contra ${b}.` };
+          const np = ctx.jugadores.length;
+          const cs = Array.from({ length: np }, (_, j) => e.cajas.filter((c) => c === j).length);
+          const mx = Math.max(...cs), tops = cs.map((c, j) => (c === mx ? j : -1)).filter((j) => j >= 0);
+          const texto = cs.join(" - ") + " cajas.";
+          if (np === 2) return { ganador: tops.length === 2 ? -1 : tops[0], texto: `${cs[0]} cajas contra ${cs[1]}.` };
+          return { ganador: tops[0], ganadores: tops, empate: tops.length > 1, texto };
         },
         pintar(el, e, api) {
           const P = 100, M = 22, W = n * P + 2 * M;
           const x = (c) => M + c * P, y = (r) => M + r * P;
-          const nom = [api.nombre(0), api.nombre(1)];
+          const nom = Array.from({ length: api.n }, (_, i) => api.nombre(i));
           const ult = (t, r, c) => e.ult && e.ult.t === t && e.ult.r === r && e.ult.c === c;
           let s = "";
           e.cajas.forEach((j, i) => {
