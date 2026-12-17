@@ -32,8 +32,53 @@
     return null;
   }
 
+  function ia4(g0, yo, prof) {
+    const g = g0.map((c) => c.slice());
+    const ventanas = [];
+    for (let x = 0; x < C; x++) for (let y = 0; y < F; y++) for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1]]) {
+      const l = []; for (let k = 0; k < 4; k++) { const a = x + dx * k, b = y + dy * k; if (a < 0 || b < 0 || a >= C || b >= F) break; l.push([a, b]); }
+      if (l.length === 4) ventanas.push(l);
+    }
+    const val = () => {
+      let s = 0;
+      for (const l of ventanas) {
+        let m = 0, t = 0;
+        for (const [a, b] of l) { const v = g[a][b]; if (v === yo) m++; else if (v != null) t++; }
+        if (m && t) continue;
+        const n = m || t, pt = n === 1 ? 1 : n === 2 ? 6 : n === 3 ? 40 : 0;
+        s += m ? pt : -pt * 1.2;
+      }
+      for (let y = 0; y < F; y++) { if (g[3][y] === yo) s += 3; else if (g[3][y] != null) s -= 3; }
+      return s;
+    };
+    const orden = [3, 2, 4, 1, 5, 0, 6].filter((c) => c < C);
+    function mm(j, d, a, b) {
+      const w = ganadora(g);
+      if (w) return w.v === yo ? 100000 + d : -100000 - d;
+      const ls = orden.filter((c) => g[c][0] == null);
+      if (!ls.length) return 0;
+      if (d === 0) return val();
+      let m = j === yo ? -Infinity : Infinity;
+      for (const c of ls) {
+        const y = g[c].lastIndexOf(null); g[c][y] = j;
+        const v = mm(1 - j, d - 1, a, b);
+        g[c][y] = null;
+        if (j === yo) { m = Math.max(m, v); a = Math.max(a, m); } else { m = Math.min(m, v); b = Math.min(b, m); }
+        if (a >= b) break;
+      }
+      return m;
+    }
+    const ls = orden.filter((c) => g[c][0] == null);
+    return App.ia.mejor(ls, (c) => {
+      const y = g[c].lastIndexOf(null); g[c][y] = yo;
+      const v = mm(1 - yo, prof - 1, -Infinity, Infinity) + Math.random() * 0.5;
+      g[c][y] = null; return v;
+    });
+  }
+
   App.registrar({
     id: "cuatro",
+    solo: true,
     nombre: "4 en raya",
     icono: "🔴",
     color: "linear-gradient(140deg,#4d7cff,#7a4fdb)",
@@ -43,6 +88,7 @@
       return App.turnos(ctx, {
         fichas: ['<span style="width:22px;height:22px;border-radius:50%;background:#ff4f6d;display:inline-block;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)"></span>',
                  '<span style="width:22px;height:22px;border-radius:50%;background:#ffc93c;display:inline-block;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)"></span>'],
+        bot: (e, q) => ({ c: ia4(e.g, q, 4) }),
         textoTurno: () => "Te toca: toca una columna",
         inicial: () => ({ turno: 0, g: Array.from({ length: C }, () => Array(F).fill(null)), ult: null }),
         aplicar(e, mov, quien) {

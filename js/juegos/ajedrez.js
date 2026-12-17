@@ -110,8 +110,46 @@
     return ps.length === 0 || (ps.length === 1 && (ps[0][1] === "B" || ps[0][1] === "N"));
   }
 
+  const VAL = { P: 1, N: 3.1, B: 3.2, R: 5, Q: 9, K: 0 };
+  function botAjedrez(e0, q) {
+    const c0 = q === 0 ? "w" : "b";
+    const val = (g) => {
+      let s = 0;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        const p = g[y][x]; if (!p) continue;
+        let v = VAL[p[1]];
+        const cen = 1 - (Math.abs(x - 3.5) + Math.abs(y - 3.5)) / 7;
+        if (p[1] === "P") v += 0.06 * (p[0] === "w" ? 6 - y : y - 1) + 0.05 * cen;
+        else if (p[1] === "N" || p[1] === "B") v += 0.25 * cen;
+        s += p[0] === c0 ? v : -v;
+      }
+      return s;
+    };
+    const piezas = e0.g.flat().filter(Boolean).length;
+    const prof = piezas <= 10 ? 3 : 2;
+    function mm(e, c, d, a, b) {
+      const ls = legales(e, c);
+      if (!ls.length) return enJaque(e.g, c) ? (c === c0 ? -1000 - d : 1000 + d) : 0;
+      if (d === 0) return val(e.g);
+      ls.sort((m1, m2) => (e.g[m2.t[1]][m2.t[0]] ? 1 : 0) - (e.g[m1.t[1]][m1.t[0]] ? 1 : 0));
+      let m = c === c0 ? -Infinity : Infinity;
+      for (const mv of ls) {
+        const s = copia(e); mover(s, mv, "Q");
+        const v = mm(s, otro(c), d - 1, a, b);
+        if (c === c0) { m = Math.max(m, v); a = Math.max(a, m); } else { m = Math.min(m, v); b = Math.min(b, m); }
+        if (a >= b) break;
+      }
+      return m;
+    }
+    const ls = legales(e0, c0);
+    if (!ls.length) return null;
+    const m = App.ia.mejor(ls, (mv) => { const s = copia(e0); mover(s, mv, "Q"); return mm(s, otro(c0), prof - 1, -Infinity, Infinity) + Math.random() * 0.08; });
+    return { f: m.f, t: m.t, co: m.co ? "Q" : undefined };
+  }
+
   App.registrar({
     id: "ajedrez",
+    solo: true,
     nombre: "Ajedrez",
     icono: "♟️",
     color: "linear-gradient(140deg,#e08a5c,#2a1b3d)",
@@ -128,6 +166,7 @@
       let sel = null;
       return App.turnos(ctx, {
         fichas: ['<span style="font-size:1.4rem;color:#fff;text-shadow:0 0 2px #2a1b3d,0 0 2px #2a1b3d">♚</span>', '<span style="font-size:1.4rem;color:#2a1b3d">♚</span>'],
+        bot: (e, q) => botAjedrez(e, q),
         textoTurno: (e) => (enJaque(e.g, e.turno === 0 ? "w" : "b") ? "¡Estás en jaque!" : "Te toca mover"),
         inicial: () => {
           const fila = "RNBQKBNR".split("");

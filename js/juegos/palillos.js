@@ -17,8 +17,24 @@
 .pl-acc{width:100%;max-width:420px;margin-top:6px}
 `);
 
+  /** Máquina: estrategia del Nim «el que coge el último pierde» (a veces se despista) */
+  function botPalillos(f) {
+    const todas = [];
+    f.forEach((n, r) => { for (let k = 1; k <= n; k++) todas.push({ r, k }); });
+    if (Math.random() < 0.18) return App.ia.azar(todas);
+    const grandes = f.filter((x) => x > 1).length, unos = f.filter((x) => x === 1).length;
+    const buenas = todas.filter((m) => {
+      const g = f.slice(); g[m.r] -= m.k;
+      const gr = g.filter((x) => x > 1).length, un = g.filter((x) => x === 1).length;
+      if (gr === 0) return un % 2 === 1;
+      return g.reduce((a, b) => a ^ b, 0) === 0;
+    });
+    return buenas.length ? App.ia.azar(buenas) : App.ia.azar(todas);
+  }
+
   App.registrar({
     id: "palillos",
+    solo: true,
     nombre: "Palillos",
     icono: "🥢",
     color: "linear-gradient(140deg,#ffc93c,#ff8a5c)",
@@ -37,6 +53,7 @@
       let sel = null; // {r, i}: se marcan los palillos de la fila r desde el i hasta el final
       return App.turnos(ctx, {
         fichas: ["🥢", "🥢"],
+        bot: (e) => botPalillos(e.f),
         textoTurno: () => "Te toca: elige palillos",
         inicial: () => ({ turno: 0, f: base.slice(), ult: null }),
         aplicar(e, mov, quien) {

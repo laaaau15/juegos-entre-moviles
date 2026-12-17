@@ -40,8 +40,48 @@
   const bola = (c, extra) => `<button class="cc-b ${c != null ? "c" : ""} ${extra || ""}" ${c != null ? `style="background:${COL[c]}"` : ""} aria-label="${c != null ? "Color " + (c + 1) : "Vacío"}"></button>`;
   const pegs = (n, b) => `<span class="cc-p">${Array.from({ length: 4 }, (_, i) => `<i class="${i < n ? "n" : i < n + b ? "bl" : ""}"></i>`).join("")}</span>`;
 
+  /** Rival virtual para jugar en solitario: esconde códigos y adivina los tuyos */
+  function parColores(ctx) {
+    const codigos = {}, cuenta = {};
+    let cand = [], ultimo = null, rr = 0, activo = false;
+    const todos = [];
+    for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) for (let c = 0; c < 6; c++) for (let d = 0; d < 6; d++) todos.push([a, b, c, d]);
+    const adivina = () => {
+      if (!activo) return;
+      setTimeout(() => {
+        if (!activo) return;
+        ultimo = cand.length === todos.length ? [0, 0, 1, 1] : App.ia.azar(cand);
+        ctx.emite({ t: "intento", g: ultimo, r: rr });
+      }, 1000);
+    };
+    // rondas en las que esconde la máquina: la 1 si empiezas tú... al revés: si empiezas tú, esconde ella en la 2
+    const miRonda = ctx.empiezoYo ? 2 : 1;
+    codigos[miRonda] = [0, 0, 0, 0].map(() => Math.floor(Math.random() * 6));
+    setTimeout(() => ctx.emite({ t: "listo", r: miRonda }), 500);
+    return {
+      recibe(m) {
+        if (m.t === "intento" && codigos[m.r]) {
+          const p = pistas(codigos[m.r], m.g);
+          cuenta[m.r] = (cuenta[m.r] || 0) + 1;
+          ctx.emite({ t: "pistas", g: m.g, n: p.n, b: p.b, r: m.r });
+          if (p.n === 4 || cuenta[m.r] >= MAX) ctx.emite({ t: "fin", n: p.n === 4 ? cuenta[m.r] : MAX + 1, codigo: codigos[m.r], r: m.r });
+        } else if (m.t === "listo") {
+          // tú has escondido tu código: la máquina intenta adivinarlo
+          rr = m.r; cand = todos.slice(); activo = true; adivina();
+        } else if (m.t === "pistas" && activo) {
+          if (m.n === 4) { activo = false; return; }
+          cand = cand.filter((c) => { const q = pistas(c, m.g); return q.n === m.n && q.b === m.b; });
+          if (!cand.length) { activo = false; return; }
+          adivina();
+        } else if (m.t === "fin") activo = false;
+      },
+    };
+  }
+
   App.registrar({
     id: "colores",
+    solo: true,
+    par: parColores,
     nombre: "Código de colores",
     icono: "🎨",
     color: "linear-gradient(140deg,#a77bff,#ff8fc7)",

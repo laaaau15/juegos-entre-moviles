@@ -86,8 +86,47 @@
   }
   const quedan = (g) => [0, 1].map((j) => g.flat().filter((p) => p && p.j === j).length);
 
+  function simula(g, m, j) {
+    const h = g.map((f) => f.map((p) => (p ? { ...p } : null)));
+    const [x0, y0] = m.path[0], [x1, y1] = m.path[m.path.length - 1];
+    const p = h[y0][x0];
+    h[y0][x0] = null;
+    m.caps.forEach(([a, b]) => (h[b][a] = null));
+    if (!p.d && ((j === 0 && y1 === 0) || (j === 1 && y1 === N - 1))) p.d = true;
+    h[y1][x1] = p;
+    return h;
+  }
+  function botDamas(g0, q) {
+    const val = (g) => {
+      let s = 0;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        const p = g[y][x]; if (!p) continue;
+        const v = p.d ? 3.2 : 1 + 0.06 * (p.j === 0 ? N - 1 - y : y);
+        s += p.j === q ? v : -v;
+      }
+      return s;
+    };
+    function mm(g, j, d, a, b) {
+      const ls = legales(g, j);
+      if (!ls.length) return j === q ? -1000 - d : 1000 + d;
+      if (d === 0) return val(g);
+      let m = j === q ? -Infinity : Infinity;
+      for (const mv of ls) {
+        const v = mm(simula(g, mv, j), 1 - j, d - 1, a, b);
+        if (j === q) { m = Math.max(m, v); a = Math.max(a, m); } else { m = Math.min(m, v); b = Math.min(b, m); }
+        if (a >= b) break;
+      }
+      return m;
+    }
+    const ls = legales(g0, q);
+    if (!ls.length) return null;
+    const m = App.ia.mejor(ls, (mv) => mm(simula(g0, mv, q), 1 - q, 3, -Infinity, Infinity) + Math.random() * 0.2);
+    return { path: m.path, caps: m.caps };
+  }
+
   App.registrar({
     id: "damas",
+    solo: true,
     nombre: "Damas",
     icono: "👑",
     color: "linear-gradient(140deg,#c9865a,#7a4fdb)",
@@ -98,6 +137,7 @@
       return App.turnos(ctx, {
         fichas: ['<span style="width:22px;height:22px;border-radius:50%;background:#ff4f6d;display:inline-block"></span>',
                  '<span style="width:22px;height:22px;border-radius:50%;background:#fff;display:inline-block;box-shadow:inset 0 0 0 2px #ddd"></span>'],
+        bot: (e, q) => botDamas(e.g, q),
         textoTurno: (e) => (legales(e.g, e.turno)[0] || { caps: [] }).caps.length ? "Te toca: ¡tienes que comer!" : "Te toca: mueve una ficha",
         puntos: (e) => quedan(e.g),
         inicial: () => {

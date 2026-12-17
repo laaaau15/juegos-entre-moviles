@@ -39,8 +39,22 @@
   }
   const cuenta = (g) => [0, 1].map((j) => g.flat().filter((v) => v === j).length);
 
+  const PESO = [[100, -20, 10, 5, 5, 10, -20, 100], [-20, -50, -2, -2, -2, -2, -50, -20], [10, -2, 1, 1, 1, 1, -2, 10], [5, -2, 1, 0, 0, 1, -2, 5]];
+  const peso = (x, y) => PESO[Math.min(y, 7 - y)][Math.min(x, 7 - x)];
+  function botReversi(g, q) {
+    return App.ia.mejor(jugadas(g, q), ([x, y]) => {
+      const h = g.map((f) => f.slice());
+      volteos(g, x, y, q).forEach(([a, b]) => (h[b][a] = q));
+      h[y][x] = q;
+      let s = 0;
+      for (let b = 0; b < N; b++) for (let a = 0; a < N; a++) { if (h[b][a] === q) s += peso(a, b); else if (h[b][a] != null) s -= peso(a, b); }
+      return s + 4 * (jugadas(h, q).length - jugadas(h, 1 - q).length) + Math.random() * 3;
+    });
+  }
+
   App.registrar({
     id: "reversi",
+    solo: true,
     nombre: "Reversi",
     icono: "⚫",
     color: "linear-gradient(140deg,#0f9c7a,#2a1b3d)",
@@ -50,6 +64,7 @@
       return App.turnos(ctx, {
         fichas: ['<span style="width:22px;height:22px;border-radius:50%;background:#2a1b3d;display:inline-block"></span>',
                  '<span style="width:22px;height:22px;border-radius:50%;background:#fff;display:inline-block;box-shadow:inset 0 0 0 2px #ddd"></span>'],
+        bot: (e, q) => { const m = botReversi(e.g, q); return m ? { x: m[0], y: m[1] } : null; },
         textoTurno: () => "Te toca: pon donde brilla",
         puntos: (e) => cuenta(e.g),
         inicial: () => {

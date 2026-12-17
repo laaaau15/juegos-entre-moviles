@@ -53,8 +53,28 @@
   const dado = (v, cls, i) => `<button class="dz-d ${v === 1 ? "uno" : ""} ${cls || ""}" data-i="${i}" aria-label="Dado ${v}">${Array.from({ length: 9 }, (_, k) => `<i class="${PIPS[v].includes(k) ? "on" : ""}"></i>`).join("")}</button>`;
   const fmt = (n) => n.toLocaleString("es-ES");
 
+  /** Máquina: aparta lo que más rinde y se planta según los dados que le quedan */
+  function botDiezmil(e, q, meta) {
+    if (e.fase === "tirar") return { a: "tira", d: Array.from({ length: e.n }, () => 1 + Math.floor(Math.random() * 6)) };
+    const v = e.dados, n = v.length;
+    let mejor = null;
+    for (let m = 1; m < 1 << n; m++) {
+      const idx = []; for (let i = 0; i < n; i++) if (m >> i & 1) idx.push(i);
+      const p = puntuar(idx.map((i) => v[i]));
+      if (!p) continue;
+      const sc = p - 45 * idx.length;
+      if (!mejor || sc > mejor.sc) mejor = { idx, p, sc };
+    }
+    if (!mejor) return null;
+    const tot = e.pts + mejor.p, quedan = e.n - mejor.idx.length;
+    const umbral = { 1: 300, 2: 350, 3: 500, 4: 1000, 5: 2000 }[quedan] || 99999;
+    const banca = quedan > 0 && (tot >= umbral || e.tot[q] + tot >= meta);
+    return { a: "guarda", i: mejor.idx, banca: banca || e.tot[q] + tot >= meta };
+  }
+
   App.registrar({
     id: "diezmil",
+    solo: true,
     nombre: "10.000",
     icono: "🎲",
     color: "linear-gradient(140deg,#1fd1a5,#4d7cff)",
@@ -76,6 +96,7 @@
       let ultVisto = -1;
       return App.turnos(ctx, {
         fichas: ["🎲", "🎲"],
+        bot: (e, q) => botDiezmil(e, q, meta),
         textoTurno: (e) => (e.fase === "tirar" ? "Te toca tirar" : "Aparta los dados que puntúan"),
         puntos: (e) => e.tot,
         inicial: () => ({ turno: 0, tot: [0, 0], dados: [], pts: 0, n: 6, fase: "tirar", farkle: false, nt: 0 }),

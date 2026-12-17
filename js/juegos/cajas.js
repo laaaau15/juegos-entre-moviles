@@ -19,8 +19,20 @@
 .cj text{font-weight:800;font-family:inherit;fill:#fff;text-anchor:middle;dominant-baseline:central}
 `);
 
+  function botCajas(e, n) {
+    const lados = (r, c) => [e.h[r][c], e.h[r + 1][c], e.v[r][c], e.v[r][c + 1]].filter((x) => x != null).length;
+    const libres = [];
+    for (let r = 0; r <= n; r++) for (let c = 0; c < n; c++) if (e.h[r][c] == null) libres.push({ t: "h", r, c });
+    for (let r = 0; r < n; r++) for (let c = 0; c <= n; c++) if (e.v[r][c] == null) libres.push({ t: "v", r, c });
+    const ady = (m) => (m.t === "h" ? [[m.r - 1, m.c], [m.r, m.c]] : [[m.r, m.c - 1], [m.r, m.c]]).filter(([r, c]) => r >= 0 && c >= 0 && r < n && c < n);
+    const cierran = libres.filter((m) => ady(m).some(([r, c]) => lados(r, c) === 3));
+    if (cierran.length) return App.ia.azar(cierran);
+    return App.ia.mejor(libres, (m) => -ady(m).filter(([r, c]) => lados(r, c) === 2).length * 10 + Math.random());
+  }
+
   App.registrar({
     id: "cajas",
+    solo: true,
     nombre: "Puntos y cajas",
     icono: "🔲",
     color: "linear-gradient(140deg,#1fd1a5,#4d7cff)",
@@ -33,6 +45,7 @@
       const ini = (s) => (String(s || "?").trim()[0] || "?").toUpperCase();
       return App.turnos(ctx, {
         fichas: COL.map((c) => `<span style="width:20px;height:20px;border-radius:6px;background:${c};display:inline-block"></span>`),
+        bot: (e) => botCajas(e, n),
         textoTurno: () => "Te toca: traza una raya",
         puntos: (e) => [0, 1].map((j) => e.cajas.filter((c) => c === j).length),
         inicial: () => ({

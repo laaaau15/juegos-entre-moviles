@@ -99,9 +99,9 @@
     const r = sala && sala.rival, pres = sala && sala.rivalPresente;
     const y = yo();
     return `<div class="barra">
-      <span class="sala" title="Código de la sala">${esc(sala ? sala.codigo : "")}</span>
+      <span class="sala" title="Código de la sala">${sala && sala.solo ? "SOLO" : esc(sala ? sala.codigo : "")}</span>
       <span class="vs">${ficha(y)}<b>${esc(y.nombre)}</b><span>vs</span>${r ? ficha(r) + `<b>${esc(r.nombre)}</b>` : "<b>…</b>"}
-        <span class="punto ${r ? (pres ? "si" : "no") : ""}" title="${pres ? "Conectado" : "Sin conexión"}"></span></span>
+        ${sala && sala.solo ? "" : `<span class="punto ${r ? (pres ? "si" : "no") : ""}" title="${pres ? "Conectado" : "Sin conexión"}"></span>`}</span>
       ${ayudaDe ? `<button class="btn mini" id="b-ayuda" aria-label="Cómo se juega">❓</button>` : ""}
       <button class="btn mini" id="b-menu" aria-label="Opciones">☰</button></div>`;
   }
@@ -124,10 +124,10 @@
     b.onclick = async () => {
       const ops = [{ txt: "Seguir", valor: 0 }];
       if (actual) ops.unshift({ txt: "Volver al menú", valor: 1, clase: "mostaza" });
-      ops.unshift({ txt: "Salir de la sala", valor: 2, clase: "tomate" });
-      const v = await dialogo(`<h3>Sala ${esc(sala.codigo)}</h3><p class="peq">Para jugar con otra persona, sal de la sala y crea una nueva.</p>`, ops);
-      if (v === 1) { if (await confirmar("¿Dejar la partida y volver al menú? Tu rival también vuelve.")) { sala.enviar("menu", {}); irMenu(); } }
-      if (v === 2) { if (await confirmar("¿Salir de la sala?")) salir(); }
+      ops.unshift({ txt: sala.solo ? "Salir" : "Salir de la sala", valor: 2, clase: "tomate" });
+      const v = await dialogo(sala.solo ? `<h3>Jugando solo</h3><p class="peq">Para jugar con otras personas, sal y crea una sala.</p>` : `<h3>Sala ${esc(sala.codigo)}</h3><p class="peq">Para jugar con otra persona, sal de la sala y crea una nueva.</p>`, ops);
+      if (v === 1) { if (await confirmar(sala.solo ? "¿Dejar la partida y volver al menú?" : "¿Dejar la partida y volver al menú? Tu rival también vuelve.")) { sala.enviar("menu", {}); irMenu(); } }
+      if (v === 2) { if (await confirmar(sala.solo ? "¿Salir?" : "¿Salir de la sala?")) salir(); }
     };
   }
 
@@ -154,7 +154,7 @@
     pintar("inicio", `
       <div class="centro" style="margin-top:6vh">
         <div class="logo"><span>Mano</span><span>a</span><span>mano</span></div>
-        <p class="lema">Juegos para dos, cada uno con su móvil.</p>
+        <p class="lema">Juegos para jugar solo o con tus amigos, cada uno con su móvil.</p>
       </div>
       <div class="tarjeta col" style="margin-top:22px">
         <label for="nom"><h3>¿Cómo te llamas?</h3></label>
@@ -164,6 +164,7 @@
       <div class="col" style="margin-top:22px">
         <button class="btn grande tomate" id="b-crear">Crear sala</button>
         <button class="btn grande" id="b-unir">Tengo un código</button>
+        <button class="btn grande menta" id="b-solo">Jugar yo solo</button>
         ${prev ? `<button class="btn plano blanco-txt" id="b-volver">Volver a la sala ${esc(prev.codigo)}</button>` : ""}
       </div>
       <div class="crece"></div>
@@ -177,6 +178,7 @@
         }));
         const pedirNombre = () => { if (guardarNombre()) return true; nom.classList.add("sacude"); setTimeout(() => nom.classList.remove("sacude"), 400); nom.focus(); aviso("Pon tu nombre primero"); return false; };
         el.querySelector("#b-crear").onclick = () => { if (pedirNombre()) entrar(Conexion.codigoNuevo(), true); };
+        el.querySelector("#b-solo").onclick = () => { if (pedirNombre()) entrarSolo(); };
         el.querySelector("#b-unir").onclick = () => { if (pedirNombre()) pantallaCodigo(); };
         const v = el.querySelector("#b-volver");
         if (v) v.onclick = () => { if (pedirNombre()) entrar(prev.codigo, prev.anfitrion); };
@@ -234,6 +236,19 @@
     if (sala.rival) irMenu(); else pantallaEspera(codigo);
   }
 
+  function entrarSolo() {
+    if (sala) sala.cerrar();
+    LS.del("jm_sala"); ponSala(null);
+    LS.del("jm_partida_SOLO");
+    sala = {
+      codigo: "SOLO", yo: yo(), solo: true, conectado: true, rivalPresente: true,
+      rival: { id: "bot", nombre: "Máquina", color: "#8d82a6" },
+      on() { return () => {}; }, off() {}, enviar() {}, cerrar() {}, olvidar() {},
+    };
+    despierto();
+    irMenu();
+  }
+
   function pantallaEspera(codigo) {
     const url = location.origin + location.pathname + "?sala=" + codigo;
     pintar("espera", `${barra()}
@@ -265,9 +280,10 @@
     pintar("menu", `${barra()}
       <h2 class="titulo-menu">¿A qué jugamos?</h2>
       <div class="juegos">
-        ${JUEGOS.map((j) => `<button class="juego" style="background:${j.color}" data-j="${j.id}"><span class="ico">${j.icono}</span><b>${esc(j.nombre)}</b><small>${esc(j.desc)}</small></button>`).join("")}
+        ${JUEGOS.filter((j) => !sala.solo || j.solo).map((j) => `<button class="juego" style="background:${j.color}" data-j="${j.id}"><span class="ico">${j.icono}</span><b>${esc(j.nombre)}</b><small>${esc(j.desc)}</small></button>`).join("")}
       </div>
-      <p class="centro lema" style="font-size:.9rem;margin-top:12px">Lo que elijas empieza también en el móvil de ${esc(sala.rival.nombre)}.</p>
+      ${sala.solo && JUEGOS.some((j) => !j.solo) ? `<div class="sub-menu">Para jugar con alguien</div><div class="juegos">${JUEGOS.filter((j) => !j.solo).map((j) => `<div class="juego pronto"><span class="sello">CON ALGUIEN</span><span class="ico">${j.icono}</span><b>${esc(j.nombre)}</b></div>`).join("")}</div>` : ""}
+      ${sala.solo ? "" : `<p class="centro lema" style="font-size:.9rem;margin-top:12px">Lo que elijas empieza también en el móvil de ${esc(sala.rival.nombre)}.</p>`}
       <div class="sub-menu">Muy pronto</div>
       <div class="juegos">
         ${PRONTO.map(([i, n]) => `<div class="juego pronto"><span class="sello">PRONTO</span><span class="ico">${i}</span><b>${esc(n)}</b></div>`).join("")}
@@ -332,8 +348,15 @@
       yo: sala.yo, rival: sala.rival || { nombre: "Rival" },
       config: d.config, opciones: d.opciones || {},
       empiezoYo: d.empieza === sala.yo.id,
+      solo: !!sala.solo,
       estado: reg.estado,
-      enviar: (x) => sala.enviar("g", { p: d.partida, d: x }),
+      enviar: (x) => {
+        if (!sala.solo) return sala.enviar("g", { p: d.partida, d: x });
+        // en solitario, lo que "envías" lo recibe un rival virtual del propio juego (si lo tiene)
+        if (ctx._par) setTimeout(() => { if (actual && actual.ctx === ctx) { try { ctx._par.recibe(JSON.parse(JSON.stringify(x))); } catch (er) { console.error(er); } } }, 450);
+      },
+      /** Para el rival virtual: manda un mensaje al juego como si viniera del otro móvil */
+      emite: (m) => { if (actual && actual.ctx === ctx && ctx._fn) ctx._fn(JSON.parse(JSON.stringify(m))); },
       alRecibir: (fn) => (ctx._fn = fn),
       guardar: (estado) => { reg.estado = estado; LS.set(clave, reg); },
       otraVez: () => elegir(d.juego, d.opciones),
@@ -348,6 +371,7 @@
     };
     ultimaPartida = d.partida;
     actual = { juego: d.juego, partida: d.partida, ctx, yoElegi: !!yoElegi, t0: Date.now() };
+    if (sala.solo && j.par) ctx._par = j.par(ctx);
     try { actual.desmontar = j.iniciar(ctx); } catch (e) { console.error(e); aviso("Algo ha fallado al empezar el juego"); }
     if (!reanudando && !yoElegi) {
       SONIDO.turno(); vibrar(60);

@@ -93,8 +93,74 @@
 .f-mar{border-color:#fff!important;border-radius:14px!important;background:#1e3a66!important}
 `);
 
+  /** Rival virtual para jugar en solitario: coloca su flota, contesta a tus tiros y dispara */
+  function parFlota(ctx) {
+    const flota = alAzar();
+    const mios = {};          // tiros que recibe (por casilla: "a" | "t" | "h")
+    const suyos = {};         // sus tiros a tu mar
+    const excl = new Set();   // casillas que no merece la pena probar
+    let listoMio = false, yoListo = false, empiezaEl = !ctx.empiezoYo, fuego = null;
+    const dispara = () => {
+      clearTimeout(fuego);
+      fuego = setTimeout(() => {
+        const t = Object.keys(suyos).filter((c) => suyos[c] === "t").map((c) => c.split(",").map(Number));
+        let cand = [];
+        const libre = (x, y) => dentro(x, y) && !suyos[k(x, y)] && !excl.has(k(x, y));
+        if (t.length) {
+          const pt = {};
+          t.forEach(([x, y]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
+            if (!libre(x + dx, y + dy)) return;
+            const kk = k(x + dx, y + dy);
+            pt[kk] = (pt[kk] || 1) + (suyos[k(x - dx, y - dy)] === "t" ? 5 : 0);
+          }));
+          const mx = Math.max(...Object.values(pt));
+          cand = Object.keys(pt).filter((c) => pt[c] === mx).map((c) => c.split(",").map(Number));
+        } else {
+          for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (libre(x, y)) cand.push([x, y]);
+          const par = cand.filter(([x, y]) => (x + y) % 2 === 0);
+          if (par.length) cand = par;
+        }
+        if (!cand.length) return;
+        const [x, y] = App.ia.azar(cand);
+        suyos[k(x, y)] = "p";
+        ctx.emite({ t: "tiro", x, y });
+      }, 900);
+    };
+    return {
+      recibe(m) {
+        if (m.t === "listo") {
+          yoListo = true;
+          if (!listoMio) { listoMio = true; setTimeout(() => { ctx.emite({ t: "listo" }); if (empiezaEl) dispara(); }, 500); }
+        } else if (m.t === "tiro") {
+          const kk = k(m.x, m.y);
+          let r = mios[kk];
+          const b = flota.find((b) => celdas(b).some(([x, y]) => x === m.x && y === m.y));
+          if (!r) {
+            if (!b) r = "a";
+            else {
+              mios[kk] = "t";
+              const cs = celdas(b);
+              if (cs.every(([x, y]) => mios[k(x, y)])) { r = "h"; cs.forEach(([x, y]) => (mios[k(x, y)] = "h")); } else r = "t";
+            }
+            mios[kk] = r;
+          }
+          const fin = flota.every((b) => celdas(b).every(([x, y]) => mios[k(x, y)]));
+          ctx.emite({ t: "res", x: m.x, y: m.y, r, barco: r === "h" && b ? celdas(b) : null, fin });
+          if (r === "a") dispara();
+        } else if (m.t === "res") {
+          const kk = k(m.x, m.y);
+          suyos[kk] = m.r === "a" ? "a" : "t";
+          if (m.r === "h" && m.barco) { m.barco.forEach(([x, y]) => (suyos[k(x, y)] = "h")); vecinos(m.barco).forEach((v) => excl.add(v)); }
+          if (m.r !== "a" && !m.fin) dispara();
+        }
+      },
+    };
+  }
+
   App.registrar({
     id: "flota",
+    solo: true,
+    par: parFlota,
     nombre: "Hundir la flota",
     icono: "🚢",
     color: "linear-gradient(140deg,#29b6ff,#4d6bff)",

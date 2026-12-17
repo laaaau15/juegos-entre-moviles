@@ -51,6 +51,20 @@
       setTimeout(() => { if (gano === true) { ctx.sonido.gana(); ctx.vibrar([60, 40, 60]); } else if (gano === false) ctx.sonido.pierde(); }, 350);
     }
 
+    // En solitario, la máquina juega por el otro (cfg.bot(e, quien) -> jugada)
+    let tb = null;
+    function pideBot() {
+      if (!ctx.solo || !cfg.bot || !vivo || S.fin || S.e.turno === yo || tb) return;
+      tb = setTimeout(() => {
+        tb = null;
+        if (!vivo || S.fin || S.e.turno === yo) return;
+        let mov = null;
+        try { mov = cfg.bot(JSON.parse(JSON.stringify(S.e)), 1 - yo); } catch (er) { console.error(er); }
+        if (mov == null) { ctx.aviso("La máquina no sabe qué hacer: se rinde"); S.fin = { ganador: yo, texto: "La máquina se ha rendido.", gano: true, marcador: ctx.marcador(true) }; guardar(); pintar(); return; }
+        aplicar(mov, 1 - yo);
+      }, cfg.retardo || 800);
+    }
+
     function aplicar(mov, quien) {
       if (S.fin) return;
       const antes = S.e.turno;
@@ -60,6 +74,7 @@
       comprobarFin();
       pintar();
       if (!S.fin && S.e.turno === yo && antes !== yo) { ctx.sonido.turno(); ctx.vibrar(40); }
+      pideBot();
     }
 
     const api = {
@@ -120,7 +135,19 @@
     const rd = () => pintar();
     window.addEventListener("resize", rd);
     pintar();
-    return () => { vivo = false; window.removeEventListener("resize", rd); };
+    pideBot();
+    return () => { vivo = false; clearTimeout(tb); window.removeEventListener("resize", rd); };
+  };
+
+  /** Ayudas para la máquina */
+  App.ia = {
+    azar: (a) => a[Math.floor(Math.random() * a.length)],
+    /** Devuelve el elemento con mayor puntuación (empates al azar) */
+    mejor(lista, f) {
+      let m = -Infinity, bs = [];
+      for (const x of lista) { const v = f(x); if (v > m + 1e-9) { m = v; bs = [x]; } else if (Math.abs(v - m) <= 1e-9) bs.push(x); }
+      return bs[Math.floor(Math.random() * bs.length)];
+    },
   };
 
   /** Tamaño de un tablero cuadrado que quepa en la pantalla desde el elemento el */
