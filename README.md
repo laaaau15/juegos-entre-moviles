@@ -1,0 +1,28 @@
+# Mano a mano
+
+Juegos para dos personas en la misma habitación, cada una con su móvil. Sin tele, sin instalar nada: uno crea la sala, el otro escribe el código de 4 letras (o abre el enlace) y a jugar.
+
+## Juegos
+
+- **Quién es quién de famosos** 🕵️: futbolistas, cantantes, actores, deportistas y personajes históricos. Los dos móviles ven el mismo tablero y cada uno tiene su famoso secreto. Las preguntas se hacen en voz alta; el móvil sirve para bajar caras, pasar el turno y decir «¡Ya lo sé!» (si fallas, pierdes). Los famosos van rotando: no se repiten hasta haber salido los demás.
+- **Hundir la flota** 🚢: 10×10, cinco barcos (5, 4, 3, 3 y 2) que no pueden tocarse. Si das, vuelves a disparar. Al hundir un barco se marca el agua de alrededor.
+
+Pronto: ¿Qué tengo en el coco?, palabras en el tablero, 4 en raya, ajedrez, parchís, la oca, damas, mentiroso con dados, cartas españolas, cartas de colores, puntos y cajas, hex y reversi.
+
+## Cómo está hecho
+
+Web estática (sin compilar), pensada para GitHub Pages.
+
+- `index.html`: la página.
+- `css/estilo.css`: el estilo común («papel y tinta»: cartulina, trazo negro grueso, sombras duras).
+- `js/conexion.js`: **módulo común de conexión**. Sala por código; canal MQTT que es una huella del código y mensajes cifrados con AES-GCM (clave PBKDF2 sacada del código). Se conecta a dos servidores MQTT a la vez y publica en los dos. Cada mensaje va numerado y se reenvía hasta que el otro móvil confirma, así que aguanta recargas y móviles que se duermen.
+- `js/app.js`: pantallas comunes (nombre, crear/unirse, menú de juegos, opciones, marcador) y el arranque de cada juego.
+- `js/juegos/*.js`: **un archivo por juego**. Cada juego se registra con `App.registrar({ id, nombre, icono, color, desc, opciones, preparar, iniciar })`.
+- `datos/famosos.js`: la lista de famosos (una línea `Nombre|quién es` por persona; para añadir más basta con meter líneas).
+
+Para probar con otro servidor MQTT: `?broker=wss://servidor/mqtt`.
+
+## Créditos
+
+- Fuente Bricolage Grotesque (licencia OFL), servida desde la propia web.
+- MQTT.js (MIT).
