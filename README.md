@@ -9,7 +9,7 @@ Juegos para dos personas en la misma habitación, cada una con su móvil. Sin te
 
 - **4 en raya** 🔴, **Puntos y cajas** 🔲 (4×4, 5×5 o 6×6), **Reversi** ⚫ y **Damas** 👑 (reglas españolas: los peones comen solo hacia delante, damas voladoras, comer es obligatorio y hay que comer el máximo). Todos usan `js/turnos.js`, la base común de juegos por turnos (marcador, rendirse, revancha).
 
-Pronto: ¿Qué tengo en el coco?, palabras en el tablero, ajedrez, parchís, la oca, mentiroso con dados, cartas españolas, cartas de colores y hex.
+Pronto: ¿Qué tengo en el coco?, palabras en el tablero, parchís, mentiroso con dados, cartas españolas, cartas de colores y hex.
 
 ## Cómo está hecho
 

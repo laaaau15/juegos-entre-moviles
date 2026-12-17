@@ -17,7 +17,7 @@
   const JUEGOS = [];
   // Los que vendrán (se van activando a medida que se programan)
   const PRONTO = [
-    ["🤔", "¿Qué tengo en el coco?"], ["🔤", "Palabras en el tablero"], ["🎲", "Parchís"], ["🪿", "La oca"], ["🎲", "Mentiroso con dados"], ["🃏", "Cartas españolas"],
+    ["🤔", "¿Qué tengo en el coco?"], ["🔤", "Palabras en el tablero"], ["🎲", "Parchís"], ["🎲", "Mentiroso con dados"], ["🃏", "Cartas españolas"],
     ["🌈", "Cartas de colores"], ["🔷", "Hex"], ["🧱", "Laberinto de muros"],
   ];
 
