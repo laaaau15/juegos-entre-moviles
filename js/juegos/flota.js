@@ -78,6 +78,15 @@
 .f-barco i{display:inline-block;width:8px;height:10px;background:#56607a;border-radius:2px}
 .f-barco.hundido{opacity:.35;text-decoration:line-through}
 .f-barco.hundido i{background:var(--tomate)}
+.f-resumen{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.f-otro{flex:none;width:96px;border:0;background:none;padding:0;cursor:pointer;font:inherit;color:#fff;display:flex;flex-direction:column;gap:3px;align-items:center}
+.f-otro .f-mar.mini{width:96px;pointer-events:none;box-shadow:0 3px 0 rgba(42,27,61,.25)}
+.f-otro span{font-size:.72rem;font-weight:800;text-shadow:0 1px 0 rgba(42,27,61,.3)}
+.f-info{flex:1;min-width:0;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.2)}
+.f-info b{display:block;font-size:1.35rem;line-height:1.1}
+.f-info span{font-size:.88rem;font-weight:700}
+.f-info .f-barcos{justify-content:flex-start;margin:6px 0 0;text-shadow:none}
+.f-grande{margin:0 auto;width:100%}
 .f-tit{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 6px;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.25)}
 .f-tit .peq{opacity:.95}
 .fin .f-tit{color:var(--tinta);text-shadow:none}
@@ -163,7 +172,7 @@
         const mapa = {};
         if (propio) S.flota.forEach((b, i) => celdas(b).forEach(([x, y]) => (mapa[k(x, y)] = i)));
         const ult = propio ? S.ultSuyo : S.ultMio;
-        return `<div class="f-mar ${bloqueado ? "bloq" : ""} ${mini ? "mini" : ""}" ${propio ? "" : 'id="f-suyo"'}>${Array.from({ length: N * N }, (_, i) => {
+        return `<div class="f-mar ${bloqueado ? "bloq" : ""} ${mini ? "mini" : ""}" ${propio || mini ? "" : 'id="f-suyo"'}>${Array.from({ length: N * N }, (_, i) => {
           const x = i % N, y = Math.floor(i / N), kk = k(x, y), t = tiros[kk];
           const cl = ["f-c", propio && mapa[kk] != null ? "barco" : "", t || "", ult === kk ? "ult" : "", !propio && S.pendiente === kk ? "pend" : ""].join(" ");
           return `<button class="${cl}" data-x="${x}" data-y="${y}" aria-label="Casilla ${x + 1}-${y + 1}" ${bloqueado ? "tabindex=-1" : ""}></button>`;
@@ -178,17 +187,37 @@
       }
       const misHundidos = () => S.flota.filter((b) => celdas(b).every(([x, y]) => S.susTiros[k(x, y)])).map((b) => b.n);
 
+      // Se ve en grande el mar que importa ahora (el suyo si te toca disparar, el tuyo si dispara el rival)
+      // y el otro en pequeño arriba; tocando el pequeño se cambian.
+      let verSuyoHasta = 0, vistaManual = null;
+      function ajustar() {
+        const g = ctx.el.querySelector(".f-grande");
+        if (!g) return;
+        const arriba = g.getBoundingClientRect().top + window.scrollY;
+        const lado = Math.max(220, Math.min(ctx.el.clientWidth, window.innerHeight - arriba - 14));
+        g.style.width = lado + "px";
+      }
+      const alRedimensionar = () => ajustar();
+      window.addEventListener("resize", alRedimensionar);
+
       function pintarBatalla() {
         const mio = S.turno === "yo" && !S.pendiente;
+        const verSuyo = vistaManual ? vistaManual === "suyo" : S.turno === "yo" || Date.now() < verSuyoHasta;
+        const suyosQuedan = FLOTA.length - S.hundidosSuyos.length, misQuedan = FLOTA.length - misHundidos().length;
         ctx.el.innerHTML = `
-          <div class="turno ${S.turno === "yo" ? "mio" : "suyo"}">${S.turno === "yo" ? (S.pendiente ? "💥 Disparando…" : "🎯 Te toca: dispara al mar de " + esc(rival)) : `⏳ Dispara ${esc(rival)}…`}</div>
-          <div class="f-tit"><h3 style="margin:0">Mar de ${esc(rival)}</h3><span class="peq">Le quedan ${FLOTA.length - S.hundidosSuyos.length} barcos</span></div>
-          ${marHTML(false, !mio)}
-          ${barcosHTML(S.hundidosSuyos.map((c) => c.length))}
-          <div class="f-tit"><h3 style="margin:0">Tu flota</h3><span class="peq">Te quedan ${FLOTA.length - misHundidos().length} barcos</span></div>
-          ${marHTML(true, true, true)}`;
+          <div class="turno ${S.turno === "yo" ? "mio" : "suyo"}">${S.turno === "yo" ? (S.pendiente ? "💥 Disparando…" : "🎯 Te toca disparar") : `⏳ Dispara ${esc(rival)}…`}</div>
+          <div class="f-resumen">
+            <div class="f-otro" id="f-otro" role="button" tabindex="0" aria-label="Cambiar de mar">${marHTML(verSuyo, true, true)}<span>${verSuyo ? "Tu flota" : "Mar de " + esc(rival)} ⇄</span></div>
+            <div class="f-info">
+              <b>${verSuyo ? "Mar de " + esc(rival) : "Tu flota"}</b>
+              <span>${verSuyo ? `Le quedan ${suyosQuedan} barcos` : `Te quedan ${misQuedan} barcos`}</span>
+              ${barcosHTML(verSuyo ? S.hundidosSuyos.map((c) => c.length) : misHundidos())}
+            </div>
+          </div>
+          <div class="f-grande">${marHTML(!verSuyo, !(verSuyo && mio))}</div>`;
+        ctx.el.querySelector("#f-otro").onclick = () => { vistaManual = verSuyo ? "mio" : "suyo"; pintarBatalla(); };
         const suyo = ctx.el.querySelector("#f-suyo");
-        suyo.onclick = (e) => {
+        if (suyo && verSuyo) suyo.onclick = (e) => {
           const c = e.target.closest(".f-c"); if (!c) return;
           if (S.turno !== "yo" || S.pendiente) { ctx.aviso("Espera tu turno"); return; }
           const kk = k(+c.dataset.x, +c.dataset.y);
@@ -198,6 +227,7 @@
           ctx.sonido.toc(); ctx.vibrar(15);
           pintarBatalla();
         };
+        ajustar();
       }
 
       function pintarEspera() {
@@ -260,6 +290,7 @@
           const fin = S.flota.every((b) => celdas(b).every(([x, y]) => S.susTiros[k(x, y)]));
           S.ultSuyo = kk;
           if (r === "a") S.turno = "yo";
+          vistaManual = null;
           guardar();
           ctx.enviar({ t: "res", x: m.x, y: m.y, r, barco, fin });
           if (r === "a") { ctx.sonido.agua(); ctx.sonido.turno(); }
@@ -268,14 +299,18 @@
           if (S.fase === "batalla") pintar();
         } else if (m.t === "res") {
           const kk = k(m.x, m.y);
-          S.pendiente = null; S.ultMio = kk;
+          S.pendiente = null; S.ultMio = kk; vistaManual = null;
           S.misTiros[kk] = m.r === "a" ? "a" : "t";
           if (m.r === "h" && m.barco) {
             m.barco.forEach(([x, y]) => (S.misTiros[k(x, y)] = "h"));
             if (!S.hundidosSuyos.some((c) => k(...c[0]) === k(...m.barco[0]))) S.hundidosSuyos.push(m.barco);
             vecinos(m.barco).forEach((v) => { if (!S.misTiros[v]) S.misTiros[v] = "auto"; });
           }
-          if (m.r === "a") { S.turno = "el"; ctx.sonido.agua(); ctx.aviso("Agua 🌊", 1200); }
+          if (m.r === "a") {
+            S.turno = "el"; ctx.sonido.agua(); ctx.aviso("Agua 🌊", 1200);
+            // deja ver un momento dónde ha caído el tiro antes de pasar a tu flota
+            verSuyoHasta = Date.now() + 1400; setTimeout(() => { if (S.fase === "batalla") pintar(); }, 1450);
+          }
           else if (m.r === "t") { ctx.sonido.boom(); ctx.vibrar(80); ctx.aviso("¡Tocado! Vuelves a disparar", 1500); }
           else { ctx.sonido.boom(); ctx.vibrar([80, 50, 120]); ctx.aviso("¡Hundido! 💥", 1600); }
           guardar();
@@ -285,6 +320,7 @@
       });
 
       pintar();
+      return () => window.removeEventListener("resize", alRedimensionar);
     },
   });
 })();
