@@ -144,7 +144,7 @@
     pintar("inicio", `
       <div class="centro" style="margin-top:6vh">
         <div class="logo"><span>Mano</span><span>a</span><span>mano</span></div>
-        <p>Juegos para dos, cada uno con su móvil.</p>
+        <p class="lema">Juegos para dos, cada uno con su móvil.</p>
       </div>
       <div class="tarjeta col" style="margin-top:22px">
         <label for="nom"><h3>¿Cómo te llamas?</h3></label>
@@ -154,10 +154,10 @@
       <div class="col" style="margin-top:22px">
         <button class="btn grande tomate" id="b-crear">Crear sala</button>
         <button class="btn grande" id="b-unir">Tengo un código</button>
-        ${prev ? `<button class="btn plano" id="b-volver">Volver a la sala ${esc(prev.codigo)}</button>` : ""}
+        ${prev ? `<button class="btn plano blanco-txt" id="b-volver">Volver a la sala ${esc(prev.codigo)}</button>` : ""}
       </div>
       <div class="crece"></div>
-      <p class="peq centro">Uno crea la sala y el otro escribe el código. Sin instalar nada.</p>`,
+      <p class="centro lema" style="font-size:.9rem;font-weight:600">Uno crea la sala y el otro escribe el código. Sin instalar nada.</p>`,
       (el) => {
         const nom = el.querySelector("#nom");
         const guardarNombre = () => { const y = yo(); y.nombre = nom.value.trim().slice(0, 14); LS.set("jm_yo", y); return y.nombre; };
@@ -175,7 +175,7 @@
 
   function pantallaCodigo() {
     pintar("codigo", `
-      <button class="btn plano" id="b-atras" style="align-self:flex-start">← Atrás</button>
+      <button class="btn plano blanco-txt" id="b-atras" style="align-self:flex-start">← Atrás</button>
       <div class="tarjeta col" style="margin-top:10vh">
         <label for="cod"><h2>Escribe el código</h2></label>
         <p class="peq">Son las 4 letras que salen en el móvil de quien ha creado la sala.</p>
@@ -236,7 +236,7 @@
           <button class="btn menta" id="b-comp">📲 Mandar enlace</button>
         </div>
       </div>
-      <p class="centro" style="margin-top:20px"><span class="espera">⏳</span> Esperando a tu rival…</p>
+      <p class="centro lema" style="margin-top:20px"><span class="espera">⏳</span> Esperando a tu rival…</p>
       <div class="crece"></div>`,
       (el) => {
         el.querySelector("#b-comp").onclick = async () => {
@@ -252,12 +252,15 @@
     if (sala) LS.del("jm_partida_" + sala.codigo);
     if (sala && !sala.rival) return pantallaEspera(sala.codigo);
     pintar("menu", `${barra()}
-      <h2>¿A qué jugamos?</h2>
+      <h2 class="titulo-menu">¿A qué jugamos?</h2>
       <div class="juegos">
         ${JUEGOS.map((j) => `<button class="juego" style="background:${j.color}" data-j="${j.id}"><span class="ico">${j.icono}</span><b>${esc(j.nombre)}</b><small>${esc(j.desc)}</small></button>`).join("")}
-        ${PRONTO.map(([i, n]) => `<div class="juego pronto"><span class="sello">PRONTO</span><span class="ico">${i}</span><b>${esc(n)}</b></div>`).join("")}
       </div>
-      <p class="peq centro" style="margin-top:18px">Lo que elijas empieza también en el móvil de ${esc(sala.rival.nombre)}.</p>`,
+      <p class="centro lema" style="font-size:.9rem;margin-top:12px">Lo que elijas empieza también en el móvil de ${esc(sala.rival.nombre)}.</p>
+      <div class="sub-menu">Muy pronto</div>
+      <div class="juegos">
+        ${PRONTO.map(([i, n]) => `<div class="juego pronto"><span class="sello">PRONTO</span><span class="ico">${i}</span><b>${esc(n)}</b></div>`).join("")}
+      </div>`,
       (el) => el.querySelectorAll("[data-j]").forEach((b) => (b.onclick = () => elegir(b.dataset.j))));
   }
 
@@ -282,11 +285,11 @@
       const sel = {};
       j.opciones.forEach((o) => (sel[o.id] = LS.get("jm_op_" + j.id + "_" + o.id, o.valores[0][0])));
       pintar("opciones", `${barra()}
-        <h2>${j.icono} ${esc(j.nombre)}</h2>
+        <h2 class="titulo-menu">${j.icono} ${esc(j.nombre)}</h2>
         <div class="col">${j.opciones.map((o) => `<div class="tarjeta"><h3>${esc(o.nombre)}</h3><div class="chips" data-o="${o.id}">${o.valores
           .map(([v, t]) => `<button class="chip" data-v="${esc(v)}" aria-pressed="${String(sel[o.id]) === String(v)}">${esc(t)}</button>`).join("")}</div></div>`).join("")}</div>
         <div class="crece"></div>
-        <div class="col" style="margin-top:18px"><button class="btn grande tomate" id="b-ya">¡A jugar!</button><button class="btn plano" id="b-no">Volver</button></div>`,
+        <div class="col" style="margin-top:18px"><button class="btn grande tomate" id="b-ya">¡A jugar!</button><button class="btn plano blanco-txt" id="b-no">Volver</button></div>`,
         (el) => {
           el.querySelectorAll(".chips").forEach((g) => g.querySelectorAll(".chip").forEach((c) => (c.onclick = () => {
             const o = j.opciones.find((x) => x.id === g.dataset.o);

@@ -83,35 +83,48 @@
   }
 
   App.util.css("quien", `
-.q-secreto{padding:10px 12px}
-.cara{display:inline-flex;align-items:center;justify-content:center;position:relative;width:52px;height:52px;border-radius:50%;border:2.5px solid var(--tinta);font-weight:800;font-size:1.2rem;flex:none}
-.cara.grande{width:60px;height:60px;font-size:1.4rem}
-.cara i{position:absolute;right:-6px;bottom:-4px;font-style:normal;font-size:.8rem;background:var(--blanco);border:2px solid var(--tinta);border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center}
-.q-tablero{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-@media (min-width:480px){.q-tablero{grid-template-columns:repeat(4,1fr)}}
-.qc{font:inherit;color:var(--tinta);background:var(--blanco);border:2.5px solid var(--tinta);border-radius:12px;box-shadow:3px 3px 0 var(--tinta);padding:9px 5px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;text-align:center;min-height:128px;transition:transform .15s,opacity .15s,box-shadow .15s;position:relative}
-.qc b{font-size:.86rem;line-height:1.1}
-.qc small{font-size:.68rem;opacity:.7;line-height:1.15}
-.qc.baja{opacity:.33;transform:scale(.93) rotate(-2deg);box-shadow:none;background:var(--papel2)}
-.qc.baja::after{content:"";position:absolute;left:12%;right:12%;top:50%;border-top:3px solid var(--tomate);transform:rotate(-20deg)}
-.q-tablero.eligiendo .qc:not(.baja){animation:late 1.2s infinite;outline:3px dashed var(--tomate);outline-offset:2px}
-.q-botones{position:sticky;bottom:0;display:flex;flex-direction:column;gap:10px;padding:14px 0 calc(6px + var(--sa-b));background:linear-gradient(transparent,var(--papel) 22%)}
-.q-final{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center}
-.q-final .qc{margin-top:4px;cursor:default}
-.cara.foto{width:100%;height:auto;aspect-ratio:1;border-radius:9px;overflow:visible;background:var(--papel2)}
-.cara.foto img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;border-radius:7px;display:block}
-.cara.foto.grande{width:86px;height:86px}
-.qc.baja .cara.foto img{filter:grayscale(1)}
+.q-cab{display:flex;gap:10px;align-items:stretch;margin-bottom:10px}
+.q-mio{flex:1;display:flex;gap:10px;align-items:center;background:#fff;border:0;border-radius:18px;padding:7px 12px 7px 7px;box-shadow:0 4px 0 rgba(42,27,61,.14);font:inherit;color:var(--tinta);text-align:left;cursor:pointer;min-width:0}
+.q-mio .mini{width:50px;height:50px;border-radius:13px;overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.1rem}
+.q-mio .mini img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.q-mio .mini.tapada{background:repeating-linear-gradient(45deg,var(--lila) 0 8px,#b994ff 8px 16px);color:#fff;font-size:1.5rem}
+.q-mio small{display:block;font-size:.72rem;opacity:.65;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.q-mio b{display:block;font-size:1.05rem;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q-quedan{background:var(--tinta);color:#fff;border-radius:18px;padding:6px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 0 rgba(42,27,61,.25);min-width:70px}
+.q-quedan b{font-size:1.6rem;line-height:1}
+.q-quedan small{font-size:.68rem;opacity:.8;font-weight:700}
+.q-tablero{display:grid;grid-template-columns:repeat(var(--cols,4),1fr);gap:6px;perspective:900px}
+.qc{position:relative;height:var(--alto,110px);border:0;padding:0;background:none;cursor:pointer;font:inherit;color:#fff}
+.qc-in{position:absolute;inset:0;transition:transform .45s cubic-bezier(.3,1.3,.5,1);transform-style:preserve-3d;display:block}
+.qc.baja .qc-in{transform:rotateY(180deg)}
+.qc-cara,.qc-dorso{position:absolute;inset:0;border-radius:12px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 3px 0 rgba(42,27,61,.22);display:block}
+.qc-cara{background:var(--c,#ffd9e8);border:2.5px solid #fff}
+.qc-cara img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block}
+.qc-cara .ini{position:absolute;inset:0 0 26% 0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.6rem;color:var(--tinta);opacity:.8}
+.qc-cara .nom{position:absolute;left:0;right:0;bottom:0;padding:14px 3px 3px;background:linear-gradient(transparent,rgba(20,10,35,.85) 55%);font-size:.66rem;font-weight:800;line-height:1.05;text-align:center;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.qc-cara .cat{position:absolute;top:2px;right:2px;font-size:.62rem;background:rgba(255,255,255,.9);border-radius:999px;width:18px;height:18px;display:flex;align-items:center;justify-content:center}
+.qc-dorso{transform:rotateY(180deg);background:repeating-linear-gradient(45deg,#ff5c8a 0 9px,#ff7aa0 9px 18px);border:2.5px solid #fff;display:flex;align-items:center;justify-content:center}
+.qc-dorso span{width:46%;aspect-ratio:1;border-radius:50%;background:#fff;color:#ff5c8a;font-weight:800;font-size:1.1rem;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.q-tablero.eligiendo .qc:not(.baja) .qc-cara{border-color:var(--mostaza);animation:elige 1s ease-in-out infinite}
+@keyframes elige{50%{box-shadow:0 3px 0 rgba(42,27,61,.22),0 0 0 4px rgba(255,201,60,.7)}}
+.q-botones{display:flex;gap:10px;padding:10px 0 2px}
+.q-botones .btn{flex:1;padding:10px 8px;font-size:1rem;min-height:56px}
+.q-aviso{flex:1;text-align:center;color:#fff;font-weight:700;font-size:.92rem;text-shadow:0 1px 0 rgba(42,27,61,.3);padding:8px 0}
+.q-final{display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:center}
+.q-final .qc{--alto:170px;display:block;width:100%;margin-top:6px;cursor:default}
+.q-final .qc-cara .nom{font-size:.85rem}
 .q-creditos{max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:6px;font-size:.82rem;-webkit-user-select:text;user-select:text}
-.q-creditos a{color:var(--tinta);text-decoration:none;border-bottom:1px dashed rgba(29,27,47,.25);padding-bottom:4px}
-.q-foto-cred{background:none;border:0;font:inherit;font-size:.8rem;text-decoration:underline;color:var(--tinta);opacity:.7;padding:6px;cursor:pointer}
+.q-creditos a{color:var(--tinta);text-decoration:none;border-bottom:1px dashed rgba(42,27,61,.25);padding-bottom:4px}
+.q-foto-cred{background:none;border:0;font:inherit;font-size:.78rem;text-decoration:underline;color:#fff;opacity:.9;padding:6px;cursor:pointer;align-self:center}
+.fin .q-foto-cred{color:var(--tinta);opacity:.6}
 `);
 
   App.registrar({
     id: "quien",
     nombre: "Quién es quién",
     icono: "🕵️",
-    color: "#ffd9cf",
+    color: "linear-gradient(140deg,#ff5c8a,#ff9a5c)",
     desc: "De famosos. Preguntad en voz alta y bajad caras.",
     opciones: [
       { id: "grupo", nombre: "Famosos de…", valores: [["mezcla", "🎲 De todo"], ["futbol", "⚽ Fútbol"], ["musica", "🎤 Música"], ["cine", "🎬 Cine y tele"], ["deporte", "🏅 Otros deportes"], ["historia", "📜 Historia y ciencia"]] },
@@ -153,17 +166,37 @@
       guardar();
       let vivo = true;
 
-      function cara(p, extra, icono) {
+      const COLS = P.length > 24 ? 5 : 4;
+      function frente(p) {
+        const f = FOTOS[titulo(p)], g = window.FAMOSOS[p[2]] || {};
+        const img = f ? `<img src="${esc(f.s)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : "";
+        return `<span class="qc-cara" style="--c:${colorDe(p[0])}"><span class="ini">${esc(iniciales(p[0]))}</span>${img}<span class="cat">${g.icono || ""}</span><span class="nom">${esc(p[0])}</span></span>`;
+      }
+      function carta(p, i, fija) {
+        const baja = !fija && S.bajadas[i];
+        return `<button class="qc ${baja ? "baja" : ""}" data-i="${i}" aria-pressed="${!!baja}" aria-label="${esc(p[0])}, ${esc(p[1])}">
+          <span class="qc-in">${frente(p)}<span class="qc-dorso"><span>?</span></span></span></button>`;
+      }
+      function mini(p) {
+        if (!S.verSecreto) return `<span class="mini tapada">?</span>`;
         const f = FOTOS[titulo(p)];
-        if (f) return `<span class="cara foto ${extra}"><img src="${esc(f.s)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.remove('foto');this.parentNode.style.background='${colorDe(p[0])}';this.replaceWith('${esc(iniciales(p[0]))}')">${icono ? `<i>${icono}</i>` : ""}</span>`;
-        return `<span class="cara ${extra}" style="background:${colorDe(p[0])}">${esc(iniciales(p[0]))}${icono ? `<i>${icono}</i>` : ""}</span>`;
+        return f ? `<span class="mini"><img src="${esc(f.s)}" alt="" referrerpolicy="no-referrer"></span>` : `<span class="mini" style="background:${colorDe(p[0])}">${esc(iniciales(p[0]))}</span>`;
       }
-      function carta(p, i, extra) {
-        const g = window.FAMOSOS[p[2]] || {};
-        return `<button class="qc ${S.bajadas[i] ? "baja" : ""} ${extra || ""}" data-i="${i}" aria-pressed="${S.bajadas[i]}" aria-label="${esc(p[0])}">
-          ${cara(p, "", g.icono)}
-          <b>${esc(p[0])}</b><small>${esc(p[1])}</small></button>`;
+
+      // Ajusta el alto de las caras para que el tablero entero quepa en la pantalla
+      function ajustar() {
+        const t = ctx.el.querySelector(".q-tablero"), bot = ctx.el.querySelector(".q-botones");
+        if (!t) return;
+        const filas = Math.ceil(P.length / COLS);
+        const ancho = (t.clientWidth - 6 * (COLS - 1)) / COLS;
+        const arriba = t.getBoundingClientRect().top + window.scrollY;
+        const abajo = (bot ? bot.offsetHeight : 60) + 34;
+        const libre = window.innerHeight - arriba - abajo;
+        const alto = Math.floor((libre - 6 * (filas - 1)) / filas);
+        t.style.setProperty("--alto", Math.max(Math.min(alto, ancho * 1.45), Math.min(ancho * 0.95, 72)) + "px");
       }
+      const alRedimensionar = () => ajustar();
+      window.addEventListener("resize", alRedimensionar);
 
       function pintar() {
         if (S.fase === "fin") return pintarFin();
@@ -172,49 +205,52 @@
         const eligiendo = S.fase === "eligiendo";
         const yo = P[S.secreto];
         ctx.el.innerHTML = `
+          <div class="q-cab">
+            <button class="q-mio" id="q-ver" aria-label="Tu personaje secreto (toca para tapar o ver)">${mini(yo)}
+              <span style="min-width:0"><small>Tu personaje ${S.verSecreto ? "🙈" : "👁️"}</small><b>${S.verSecreto ? esc(yo[0]) : "Tapado"}</b></span></button>
+            <div class="q-quedan" aria-label="Te quedan ${quedan}"><b id="q-n">${quedan}</b><small>quedan</small></div>
+          </div>
           <div class="turno ${mio ? "mio" : "suyo"}">${
-            S.fase === "esperando" ? `⏳ Esperando a que ${esc(nombreRival)} lo compruebe…`
-            : eligiendo ? "👆 Toca quién crees que es"
+            S.fase === "esperando" ? `⏳ ${esc(nombreRival)} lo está comprobando…`
+            : eligiendo ? "👆 ¿Quién es? Si fallas, pierdes"
             : mio ? "🗣️ Te toca preguntar" : `👂 Pregunta ${esc(nombreRival)}`}</div>
-          <div class="q-secreto tarjeta">
-            <div class="fila"><span class="peq">Tu personaje secreto</span><div class="crece"></div><button class="btn mini" id="q-ver">${S.verSecreto ? "🙈 Tapar" : "👁️ Ver"}</button></div>
-            ${S.verSecreto ? `<div class="fila" style="margin-top:6px">${cara(yo, "grande")}<div><b style="font-size:1.25rem">${esc(yo[0])}</b><br><span class="peq">${esc(yo[1])}</span></div></div>`
-              : `<p class="peq" style="margin:8px 0 0">Tapado para que nadie lo vea.</p>`}
-          </div>
-          <p class="peq centro" style="margin:10px 0 6px">${eligiendo ? "Si fallas, pierdes la partida." : `Te quedan ${quedan} de ${P.length}. Toca una cara para bajarla o levantarla.`}</p>
-          <div class="q-tablero ${eligiendo ? "eligiendo" : ""}">${P.map((p, i) => carta(p, i)).join("")}</div>
+          <div class="q-tablero ${eligiendo ? "eligiendo" : ""}" style="--cols:${COLS}">${P.map((p, i) => carta(p, i)).join("")}</div>
           <div class="q-botones">
-            ${eligiendo ? `<button class="btn grande" id="q-cancel">Cancelar</button>`
-              : mio ? `<button class="btn mostaza" id="q-pasa">✅ Ya he preguntado: pasa turno</button><button class="btn tomate" id="q-se">💡 ¡Ya lo sé!</button>`
-              : S.fase === "juego" ? `<p class="peq centro" style="margin:0">Contesta en voz alta. Cuando ${esc(nombreRival)} pase el turno, te tocará a ti.</p>` : ""}
+            ${eligiendo ? `<button class="btn" id="q-cancel">Cancelar</button>`
+              : mio && S.fase === "juego" ? `<button class="btn mostaza" id="q-pasa">✅ Pasar turno</button><button class="btn tomate" id="q-se">💡 ¡Ya lo sé!</button>`
+              : `<div class="q-aviso">${S.fase === "juego" ? "Contesta en voz alta y baja las caras que quieras." : ""}</div>`}
           </div>
-          <button class="q-foto-cred" id="q-cred">📷 Créditos de las fotos</button>`;
+          <button class="q-foto-cred" id="q-cred">📷 Créditos de las fotos · mantén pulsada una cara para ver quién es</button>`;
         enlazar();
+        ajustar();
       }
 
       function enlazar() {
         const $ = (s) => ctx.el.querySelector(s);
         $("#q-cred").onclick = () => creditos(P, ctx);
         $("#q-ver").onclick = () => { S.verSecreto = !S.verSecreto; guardar(); pintar(); };
-        ctx.el.querySelectorAll(".qc").forEach((b) => (b.onclick = async () => {
-          const i = +b.dataset.i;
-          if (S.fase === "eligiendo") {
-            const ok = await ctx.confirmar(`¿Seguro que es ${P[i][0]}?`, "¡Sí, es este!", "No");
-            if (!ok) return;
-            S.fase = "esperando"; guardar();
-            ctx.enviar({ t: "adivina", i, mio: S.secreto });
-            pintar();
-            return;
-          }
-          if (S.fase !== "juego") return;
-          S.bajadas[i] = !S.bajadas[i];
-          ctx.sonido.toc(); ctx.vibrar(12);
-          guardar();
-          b.classList.toggle("baja", S.bajadas[i]);
-          b.setAttribute("aria-pressed", S.bajadas[i]);
-          const q = ctx.el.querySelector(".q-tablero").previousElementSibling;
-          if (q) q.textContent = `Te quedan ${S.bajadas.filter((x) => !x).length} de ${P.length}. Toca una cara para bajarla o levantarla.`;
-        }));
+        ctx.el.querySelectorAll(".qc").forEach((b) => {
+          b.oncontextmenu = (e) => { e.preventDefault(); const p = P[+b.dataset.i]; ctx.aviso(`${p[0]}: ${p[1]}`, 2200); };
+          b.onclick = async () => {
+            const i = +b.dataset.i;
+            if (S.fase === "eligiendo") {
+              if (S.bajadas[i]) { ctx.aviso("Esa cara está bajada"); return; }
+              const ok = await ctx.confirmar(`¿Seguro que es ${P[i][0]}?`, "¡Sí, es este!", "No");
+              if (!ok) return;
+              S.fase = "esperando"; guardar();
+              ctx.enviar({ t: "adivina", i, mio: S.secreto });
+              pintar();
+              return;
+            }
+            if (S.fase !== "juego") return;
+            S.bajadas[i] = !S.bajadas[i];
+            ctx.sonido.toc(); ctx.vibrar(12);
+            guardar();
+            b.classList.toggle("baja", S.bajadas[i]);
+            b.setAttribute("aria-pressed", S.bajadas[i]);
+            const n = $("#q-n"); if (n) n.textContent = S.bajadas.filter((x) => !x).length;
+          };
+        });
         const pasa = $("#q-pasa");
         if (pasa) pasa.onclick = () => { S.turno = "el"; guardar(); ctx.enviar({ t: "turno" }); pintar(); };
         const se = $("#q-se");
@@ -239,8 +275,8 @@
             <h2>${f.gano ? "¡Has ganado!" : `Gana ${esc(nombreRival)}`}</h2>
             <p>${esc(f.porQue)}</p>
             <div class="q-final">
-              <div><span class="peq">El tuyo era</span>${carta(yo, S.secreto, "fija")}</div>
-              <div><span class="peq">El de ${esc(nombreRival)} era</span>${carta(su, f.suSecreto, "fija")}</div>
+              <div><span class="peq">El tuyo era</span>${carta(yo, S.secreto, true)}</div>
+              <div><span class="peq">El de ${esc(nombreRival)} era</span>${carta(su, f.suSecreto, true)}</div>
             </div>
             <p class="peq">Marcador: tú ${f.marcador.yo} · ${esc(nombreRival)} ${f.marcador.el}</p>
             <button class="btn grande tomate" id="q-otra">🔁 Otra partida (famosos nuevos)</button>
@@ -273,7 +309,7 @@
       // las fotos llegan en segundo plano; cuando están, se vuelve a pintar
       const sinFoto = P.some((p) => !(titulo(p) in FOTOS));
       if (sinFoto) cargarFotos(P).then(() => { if (vivo && ctx.el.isConnected && S.fase !== "eligiendo") pintar(); });
-      return () => { vivo = false; };
+      return () => { vivo = false; window.removeEventListener("resize", alRedimensionar); };
     },
   });
 })();

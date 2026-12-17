@@ -74,18 +74,21 @@
 .f-mar.mini{width:62%;margin:0 auto;box-shadow:3px 3px 0 var(--tinta);gap:1px;padding:1px}
 .f-mar.mini .f-c{border-radius:1px;font-size:.6rem}
 .f-barcos{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:10px 0}
-.f-barco{display:inline-flex;gap:2px;align-items:center;padding:3px 6px;border:2px solid var(--tinta);border-radius:8px;background:var(--blanco);font-size:.75rem;font-weight:700}
+.f-barco{display:inline-flex;gap:2px;align-items:center;padding:3px 6px;border:0;box-shadow:0 2px 0 rgba(42,27,61,.2);border-radius:8px;background:var(--blanco);font-size:.75rem;font-weight:700}
 .f-barco i{display:inline-block;width:8px;height:10px;background:#56607a;border-radius:2px}
 .f-barco.hundido{opacity:.35;text-decoration:line-through}
 .f-barco.hundido i{background:var(--tomate)}
-.f-tit{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 6px}
+.f-tit{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 6px;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.25)}
+.f-tit .peq{opacity:.95}
+.fin .f-tit{color:var(--tinta);text-shadow:none}
+.f-mar{border-color:#fff!important;border-radius:14px!important;background:#1e3a66!important}
 `);
 
   App.registrar({
     id: "flota",
     nombre: "Hundir la flota",
     icono: "🚢",
-    color: "#bfe3f0",
+    color: "linear-gradient(140deg,#29b6ff,#4d6bff)",
     desc: "Coloca tus barcos y hunde los del otro.",
     preparar() { return {}; },
 
@@ -104,8 +107,8 @@
         const mapa = {};
         S.flota.forEach((b, i) => celdas(b).forEach(([x, y]) => (mapa[k(x, y)] = i)));
         ctx.el.innerHTML = `
-          <h2 style="margin-bottom:4px">Coloca tu flota</h2>
-          <p class="peq">Toca un barco para elegirlo, tócalo otra vez para girarlo y toca el agua para moverlo. No pueden tocarse.</p>
+          <h2 class="titulo-menu" style="margin-bottom:4px">Coloca tu flota</h2>
+          <p class="lema" style="font-size:.9rem">Toca un barco para elegirlo, tócalo otra vez para girarlo y toca el agua para moverlo. No pueden tocarse.</p>
           <div class="f-mar" id="f-mar">${Array.from({ length: N * N }, (_, i) => {
             const x = i % N, y = Math.floor(i / N), b = mapa[k(x, y)];
             return `<button class="f-c ${b != null ? "barco" : ""} ${b != null && b === S.sel ? "sel" : ""}" data-x="${x}" data-y="${y}" aria-label="Casilla"></button>`;
