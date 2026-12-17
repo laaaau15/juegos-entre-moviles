@@ -10,12 +10,22 @@
   const AVIONES = [3, 8, 12, 17, 21, 26, 30, 35, 39];
   const TRENES = [5, 11];
   const TAXIS = [19, 33];
+  const PREGS = [7, 16, 22, 28, 34];   // ❓ casillas de pregunta
+  const SORPS = [10, 18, 25, 31, 38];  // 🎁 casillas sorpresa
+  const BANCO = window.OCA_PREGUNTAS || [];
+  const CARTAS = [
+    ["🚀", "¡Cohete! Avanza 4 casillas"], ["🍌", "Piel de plátano: retrocede 3"], ["🔄", "Cambia de sitio con el que va primero (o el último si vas primero)"],
+    ["🥶", "Congela al siguiente jugador: pierde 1 turno"], ["🌪️", "¡Torbellino! Todos los demás retroceden 2"], ["🎯", "Doble turno: vuelve a tirar"],
+    ["💸", "Peaje: retrocede 2"], ["🎁", "Regalo: avanza 2 casillas"],
+  ];
   const ESP = {
     1: ["🚩", "Salida"], 14: ["🏨", "Hotel"], 24: ["🚧", "Atasco"], 29: ["🛃", "Aduana"], 37: ["🧭", "Perdido"], 40: ["⛈️", "Tormenta"], 42: ["🏁", "Meta"],
   };
   AVIONES.forEach((n) => (ESP[n] = ["✈️", "Avión"]));
   TRENES.forEach((n) => (ESP[n] = ["🚆", "Tren"]));
   TAXIS.forEach((n) => (ESP[n] = ["🚕", "Taxi"]));
+  PREGS.forEach((n) => (ESP[n] = ["❓", "Pregunta"]));
+  SORPS.forEach((n) => (ESP[n] = ["🎁", "Sorpresa"]));
   const MONU = ["🗼", "🗽", "🏯", "🕌", "🏰", "🌋", "🗿", "🏝️", "🎡", "🏟️", "⛩️", "🌉", "🏛️", "🕍", "🗻", "🛕"];
   const BANDAS = ["#ffe9c7", "#ffdfe6", "#e3f3ff", "#e6f9e3", "#f1e6ff", "#fff3b8", "#ffd9c2"];
   const VEH = ["🚗", "🛵", "🚲", "🚁"];
@@ -29,7 +39,7 @@
 .oc-c.esp .m{opacity:1;font-size:calc(var(--fs)*1.25);filter:none}
 .oc-c.esp{box-shadow:inset 0 0 0 2.5px var(--cb,#fff)}
 .oc-c small{position:absolute;left:4px;top:2px;font-size:.62rem;font-weight:800;color:#6c5a85;z-index:1}
-.oc-c i{position:absolute;left:0;right:0;bottom:1px;text-align:center;font-style:normal;font-size:.56rem;font-weight:800;color:#4a3a63}
+.oc-c.q{--cb:#9b5cff;background:#efe3ff!important}.oc-c.reg{--cb:#2ec4a0;background:#d9f8ee!important}
 .oc-c.av{--cb:#34a8ff}.oc-c.tr{--cb:#ff8a3c}.oc-c.tx{--cb:#f5c000}.oc-c.mal{--cb:#ef476f}.oc-c.meta{--cb:#ffc93c;background:#fff2b0!important}
 .oc-c.dest{animation:ocdest 1s ease-in-out infinite;z-index:2}
 .oc-c.orig{outline:3px dashed rgba(42,27,61,.55);outline-offset:-3px}
@@ -38,18 +48,23 @@
   background-image:radial-gradient(circle at 32% 26%,rgba(255,255,255,.75),rgba(255,255,255,0) 48%),radial-gradient(circle at 50% 120%,rgba(0,0,0,.35),rgba(0,0,0,0) 60%);
   box-shadow:inset 0 -5px 7px rgba(0,0,0,.28),inset 0 3px 5px rgba(255,255,255,.55),0 5px 0 rgba(42,27,61,.4),0 10px 14px rgba(0,0,0,.3);transition:left .22s ease,top .22s ease;z-index:5;pointer-events:none}
 .oc-p.yo{border-color:#2a1b3d}
-.oc-p.turno::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:3px solid #ffc93c;animation:ocp 1s ease-in-out infinite}
+.oc-p.mueve::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:3px solid #ffc93c;animation:ocp 1s ease-in-out infinite}
 .oc-p span{line-height:1;filter:drop-shadow(0 1px 0 rgba(0,0,0,.3))}
 .oc-p.salta span{animation:ocsalto .22s ease}
 @keyframes ocp{50%{transform:scale(1.18);opacity:.5}}
 @keyframes ocsalto{50%{transform:translateY(-14px) scale(1.25)}}
+.oc-preg{position:fixed;left:0;right:0;bottom:0;padding:0 12px calc(12px + var(--sa-b,0px));z-index:30;display:flex;justify-content:center;animation:ocq .3s cubic-bezier(.2,1.3,.5,1) var(--ret,.2s) both}
+@keyframes ocq{from{transform:translateY(100%);visibility:hidden}to{transform:none;visibility:visible}}
+.oc-preg .tarjeta{max-width:520px;width:100%;gap:8px;padding:12px 14px}
+.oc-preg .q{font-size:1.05rem;line-height:1.25}
+.oc-preg .btn{min-height:44px;text-align:left}
 .oc-pie{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:8px;width:100%}
 .oc-dados{display:flex;gap:10px;font-size:2.6rem;line-height:1;min-height:2.7rem;color:#fff;text-shadow:0 3px 0 rgba(42,27,61,.35)}
 .oc-msg{font-weight:800;text-align:center;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);min-height:2.3em;line-height:1.2;font-size:.95rem}
 `);
 
   const celda = (n) => { const r = Math.floor((n - 1) / COLS), c = (n - 1) % COLS; return { r, c: r % 2 === 0 ? c : COLS - 1 - c }; };
-  const clase = (n) => (AVIONES.includes(n) ? "av" : TRENES.includes(n) || TAXIS.includes(n) ? (TRENES.includes(n) ? "tr" : "tx") : [14, 24, 29, 37, 40].includes(n) ? "mal" : n === META ? "meta" : "");
+  const clase = (n) => (PREGS.includes(n) ? "q" : SORPS.includes(n) ? "reg" : AVIONES.includes(n) ? "av" : TRENES.includes(n) || TAXIS.includes(n) ? (TRENES.includes(n) ? "tr" : "tx") : [14, 24, 29, 37, 40].includes(n) ? "mal" : n === META ? "meta" : "");
 
   App.registrar({
     id: "oca",
@@ -64,11 +79,14 @@
       "<b>✈️ Avión</b>: vuelas hasta el siguiente avión y <b>vuelves a tirar</b>.",
       "<b>🚆 Tren</b> (5 y 11): te llevan de uno al otro y <b>vuelves a tirar</b>. <b>🚕 Taxi</b> (19 y 33): igual, saltas al otro taxi y vuelves a tirar.",
       "<b>🏨 Hotel</b> (14): pierdes 1 turno. <b>🚧 Atasco</b> (24) y <b>🛃 Aduana</b> (29): pierdes 2 turnos.",
+      "<b>❓ Pregunta</b>: te sale una pregunta con 3 respuestas. <b>Si aciertas, avanzas 3 casillas</b>; si fallas, retrocedes 2.",
+      "<b>🎁 Sorpresa</b>: sale una carta al azar: cohete, piel de plátano, cambio de sitio con el que va primero, congelar al siguiente, torbellino que hace retroceder a todos los demás, doble turno…",
       "<b>🧭 Perdido</b> (37): retrocedes hasta la 28. <b>⛈️ Tormenta</b> (40): ¡vuelves a la salida!",
       "Pulsa «Tirar los dados» en tu turno: la casilla donde acabas parpadea y la de donde saliste se marca con rayas.",
     ],
     iniciar(ctx) {
       let vis = null, timer = null, ultNt = -1;
+      const tirada = () => ({ d: [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)], c: Math.floor(Math.random() * CARTAS.length), qi: Math.floor(Math.random() * Math.max(1, BANCO.length)) });
       const geo = (el) => {
         const ancho = Math.min(el.clientWidth || 360, 400) - 12;
         const arriba = el.getBoundingClientRect().top + window.scrollY;
@@ -82,7 +100,7 @@
         const OFF = [[-.2, -.18], [.2, -.18], [-.2, .2], [.2, .2]];
         const ps = Math.floor(Math.min(g.cw, g.ch) * (contar > 1 ? 0.52 : 0.68));
         const [ox, oy] = contar > 1 ? OFF[seat] : [0, 0.02];
-        return { ps, left: (c + 0.5 + ox) * g.cw - ps / 2 + 3 + 1.5, top: (FILAS - 1 - r + 0.5 + oy) * g.ch - ps / 2 + 3 + 1.5 };
+        return { ps, left: (c + 0.5 + ox) * g.cw - ps / 2 + 4, top: (FILAS - 1 - r + 0.5 + oy) * g.ch - ps / 2 + 4 };
       };
       function colocaPeones(el, g, api) {
         const cuenta = {};
@@ -98,10 +116,29 @@
         fichaJugador: true,
         retardo: 2600,
         textoTurno: () => "Te toca tirar",
-        bot: () => ({ d: [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)] }),
-        inicial: () => ({ turno: 0, np: ctx.jugadores.length, nt: 0, pos: Array(ctx.jugadores.length).fill(1), pierde: Array(ctx.jugadores.length).fill(0), ult: null, ganador: -1 }),
+        bot: (e) => {
+          if (e.fase === "pregunta") { const ok = BANCO[e.preg.i][2]; return { r: Math.random() < 0.6 ? ok : Math.floor(Math.random() * 3) }; }
+          return tirada();
+        },
+        inicial: () => ({ turno: 0, np: ctx.jugadores.length, nt: 0, fase: "tirar", preg: null, usadas: [], pos: Array(ctx.jugadores.length).fill(1), pierde: Array(ctx.jugadores.length).fill(0), ult: null, ganador: -1 }),
         aplicar(e, mov, quien) {
           if (e.turno !== quien || e.ganador >= 0) return;
+          const siguiente = () => {
+            let t = (quien + 1) % e.np, guard = 0;
+            while (e.pierde[t] > 0 && guard++ < 20) { e.pierde[t]--; t = (t + 1) % e.np; }
+            e.turno = t;
+          };
+          if (e.fase === "pregunta") {
+            const ok = mov.r === BANCO[e.preg.i][2];
+            const desde = e.pos[quien];
+            const a = ok ? Math.min(META - 1, desde + 3) : Math.max(1, desde - 2);
+            e.pos[quien] = a; e.nt++;
+            e.ult = { q: quien, d: null, desde, a, ev: [ok ? "¡acierta! avanza 3" : "falla: retrocede 2"], otra: false, nt: e.nt, ok };
+            e.fase = "tirar"; e.preg = null;
+            siguiente();
+            return;
+          }
+          if (e.fase !== "tirar") return;
           if (!Array.isArray(mov.d) || mov.d.length !== 2) return;
           const d = mov.d.map((x) => Math.min(6, Math.max(1, x | 0)));
           const desde = e.pos[quien];
@@ -116,40 +153,70 @@
           else if (pos === 14) { e.pierde[quien] = 1; ev.push("duerme en el hotel: pierde 1 turno"); }
           else if (pos === 24) { e.pierde[quien] = 2; ev.push("atasco: pierde 2 turnos"); }
           else if (pos === 29) { e.pierde[quien] = 2; ev.push("aduana: pierde 2 turnos"); }
+          else if (PREGS.includes(pos) && BANCO.length) {
+            let i = Math.abs(mov.qi | 0) % BANCO.length, n = 0;
+            while (e.usadas.includes(i) && n++ < BANCO.length) i = (i + 1) % BANCO.length;
+            if (e.usadas.length >= BANCO.length - 1) e.usadas = [];
+            e.usadas.push(i); e.preg = { i }; e.fase = "pregunta"; ev.push("¡pregunta!");
+          }
+          else if (SORPS.includes(pos)) {
+            const k = Math.abs(mov.c | 0) % CARTAS.length;
+            ev.push(CARTAS[k][0] + " " + CARTAS[k][1]);
+            if (k === 0) pos = Math.min(META - 1, pos + 4);
+            else if (k === 1) pos = Math.max(1, pos - 3);
+            else if (k === 2) {
+              const otros = e.pos.map((p, s) => s).filter((s) => s !== quien);
+              const lider = otros.reduce((a, b) => (e.pos[b] > e.pos[a] ? b : a), otros[0]);
+              const ultimo = otros.reduce((a, b) => (e.pos[b] < e.pos[a] ? b : a), otros[0]);
+              const objetivo = pos >= e.pos[lider] ? ultimo : lider;
+              const t = e.pos[objetivo]; e.pos[objetivo] = pos; pos = t;
+            }
+            else if (k === 3) e.pierde[(quien + 1) % e.np] += 1;
+            else if (k === 4) e.pos.forEach((p, s) => { if (s !== quien) e.pos[s] = Math.max(1, p - 2); });
+            else if (k === 5) otra = true;
+            else if (k === 6) pos = Math.max(1, pos - 2);
+            else if (k === 7) pos = Math.min(META - 1, pos + 2);
+          }
           else if (pos === 37) { pos = 28; ev.push("se pierde y vuelve a la 28"); }
           else if (pos === 40) { pos = 1; ev.push("¡tormenta! vuelve a la salida"); }
           e.pos[quien] = pos;
           e.nt++;
           e.ult = { q: quien, d, desde, a: pos, ev, otra, nt: e.nt };
           if (e.ganador >= 0) return;
+          if (e.fase === "pregunta") return;
           if (otra) { ev.push("y tira otra vez"); return; }
-          let t = (quien + 1) % e.np, guard = 0;
-          while (e.pierde[t] > 0 && guard++ < 20) { e.pierde[t]--; t = (t + 1) % e.np; }
-          e.turno = t;
+          siguiente();
         },
         fin(e) { return e.ganador >= 0 ? { ganador: e.ganador, texto: "¡Ha llegado a la meta!" } : null; },
         pintar(el, e, api) {
           if (!vis) vis = e.pos.slice();
-          const g = geo(el), W = g.cw * COLS + 6 + 3, H = g.ch * FILAS + 6 + 3;
+          const g = geo(el), W = g.cw * COLS + 8, H = g.ch * FILAS + 8;
           const u = e.ult;
           let h = "";
           for (let f = FILAS - 1; f >= 0; f--) for (let c = 0; c < COLS; c++) {
             const n = (f * COLS) + (f % 2 === 0 ? c : COLS - 1 - c) + 1;
             const es = ESP[n];
-            h += `<div class="oc-c ${es ? "esp" : ""} ${clase(n)} ${u && u.a === n && u.nt !== ultNt ? "" : ""} ${u && u.a === n ? "dest" : ""} ${u && u.desde === n && u.desde !== u.a ? "orig" : ""}" style="background:${BANDAS[f]};--fs:${Math.floor(g.ch * 0.52)}px"><small>${n}</small><span class="m">${es ? es[0] : MONU[n % MONU.length]}</span>${es && g.ch >= 44 ? `<i>${es[1]}</i>` : ""}</div>`;
+            h += `<div class="oc-c ${es ? "esp" : ""} ${clase(n)} ${u && u.a === n && u.nt !== ultNt ? "" : ""} ${u && u.a === n ? "dest" : ""} ${u && u.desde === n && u.desde !== u.a ? "orig" : ""}" style="background:${BANDAS[f]};--fs:${Math.floor(g.ch * 0.52)}px"><small>${n}</small><span class="m">${es ? es[0] : MONU[n % MONU.length]}</span></div>`;
           }
-          const peones = e.pos.map((_, s) => `<div class="oc-p ${s === api.yo ? "yo" : ""} ${e.turno === s && e.ganador < 0 ? "turno" : ""}" id="oc-p${s}" style="background-color:${api.jugador(s).color}"><span>${VEH[s]}</span></div>`).join("");
-          const msg = u ? `${VEH[u.q]} ${api.esc(api.nombre(u.q))}: ${u.d[0] + u.d[1]} → casilla ${u.a}${u.ev.length ? " · " + u.ev.join(", ") : ""}` : "¡Que ruede el dado!";
-          el.innerHTML = `<div class="oc" style="width:${W}px"><div class="oc-g" style="grid-template-columns:repeat(${COLS},${g.cw - 3}px);grid-template-rows:repeat(${FILAS},${g.ch - 3}px)">${h}</div>${peones}</div>
-            <div class="oc-pie"><div class="oc-dados">${u ? `${CARA[u.d[0]]} ${CARA[u.d[1]]}` : ""}</div><div class="oc-msg">${msg}</div>
-            ${api.miTurno ? `<button class="btn grande tomate" id="oc-tira">🎲 Tirar los dados</button>` : ""}</div>`;
+          const peones = e.pos.map((_, s) => `<div class="oc-p ${s === api.yo ? "yo" : ""} ${e.turno === s && e.ganador < 0 ? "mueve" : ""}" id="oc-p${s}" style="background-color:${api.jugador(s).color}"><span>${VEH[s]}</span></div>`).join("");
+          const msg = e.fase === "pregunta" ? `${VEH[e.turno]} ${api.esc(api.nombre(e.turno))} ${api.miTurno ? "contesta" : "está contestando"} una pregunta…`
+            : u ? `${VEH[u.q]} ${api.esc(api.nombre(u.q))}: ${u.d ? u.d[0] + u.d[1] + " → " : ""}casilla ${u.a}${u.ev.length ? " · " + u.ev.join(", ") : ""}` : "¡Que ruede el dado!";
+          const pq = e.fase === "pregunta" && BANCO[e.preg.i];
+          el.innerHTML = `<div class="oc" style="width:${W}px"><div class="oc-g" style="grid-template-columns:repeat(${COLS},${g.cw}px);grid-template-rows:repeat(${FILAS},${g.ch}px)">${h}</div>${peones}</div>
+            <div class="oc-pie"><div class="oc-dados">${u ? (u.d ? `${CARA[u.d[0]]} ${CARA[u.d[1]]}` : u.ok ? "✅" : "❌") : ""}</div><div class="oc-msg">${msg}</div>
+            ${api.miTurno && e.fase === "tirar" ? `<button class="btn grande tomate" id="oc-tira">🎲 Tirar los dados</button>` : ""}</div>
+            ${pq ? `<div class="oc-preg" style="--ret:${u && u.d && u.nt !== ultNt ? ((u.d[0] + u.d[1]) * 0.24 + 0.8).toFixed(2) : 0.2}s"><div class="tarjeta col"><b class="q">❓ ${api.esc(pq[0])}</b>${pq[1].map((o, i) => `<button class="btn ${api.miTurno ? "" : "plano"}" data-r="${i}" ${api.miTurno ? "" : "disabled"}>${api.esc(o)}</button>`).join("")}${api.miTurno ? "" : `<p class="peq" style="margin:0;text-align:center">${api.esc(api.nombre(e.turno))} está pensando…</p>`}</div></div>` : ""}`;
+          el.querySelectorAll(".oc-preg [data-r]").forEach((b) => (b.onclick = () => { api.sonido.toc(); api.jugar({ r: +b.dataset.r }); }));
           // el tablero deja sitio a los peones (posición absoluta dentro de .oc)
           colocaPeones(el, g, api);
           // mueve los vehículos casilla a casilla hasta donde toca
           clearTimeout(timer);
           const hasta = e.pos;
           const camino = [];
-          if (u && vis[u.q] === u.desde && u.nt !== ultNt) {
+          if (u && !u.d && vis[u.q] === u.desde && u.nt !== ultNt) {
+            const dir = u.a > u.desde ? 1 : -1;
+            for (let p = u.desde + dir; p !== u.a + dir; p += dir) camino.push(p);
+          } else if (u && u.d && vis[u.q] === u.desde && u.nt !== ultNt) {
             const suma = u.d[0] + u.d[1];
             let p = u.desde;
             for (let i = 0; i < suma; i++) { p += 1; if (p > META) break; camino.push(p); }
@@ -175,7 +242,7 @@
             timer = setTimeout(paso, 350);
           }
           const b = el.querySelector("#oc-tira");
-          if (b) b.onclick = () => { api.sonido.toc(); api.vibrar(25); api.jugar({ d: [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)] }); };
+          if (b) b.onclick = () => { api.sonido.toc(); api.vibrar(25); api.jugar(tirada()); };
         },
       });
     },
