@@ -1,7 +1,7 @@
 {
   "name": "Mano a mano",
   "short_name": "Mano a mano",
-  "description": "Juegos para dos, cada uno con su móvil.",
+  "description": "Juegos para jugar solo o con tus amigos, cada uno con su móvil.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

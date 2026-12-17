@@ -167,6 +167,7 @@
         <button class="btn grande tomate" id="b-crear">Crear sala</button>
         <button class="btn grande" id="b-unir">Tengo un código</button>
         <button class="btn grande menta" id="b-solo">Jugar yo solo</button>
+        <button class="btn plano blanco-txt" id="b-instalar" ${Instalar.posible() ? "" : "hidden"}>📲 Instalar como app</button>
         ${prev ? `<button class="btn plano blanco-txt" id="b-volver">Volver a la sala ${esc(prev.codigo)}</button>` : ""}
       </div>
       <div class="crece"></div>
@@ -180,6 +181,7 @@
         }));
         const pedirNombre = () => { if (guardarNombre()) return true; nom.classList.add("sacude"); setTimeout(() => nom.classList.remove("sacude"), 400); nom.focus(); aviso("Pon tu nombre primero"); return false; };
         el.querySelector("#b-crear").onclick = () => { if (pedirNombre()) entrar(Conexion.codigoNuevo(), true); };
+        el.querySelector("#b-instalar").onclick = () => Instalar.instalar();
         el.querySelector("#b-solo").onclick = () => { if (pedirNombre()) entrarSolo(); };
         el.querySelector("#b-unir").onclick = () => { if (pedirNombre()) pantallaCodigo(); };
         const v = el.querySelector("#b-volver");
@@ -411,6 +413,40 @@
     ponSala(null);
     pantallaInicio();
   }
+
+  /* ---------- instalar como app ---------- */
+  const Instalar = (() => {
+    let ev = null;
+    const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const movil = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    const posible = () => !standalone() && (!!ev || (ios && movil));
+    async function instalar() {
+      if (ev) {
+        ev.prompt();
+        try { const r = await ev.userChoice; if (r.outcome === "accepted") aviso("¡Instalada! Búscala en tu pantalla de inicio", 3500); } catch (e) {}
+        ev = null; quitaBanner(); refrescaBotones();
+      } else if (ios) {
+        dialogo(`<h3>📲 Instalar en el iPhone</h3><p>Toca el botón <b>Compartir</b> (el cuadrado con la flecha) y luego <b>«Añadir a pantalla de inicio»</b>.</p>`, [{ txt: "Entendido", valor: 1, clase: "tomate" }]);
+      }
+    }
+    function quitaBanner() { const b = document.getElementById("pwab"); if (b) b.remove(); }
+    function refrescaBotones() { const b = document.getElementById("b-instalar"); if (b) b.hidden = !posible(); }
+    function banner() {
+      if (!posible() || document.getElementById("pwab") || !movil) return;
+      if ((LS.get("jm_pwa_no", 0) || 0) >= 2) return;
+      const b = document.createElement("div");
+      b.id = "pwab";
+      b.innerHTML = `<span>📲 ${ev ? "Instala Mano a mano en tu móvil y juega con un toque" : "Para instalarla: toca Compartir y «Añadir a pantalla de inicio»"}</span>${ev ? `<button type="button" class="si">Instalar</button>` : ""}<button type="button" class="no" aria-label="Cerrar">✕</button>`;
+      document.body.appendChild(b);
+      b.querySelector(".no").onclick = () => { LS.set("jm_pwa_no", (LS.get("jm_pwa_no", 0) || 0) + 1); b.remove(); };
+      const si = b.querySelector(".si"); if (si) si.onclick = instalar;
+    }
+    addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); ev = e; refrescaBotones(); setTimeout(banner, 2500); });
+    addEventListener("appinstalled", () => { ev = null; quitaBanner(); refrescaBotones(); });
+    if (ios) setTimeout(banner, 3500);
+    return { instalar, posible, refrescaBotones };
+  })();
 
   /* ---------- arranque ---------- */
   function arrancar() {
