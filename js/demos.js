@@ -451,14 +451,14 @@
     let s = "";
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) s += hexa(...P(i, j));
     const [a0, a1] = [P(0, 0), P(n - 1, 0)], [b0, b1] = [P(0, n - 1), P(n - 1, n - 1)];
-    const borde = `<path d="M${a0[0] - 5} ${a0[1] - 8}H${a1[0] + 5}" stroke="${C.rojo}" stroke-width="2.4" stroke-linecap="round"/><path d="M${b0[0] - 5} ${b0[1] + 8}H${b1[0] + 5}" stroke="${C.rojo}" stroke-width="2.4" stroke-linecap="round"/>` +
-      `<path d="M${a0[0] - 9} ${a0[1]}L${b0[0] - 9} ${b0[1]}" stroke="${C.azul}" stroke-width="2.4" stroke-linecap="round"/><path d="M${a1[0] + 9} ${a1[1]}L${b1[0] + 9} ${b1[1]}" stroke="${C.azul}" stroke-width="2.4" stroke-linecap="round"/>`;
+    const borde = `<path d="M${a0[0] - 5} ${a0[1] - 8}H${a1[0] + 5}" stroke="${C.azul}" stroke-width="2.4" stroke-linecap="round"/><path d="M${b0[0] - 5} ${b0[1] + 8}H${b1[0] + 5}" stroke="${C.azul}" stroke-width="2.4" stroke-linecap="round"/>` +
+      `<path d="M${a0[0] - 9} ${a0[1]}L${b0[0] - 9} ${b0[1]}" stroke="${C.rojo}" stroke-width="2.4" stroke-linecap="round"/><path d="M${a1[0] + 9} ${a1[1]}L${b1[0] + 9} ${b1[1]}" stroke="${C.rojo}" stroke-width="2.4" stroke-linecap="round"/>`;
     const fondo = `<svg viewBox="0 0 100 100" style="position:absolute;inset:0;width:100%;height:100%">${s}${borde}</svg>`;
-    const R = (i, j) => h.ficha(...P(i, j), C.rojo, { w: 8.5 }), A = (i, j) => h.ficha(...P(i, j), C.azul, { w: 8.5 });
+    const R = (i, j) => h.ficha(...P(i, j), C.azul, { w: 8.5 }), A = (i, j) => h.ficha(...P(i, j), C.rojo, { w: 8.5 });
     return {
       fondo,
       pasos: [
-        { t: "Cada uno tiene dos lados de su color: <b>rojo</b> arriba y abajo, <b>azul</b> a izquierda y derecha.", f: [{ t: h.txt(50, 8, "Tú: rojo", { cl: "oscuro" }), _ms: 1500 }] },
+        { t: "Cada uno tiene dos lados de su color: <b>azul</b> arriba y abajo, <b>terracota</b> a izquierda y derecha.", f: [{ t: h.txt(50, 8, "Tú: azul", { cl: "oscuro" }), _ms: 1500 }] },
         { t: "Por turnos pones una ficha en un hexágono vacío. Las fichas no se mueven ni se quitan.",
           f: [{ t: null }, toca(...P(2, 2), 250), { r1: R(2, 2), _ms: 500 }, vete(90, 95, 200), { a1: A(1, 2), _ms: 600 }, toca(...P(2, 1), 250), { r2: R(2, 1), _ms: 500 }, vete(90, 95, 200), { a2: A(2, 3), _ms: 600 }] },
         { t: "Gana quien una sus dos lados con una <b>cadena de fichas pegadas</b>. ¡Corta la cadena del otro por el camino!",
