@@ -37,6 +37,7 @@
 .pb-info.bad{color:#fff4d6}
 .pb-acc{display:flex;gap:6px;width:100%}
 .pb-acc .btn{flex:1;min-height:42px;font-size:.88rem;padding:6px 8px}
+@media (max-height:700px){.pb-info{min-height:1.4em}.pb-atril{padding:4px;gap:4px}}
 `);
   const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
   const mezclar = (e, arr) => { const r = rng(e.seed); e.seed = Math.floor(r() * 4e9); for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };

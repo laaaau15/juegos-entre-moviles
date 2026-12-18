@@ -24,12 +24,12 @@
 .cl-c .a{background:linear-gradient(160deg,#3fe0a0,#0f9c7a)}
 .cl-c .m{background:linear-gradient(160deg,#ffd966,#e09a00)}
 .cl-c .x{background:linear-gradient(160deg,#9a8fb0,#6f6488)}
-.cl-info{text-align:center;font-weight:800;font-size:.84rem;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);min-height:1.3em}
+.cl-info{text-align:center;font-weight:800;font-size:.84rem;color:var(--tinta);text-shadow:none;min-height:1.3em}
 .cl-teclado{display:flex;flex-direction:column;gap:5px;width:100%;align-items:center}
 .cl-teclado .r{display:flex;gap:4px;justify-content:center;width:100%}
 .cl-teclado button{flex:1;max-width:36px;height:46px;border:0;border-radius:9px;background:#fff;box-shadow:0 3px 0 rgba(42,27,61,.25);font:inherit;font-weight:800;font-size:1.05rem;color:#2a1b3d;cursor:pointer;padding:0}
 .cl-teclado button.ancha{max-width:none;flex:1.6;font-size:.78rem}
-.cl-teclado button.ok{background:#1fd1a5;color:#fff}
+.cl-teclado button.ok{background:#1fd1a5;color:var(--carbon)}
 .cl-teclado button.tach{opacity:.35}
 .cl-fin{position:fixed;left:0;right:0;bottom:0;padding:0 14px calc(14px + var(--sa-b));z-index:60;display:flex;justify-content:center;animation:subeFin .35s cubic-bezier(.2,1.3,.5,1)}
 .cl-fin .tarjeta{max-width:520px;width:100%;text-align:center;padding:14px 16px}

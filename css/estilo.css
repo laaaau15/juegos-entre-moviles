@@ -278,3 +278,12 @@ input.campo:focus{border-color:var(--terracota)}
 .fin .emoji-fin{animation:none}
 @keyframes cae-ficha{from{transform:translateY(-14px) scale(.9);opacity:0}}
 @keyframes reparte{from{transform:translateY(-18px) rotate(-6deg);opacity:0}}
+.ic-e{width:1em;height:1em;vertical-align:-.14em;display:inline-block;flex:none}
+@media (max-height:700px){
+  #app{padding-top:calc(8px + var(--sa-t));padding-bottom:calc(10px + var(--sa-b))}
+  #juego.col{gap:8px}
+  .btn.grande{min-height:46px;padding:9px 14px;font-size:1.05rem}
+  .t-pie{margin-top:2px}.t-pie .btn{min-height:32px;padding:4px 12px}
+  .barra{padding:3px 5px;margin-bottom:6px}
+  .barra .btn.mini{min-height:30px}
+}

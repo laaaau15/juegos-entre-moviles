@@ -31,6 +31,7 @@
 .cq-k.si{box-shadow:0 0 0 3px #ffc93c,0 3px 0 rgba(42,27,61,.28);transform:translateY(-3px)}
 .cq-k.no{opacity:.5;filter:saturate(.5)}
 .cq-pasa{align-self:center}
+@media (max-height:700px){.cq-fila{gap:2px}.cq-r{padding:2px 6px}.cq-info{min-height:0;font-size:.78rem}.cq-k{border-width:1.5px}}
 `);
   const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 

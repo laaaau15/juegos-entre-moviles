@@ -145,7 +145,7 @@
         fin(e) { return e.ganador >= 0 ? { ganador: e.ganador, texto: "¡Ha llevado todas sus fichas a la meta!" } : null; },
         pintar(el, e, api) {
           const U = 30, V = 13 * U;
-          const lado = Math.floor(Math.min(App.ladoTablero(el, 1.45), 520));
+          const lado = Math.floor(Math.min(App.ladoTablero(el, 1.62), 520));
           const rot = (2 - e.cols[api.yo] + 4) % 4;
           const vista = ([x, y]) => { for (let i = 0; i < rot; i++) { const nx = 12 - y, ny = x; x = nx; y = ny; } return [x, y]; };
           const px = (c) => { const [x, y] = vista(c); return [(x + 0.5) * U, (y + 0.5) * U]; };

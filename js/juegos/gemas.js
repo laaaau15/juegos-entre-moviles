@@ -84,6 +84,7 @@
 .mg-acc{display:flex;gap:8px}
 .mg-acc .btn{min-height:42px;margin:0;font-size:.95rem}
 .mg-info{font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);text-align:center;font-size:.82rem;min-height:1.1em}
+@media (max-height:700px){.mg-chip{width:28px;height:28px}.mg-g .mg-chip{width:32px;height:32px}.mg-mi .mg-chip{width:26px;height:26px}.mg-info{min-height:0}}
 `);
 
   const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
