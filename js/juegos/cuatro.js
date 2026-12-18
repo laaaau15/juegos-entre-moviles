@@ -6,14 +6,14 @@
   "use strict";
   const C = 7, F = 6;
   App.util.css("cuatro", `
-.c4{position:relative;background:linear-gradient(160deg,#4d7cff,#2f55cc);border-radius:22px;padding:8px;box-shadow:0 6px 0 #1f3c99,0 14px 26px rgba(42,27,61,.25);display:grid;grid-template-columns:repeat(${C},1fr);gap:6px}
+.c4{position:relative;background:linear-gradient(160deg,#d6a566,#b98443);border-radius:22px;padding:8px;box-shadow:inset 0 0 0 2px #8f6428,inset 0 3px 0 rgba(255,255,255,.35),0 6px 0 #7a5420,0 12px 22px rgba(42,29,21,.3);display:grid;grid-template-columns:repeat(${C},1fr);gap:6px}
 .c4-col{display:grid;grid-template-rows:repeat(${F},1fr);gap:6px;border:0;background:none;padding:0;cursor:pointer;border-radius:12px}
 .c4-col:active{background:rgba(255,255,255,.12)}
 .c4.bloq .c4-col{cursor:default}
-.c4-h{aspect-ratio:1;border-radius:50%;background:#1d2f73;box-shadow:inset 0 4px 0 rgba(0,0,0,.25);position:relative}
+.c4-h{aspect-ratio:1;border-radius:50%;background:#4a3322;box-shadow:inset 0 4px 0 rgba(0,0,0,.35);position:relative}
 .c4-h.j0,.c4-h.j1{box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
-.c4-h.j0{background:radial-gradient(circle at 35% 30%,#ff8a9d,#ff4f6d 60%)}
-.c4-h.j1{background:radial-gradient(circle at 35% 30%,#ffe08a,#ffc93c 60%)}
+.c4-h.j0{background:radial-gradient(circle at 35% 30%,#e3614a,#b4321f 62%)}
+.c4-h.j1{background:radial-gradient(circle at 35% 30%,#fbe7a8,#e0b24a 62%)}
 .c4-h.ult{animation:cae .45s cubic-bezier(.4,1.6,.6,1)}
 @keyframes cae{from{transform:translateY(calc(var(--d) * -112%))}}
 .c4-h.gana::after{content:"";position:absolute;inset:22%;border-radius:50%;border:3px solid #fff;animation:late .8s infinite}
@@ -80,14 +80,14 @@
     id: "cuatro",
     solo: true,
     nombre: "4 en raya",
-    icono: "🔴",
+    icono: "",
     color: "linear-gradient(140deg,#4d7cff,#7a4fdb)",
     desc: "Suelta fichas y junta cuatro en línea.",
     reglas: ["Por turnos, toca una columna y tu ficha cae hasta abajo del todo.", "Gana quien junte primero <b>4 fichas suyas seguidas</b>: en horizontal, en vertical o en diagonal.", "Truco: además de hacer tu línea, fíjate en la del otro y tápala a tiempo.", "Si se llena el tablero sin 4 en línea, es empate."],
     iniciar(ctx) {
       return App.turnos(ctx, {
-        fichas: ['<span style="width:22px;height:22px;border-radius:50%;background:#ff4f6d;display:inline-block;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)"></span>',
-                 '<span style="width:22px;height:22px;border-radius:50%;background:#ffc93c;display:inline-block;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)"></span>'],
+        fichas: ['<span style="width:22px;height:22px;border-radius:50%;background:#b4321f;display:inline-block;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)"></span>',
+                 '<span style="width:22px;height:22px;border-radius:50%;background:#e0b24a;display:inline-block;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)"></span>'],
         bot: (e, q) => ({ c: ia4(e.g, q, 4) }),
         textoTurno: () => "Te toca: toca una columna",
         inicial: () => ({ turno: 0, g: Array.from({ length: C }, () => Array(F).fill(null)), ult: null }),

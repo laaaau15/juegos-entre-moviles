@@ -4,7 +4,7 @@
    ============================================================ */
 (function () {
   "use strict";
-  const PALOS = [{ n: "Oros", s: "🪙", c: "#c98f00" }, { n: "Copas", s: "🏆", c: "#d6293f" }, { n: "Espadas", s: "⚔️", c: "#2f6fe0" }, { n: "Bastos", s: "🪵", c: "#1f8f5b" }];
+  const PALOS = [{ n: "Oros", s: Iconos.palo(0), c: "#c98f00" }, { n: "Copas", s: Iconos.palo(1), c: "#d6293f" }, { n: "Espadas", s: Iconos.palo(2), c: "#2f6fe0" }, { n: "Bastos", s: Iconos.palo(3), c: "#1f8f5b" }];
   const NUMS = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12];
   const PTS = { 1: 11, 3: 10, 12: 4, 11: 3, 10: 2 };
   const FZA = { 1: 10, 3: 9, 12: 8, 11: 7, 10: 6, 7: 5, 6: 4, 5: 3, 4: 2, 2: 1 };
@@ -15,6 +15,8 @@
 .br-k{width:72px;height:104px;border-radius:12px;background:linear-gradient(160deg,#fff,#f1eadb);border:3px solid #fff;box-shadow:inset 0 -5px 0 rgba(0,0,0,.08),0 4px 0 rgba(42,27,61,.28);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:inherit;padding:0;font-weight:800;user-select:none;cursor:default}
 .br-k .n{font-size:1.9rem;line-height:1}
 .br-k .s{font-size:1.7rem;line-height:1.1}
+.br-k .s .ic,.br-k .ic-palo{width:1.8rem;height:1.8rem}
+.br-k.mano .s .ic{width:2.1rem;height:2.1rem}
 .br-k .e{position:absolute;font-size:.75rem;top:3px;left:6px}
 .br-k.dorso{background:repeating-linear-gradient(45deg,#7a5cc9 0 6px,#5a3ca8 6px 12px);color:#fff}
 .br-k.tr{transform:rotate(90deg);margin:0 14px}
@@ -26,7 +28,7 @@
 .br-mesa .q{font-size:.7rem;font-weight:800;text-align:center;color:#2a1b3d;margin-top:3px}
 .br-mano{display:flex;gap:10px;justify-content:center}
 @media (max-height:700px){.br-k{width:58px;height:84px}.br-k.mano{width:68px;height:96px}.br-mesa{min-height:100px;padding:6px 0}.br-mesa .vacio{width:58px;height:84px}.br-k .n{font-size:1.5rem}.br-k .s{font-size:1.3rem}}
-.br-info{text-align:center;font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);font-size:.88rem;min-height:1.2em}
+.br-info{text-align:center;font-weight:800;color:var(--tinta);text-shadow:none;font-size:.88rem;min-height:1.2em}
 .br-pts{font-weight:800;background:rgba(255,255,255,.75);border-radius:12px;padding:4px 10px;font-size:.82rem}
 `);
   const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };

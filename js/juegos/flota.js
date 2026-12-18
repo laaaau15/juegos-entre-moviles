@@ -115,12 +115,12 @@
 .f-otro{flex:none;width:96px;border:0;background:none;padding:0;cursor:pointer;font:inherit;color:#fff;display:flex;flex-direction:column;gap:3px;align-items:center}
 .f-otro .f-mar.mini{width:96px;pointer-events:none;box-shadow:0 3px 0 rgba(42,27,61,.25)}
 .f-otro span{font-size:.72rem;font-weight:800;text-shadow:0 1px 0 rgba(42,27,61,.3)}
-.f-info{flex:1;min-width:0;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.2)}
+.f-info{flex:1;min-width:0;color:var(--tinta);text-shadow:none}
 .f-info b{display:block;font-size:1.35rem;line-height:1.1}
 .f-info span{font-size:.88rem;font-weight:700}
 .f-info .f-barcos{justify-content:flex-start;margin:6px 0 0;text-shadow:none}
 .f-grande{margin:0 auto;width:100%}
-.f-tit{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 6px;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.25)}
+.f-tit{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 6px;color:var(--tinta);text-shadow:none}
 .f-tit .peq{opacity:.95}
 .fin .f-tit{color:var(--tinta);text-shadow:none}
 `);

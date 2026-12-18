@@ -34,14 +34,14 @@
 .mg-yo .fila2{display:flex;gap:6px;align-items:center;justify-content:space-between}
 .mg-yo .pt{font-weight:800;font-size:.8rem;white-space:nowrap}
 .mg-bag{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
-.mg-bag span{display:inline-flex;align-items:center;gap:2px;font-weight:800;font-size:.72rem}
+.mg-bag span{color:var(--carbon);display:inline-flex;align-items:center;gap:2px;font-weight:800;font-size:.72rem}
 .mg-bag span i{width:15px;height:15px;border-radius:50%;display:inline-block;border:1.5px solid #fff;box-shadow:0 1px 0 rgba(42,27,61,.3)}
 .mg-bag span u{width:15px;height:15px;border-radius:4px;display:inline-block;text-decoration:none;color:#fff;font-size:.62rem;text-align:center;line-height:15px}
 .mg-res{display:flex;gap:4px}
 .mg-res .mg-c{flex:1;max-width:25%}
-.mg-riv{font-size:.7rem;font-weight:700;color:#fff;text-shadow:0 1px 0 rgba(42,27,61,.3);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.mg-riv{font-size:.7rem;font-weight:700;color:var(--tinta);text-shadow:none;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .mg-acc{display:flex;gap:8px}
-.mg-info{font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);text-align:center;font-size:.85rem;min-height:1.1em}
+.mg-info{font-weight:800;color:var(--tinta);text-shadow:none;text-align:center;font-size:.85rem;min-height:1.1em}
 `);
 
   const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -166,7 +166,7 @@
           const filas = [2, 1, 0].map((l) => `<div class="mg-fila">${e.mesa[l].map((c, i) => tarjeta(c, l, i, "c")).join("")}</div>`).join("");
           const banco = `<div class="mg-banco">${[0, 1, 2, 3, 4].map((k) => `<button class="mg-g ${sel.filter((x) => x === k).length ? "sel" : ""}" data-g="${k}" aria-label="${NOM[k]}"><span class="t" style="background:${COL[k]}">${sel.filter((x) => x === k).length ? "+" + sel.filter((x) => x === k).length : e.banco[k]}</span><small>${e.banco[k]}</small></button>`).join("")}
             <div class="mg-g" style="cursor:default"><span class="t" style="background:linear-gradient(140deg,#ffe08a,#ff9f1c)">⭐</span><small>${e.com}</small></div></div>`;
-          const bolsa = (p) => `<div class="mg-bag">${p.gem.map((n, k) => (n ? `<span><i style="background:${COL[k]}"></i>${n}</span>` : "")).join("")}${p.com ? `<span><i style="background:#ffc93c"></i>${p.com}⭐</span>` : ""}${p.bonos.map((n, k) => (n ? `<span><u style="background:${COL[k]}">${n}</u></span>` : "")).join("")}${!total(p) && !p.bonos.some((x) => x) ? '<span style="opacity:.6">sin nada aún</span>' : ""}</div>`;
+          const bolsa = (p) => `<div class="mg-bag">${p.gem.map((n, k) => (n ? `<span><i style="background:${COL[k]}"></i>${n}</span>` : "")).join("")}${p.com ? `<span><i style="background:#ffc93c"></i>${p.com}⭐</span>` : ""}${p.bonos.map((n, k) => (n ? `<span><u style="background:${COL[k]}">${n}</u></span>` : "")).join("")}${!total(p) && !p.bonos.some((x) => x) ? '<span style="opacity:1;color:#4a3b30">sin nada aún</span>' : ""}</div>`;
           const rivales = e.pj.map((p, s) => (s === yo ? "" : `<div class="mg-riv"><b>${api.esc(api.nombre(s))}</b>${bolsa(p)}${p.res.length ? `<span>📌${p.res.length}</span>` : ""}</div>`)).join("");
           const valido = validar(e, sel);
           const mio = `<div class="mg-yo"><div class="fila2">${bolsa(P)}<span class="pt">⭐${P.pts} pts</span></div>

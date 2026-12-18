@@ -21,7 +21,7 @@
 .dz-d.rueda{animation:rueda .45s ease-out}
 @keyframes rueda{0%{transform:translateY(-40px) rotate(-200deg);opacity:0}70%{transform:rotate(12deg)}100%{transform:none;opacity:1}}
 .dz.bloq .dz-d{cursor:default}
-.dz-msg{font-weight:800;text-align:center;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);min-height:1.4em}
+.dz-msg{font-weight:800;text-align:center;color:var(--tinta);text-shadow:none;min-height:1.4em}
 .dz-msg.mal{color:#fff;background:var(--tomate);border-radius:999px;padding:4px 16px;text-shadow:none}
 .dz-acc{width:100%;display:flex;flex-direction:column;gap:6px}
 .dz-acc .fila .btn{flex:1}

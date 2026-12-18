@@ -23,8 +23,8 @@
 .pc .aro{animation:late 1s infinite}
 .pc .fant{animation:late 1.2s infinite;cursor:pointer}
 .pc-pie{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:6px;width:100%}
-.pc-dado{font-size:2.6rem;line-height:1;color:#fff;text-shadow:0 3px 0 rgba(42,27,61,.35);min-height:2.7rem}
-.pc-msg{font-weight:800;text-align:center;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);min-height:2.3em;line-height:1.2;font-size:.95rem}
+.pc-dado{font-size:2.6rem;line-height:1;color:var(--tinta);text-shadow:none;min-height:2.7rem}
+.pc-msg{font-weight:800;text-align:center;color:var(--tinta);text-shadow:none;min-height:2.3em;line-height:1.2;font-size:.95rem}
 `);
 
   const abs = (k, r) => (SAL[k] + r - 1) % N;

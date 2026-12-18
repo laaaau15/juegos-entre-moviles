@@ -112,16 +112,16 @@
       const t = S.fin ? -1 : S.e.turno;
       const turnoTxt = S.fin ? "Partida terminada" : S.e.turno === yo ? (cfg.textoTurno ? cfg.textoTurno(S.e, true) : "Te toca") : `Le toca a ${esc(nombres[S.e.turno])}`;
       ctx.el.innerHTML = `
-        <div class="turno ${!S.fin && S.e.turno === yo ? "mio" : "suyo"}">${!S.fin && S.e.turno === yo ? "👉 " : "⏳ "}${turnoTxt}</div>
+        <div class="turno ${!S.fin && S.e.turno === yo ? "mio" : "suyo"}">${!S.fin && S.e.turno === yo ? Iconos.ui("mano", "ic-s") + " " : Iconos.ui("reloj", "ic-s") + " "}${turnoTxt}</div>
         <div class="t-jug">${nombres.map((_, i) => `<div class="${t === i ? "activo" : ""}"><span class="f">${fichas[i]}</span><span class="n">${esc(nombres[i])}</span>${pts ? `<span class="p">${pts[i]}</span>` : ""}</div>`).join("")}</div>
         <div class="t-zona" id="t-zona"></div>
-        <div class="t-pie">${S.fin || nadie ? "" : `<button class="btn mini" id="t-rinde">🏳️ Rendirse</button>`}</div>
+        <div class="t-pie">${S.fin || nadie ? "" : `<button class="btn mini" id="t-rinde">${Iconos.ui("flag", "ic-s")} Rendirse</button>`}</div>
         ${S.fin ? `<div class="t-fin"><div class="tarjeta col" style="gap:8px">
-          <div class="emoji-fin">${S.fin.gano === true ? "🏆" : S.fin.gano === false ? "🙃" : "🤝"}</div>
+          <div class="emoji-fin">${Iconos.ui(S.fin.gano === true ? "trofeo" : S.fin.gano === false ? "triste" : "apreton", "ic-fin")}</div>
           <h2>${S.fin.gano === true ? "¡Has ganado!" : S.fin.gano === false ? (nadie ? ((S.fin.ganadores || [S.fin.ganador]).length === 1 ? `Gana ${esc(nombres[(S.fin.ganadores || [S.fin.ganador])[0]])}` : "Has perdido") : `Gana ${esc(nombres[1 - yo])}`) : "¡Empate!"}</h2>
           ${S.fin.texto ? `<p class="peq" style="margin:0">${esc(S.fin.texto)}</p>` : ""}
           <p class="peq" style="margin:0">Marcador: ${nadie ? porAsiento.map((p, s) => `${s === yo ? "tú" : esc(p.nombre)} ${S.fin.marcador[p.id] || 0}`).join(" · ") : `tú ${S.fin.marcador.yo} · ${esc(nombres[1 - yo])} ${S.fin.marcador.el}`}</p>
-          <div class="fila"><button class="btn crece" id="t-menu">Otro juego</button><button class="btn tomate crece" id="t-otra">🔁 Revancha</button></div>
+          <div class="fila"><button class="btn crece" id="t-menu">Otro juego</button><button class="btn tomate crece" id="t-otra">${Iconos.ui("revancha", "ic-s")} Revancha</button></div>
         </div></div>` : ""}`;
       cfg.pintar(ctx.el.querySelector("#t-zona"), S.e, api);
       const r = ctx.el.querySelector("#t-rinde");

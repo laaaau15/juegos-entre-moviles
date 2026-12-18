@@ -34,7 +34,7 @@
 .cc-k.btn-r{cursor:pointer}
 .cc-k.btn-r.pulsa{box-shadow:0 0 0 4px #ffc93c,0 4px 0 rgba(42,27,61,.28)}
 .cc-col{position:absolute;right:calc(50% - 130px);top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 0 rgba(42,27,61,.3)}
-.cc-info{text-align:center;font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);font-size:.85rem;min-height:1.2em}
+.cc-info{text-align:center;font-weight:800;color:var(--tinta);text-shadow:none;font-size:.85rem;min-height:1.2em}
 .cc-mano{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;justify-items:center;background:rgba(255,255,255,.35);border-radius:16px;padding:8px 4px}
 .cc-mano .cc-k{width:52px;height:74px;cursor:pointer}
 .cc-mano .cc-k .o{font-size:1.25rem}

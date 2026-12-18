@@ -2,11 +2,13 @@
    Estilo "tarde de verano": fondo de atardecer con formas que
    flotan, tarjetas blancas redondas y botones de caramelo en 3D.
    ========================================================= */
-@font-face{font-family:"Bricolage";src:url(../fonts/Bricolage-latin.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Bricolage";src:url(../fonts/Bricolage-latin-ext.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Fraunces";src:url(../fonts/fraunces-latin-wght-normal.woff2) format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:"Jakarta";src:url(../fonts/plus-jakarta-sans-latin-500-normal.woff2) format("woff2");font-weight:400 600;font-display:swap}
+@font-face{font-family:"Jakarta";src:url(../fonts/plus-jakarta-sans-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Jakarta";src:url(../fonts/plus-jakarta-sans-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
 
 :root{
-  --tinta:#2a1b3d; --blanco:#ffffff; --papel:#fff6ec; --papel2:#f3e6f5;
+  --tinta:#2a1d15; --blanco:#ffffff; --papel:#fff6ec; --papel2:#f3e6f5;
   --tomate:#ff4f6d; --tomate-o:#d12f50; --mostaza:#ffc93c; --mostaza-o:#e09a00; --menta:#1fd1a5; --menta-o:#0f9c7a;
   --azul:#4d7cff; --azul-o:#2f55cc; --lila:#a77bff; --lila-o:#7a4fdb; --rosa:#ff8fc7;
   --borde:0 solid transparent; --sombra:0 6px 0 rgba(42,27,61,.14),0 14px 30px rgba(42,27,61,.16); --r:22px;
@@ -15,7 +17,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:#ff8a5c}
 html,body{margin:0;min-height:100%;color:var(--tinta)}
-body{font-family:"Bricolage",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.35;
+body{font-family:"Jakarta",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.35;
   background:
     radial-gradient(circle at 12% 8%,rgba(255,255,255,.35) 0 60px,transparent 61px),
     radial-gradient(circle at 92% 22%,rgba(255,236,120,.55) 0 90px,transparent 91px),
@@ -166,3 +168,113 @@ input.codigo{text-transform:uppercase;letter-spacing:.35em;text-align:center;fon
 .juego.pronto::before{display:none}
 @media (max-width:380px){.barra .vs b{display:none}.barra .vs>span:not(.ficha-p):not(.punto){font-size:.8rem}}
 @media (max-height:700px){h2{font-size:1.4rem}.turno{padding:6px 12px;margin-bottom:6px;font-size:1rem}.t-jug{margin-bottom:6px}.barra{margin-bottom:8px}}
+
+
+/* =========================================================
+   MESA DE MADERA Y NAIPES (sistema de estilo común)
+   Madera clara de fondo, piezas y tarjetas de marfil con doble
+   marco, relieve con sombra sólida y tipografía Fraunces + Jakarta.
+   Variables para que cualquier juego las use: --madera, --marfil,
+   --marco, --carbon, --terracota, --miel, --tapete, --canto, --relieve
+   ========================================================= */
+:root{
+  --madera:#d8b894; --madera2:#e2c6a6; --marfil:#faf6f0; --marco:#d8cbb8; --carbon:#241b15; --tinta:#2a1d15;
+  --terracota:#b4502a; --terracota-o:#7f3418; --miel:#c69255; --miel-o:#8f6428; --tapete:#2e6f40; --tapete-o:#1d4a2a;
+  --azul:#3f5f86; --azul-o:#28405e; --lila:#7a5a86; --lila-o:#533a5c; --tomate:#b4502a; --tomate-o:#7f3418;
+  --menta:#2e6f40; --menta-o:#1d4a2a; --mostaza:#e0b36a; --mostaza-o:#a87a30; --rosa:#c97a8a;
+  --canto:#b89f82; --relieve:0 5px 0 #b89f82,0 8px 16px rgba(42,29,21,.22);
+  --sombra:var(--relieve); --r:20px;
+  --titulo:"Fraunces",Georgia,"Times New Roman",serif;
+}
+html{background:var(--madera)}
+body{color:var(--tinta);background-color:var(--madera);background-image:none;font-family:"Jakarta",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:1;
+  background:
+    linear-gradient(180deg,rgba(255,244,222,.35),rgba(255,244,222,0) 45%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640'%3E%3Cfilter id='v' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0035 .11' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .21 0 0 0 0 .09 0 0 0 .75 -.22'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23v)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .6' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .17 0 0 0 0 .07 0 0 0 .35 -.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:auto,640px 640px,320px 320px}
+h1,h2,h3,.logo,.sub-menu,.titulo-menu,.codigo-grande span,.t-fin h2{font-family:var(--titulo);font-weight:700;letter-spacing:-.01em;color:var(--tinta);text-shadow:none}
+.btn,.turno,.chip{font-family:"Jakarta",system-ui,sans-serif}
+.lema,.blanco-txt{color:var(--tinta);text-shadow:none;font-weight:600}
+.titulo-menu{font-size:2.1rem;margin:8px 0 12px}
+.sub-menu{display:flex;align-items:center;gap:8px;font-size:1.25rem;margin:22px 0 10px}
+.sub-menu .ic{width:1.1em;height:1.1em}
+
+/* tarjetas: naipe grueso de marfil con doble marco */
+.tarjeta,.velo .tarjeta{background:var(--marfil);color:var(--carbon);border-radius:var(--r);padding:20px;
+  box-shadow:inset 0 0 0 5px var(--marfil),inset 0 0 0 6.5px var(--marco),var(--relieve)}
+.tarjeta h1,.tarjeta h2,.tarjeta h3{color:var(--carbon)}
+.cristal{background:var(--marfil);border:0}
+.o{color:#6b5848}.o::before,.o::after{background:var(--marco)}
+
+/* botones: piezas con grosor que se hunden al tocarlas */
+.btn{--fondo:var(--marfil);--canto:var(--canto);color:var(--carbon);background:var(--fondo);border-radius:16px;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 5px 0 var(--canto),0 8px 14px rgba(42,29,21,.2)}
+.btn:active{transform:translateY(4px);box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 1px 0 var(--canto),0 3px 6px rgba(42,29,21,.2)}
+.btn.tomate{--fondo:var(--terracota);--canto:var(--terracota-o);color:#fff}
+.btn.mostaza{--fondo:var(--miel);--canto:var(--miel-o);color:var(--carbon)}
+.btn.menta{--fondo:var(--tapete);--canto:var(--tapete-o);color:#fff}
+.btn.azul{--fondo:var(--azul);--canto:var(--azul-o);color:#fff}
+.btn.lila{--fondo:var(--lila);--canto:var(--lila-o);color:#fff}
+.btn.plano{background:transparent;box-shadow:none;color:var(--carbon);text-decoration:underline}
+.btn.plano:active{transform:none}
+.btn .ic{width:1.2em;height:1.2em}
+.chip{background:var(--marfil);color:var(--carbon);box-shadow:0 3px 0 var(--canto)}
+.chip[aria-pressed=true]{background:var(--tapete);color:#fff;box-shadow:0 3px 0 var(--tapete-o)}
+input.campo{background:#fffdf9;border:2px solid var(--marco);color:var(--carbon)}
+input.campo:focus{border-color:var(--terracota)}
+:focus-visible{outline:3px solid var(--carbon);outline-offset:2px}
+
+/* barra superior: tabla de madera barnizada */
+.barra{background:linear-gradient(var(--marfil),#efe4d2);color:var(--carbon);box-shadow:inset 0 0 0 1.5px var(--marco),0 4px 0 var(--canto),0 8px 14px rgba(42,29,21,.2);backdrop-filter:none}
+.barra .sala{background:var(--carbon);color:#fff}
+.barra .btn.mini{background:var(--marfil);color:var(--carbon);box-shadow:0 2px 0 var(--canto)}
+.barra .btn.mini .ic{width:1.3em;height:1.3em;vertical-align:middle}
+.ficha{border-color:var(--marfil);color:var(--carbon)}
+.logo span{box-shadow:0 5px 0 rgba(42,29,21,.25);font-family:var(--titulo)}
+.logo span:nth-child(1){background:var(--terracota)}
+.logo span:nth-child(2){background:var(--marfil);color:var(--carbon)}
+.logo span:nth-child(3){background:var(--tapete)}
+.codigo-grande span:nth-child(1){background:var(--terracota)}
+.codigo-grande span:nth-child(2){background:var(--miel);color:var(--carbon)}
+.codigo-grande span:nth-child(3){background:var(--tapete);color:#fff}
+.codigo-grande span:nth-child(4){background:var(--azul)}
+
+/* turnos */
+.turno{box-shadow:0 4px 0 var(--canto)}
+.turno.mio{background:var(--tapete);color:#fff;animation:pulso 1.6s ease-in-out infinite}
+.turno.suyo{background:var(--marfil);color:var(--carbon)}
+@keyframes pulso{50%{box-shadow:0 4px 0 var(--canto),0 0 0 8px rgba(46,111,64,.25)}}
+#aviso{background:var(--carbon);color:#fff}
+.velo{background:rgba(42,29,21,.55)}
+.reglas li::before{background:var(--terracota)}
+.t-ico{display:flex;align-items:center;gap:10px}
+.t-ico .ic{width:1.4em;height:1.4em;flex:none}
+
+/* tarjetas del menú de juegos */
+.juegos{gap:14px}
+.juego{--c:var(--marfil);background:var(--marfil);color:var(--carbon);border:0;border-radius:var(--r);padding:16px 14px 14px;min-height:164px;
+  box-shadow:inset 0 0 0 5px var(--marfil),inset 0 0 0 6.5px var(--marco),var(--relieve);transition:transform .08s,box-shadow .08s;overflow:hidden}
+.juego::before,.juego::after{display:none}
+.juego:active{transform:translateY(4px);box-shadow:inset 0 0 0 5px var(--marfil),inset 0 0 0 6.5px var(--marco),0 1px 0 var(--canto),0 3px 6px rgba(42,29,21,.2)}
+.juego .ico{width:54px;height:54px;background:none;border-radius:0;display:block;margin-bottom:auto;filter:none;transform:none;font-size:1rem}
+.juego .ico .ic{width:54px;height:54px}
+.juego .deco{display:none}
+.juego b{font-family:var(--titulo);font-size:1.25rem;font-weight:700;line-height:1.05;color:var(--carbon);text-shadow:none;margin-top:8px}
+.juego small{font-size:.82rem;color:#4a3b30;opacity:1;font-weight:500}
+.juego .ins{background:linear-gradient(#ecd3a6,#dfbf86);color:var(--carbon);box-shadow:inset 0 0 0 1px #b89560;display:inline-flex;align-items:center;gap:4px;font-weight:700}
+.juego.pronto{background:rgba(250,246,240,.5)!important;box-shadow:inset 0 0 0 1.5px rgba(36,27,21,.35);border:0;min-height:96px;color:var(--carbon)}
+.juego.pronto .ico,.juego.pronto .ico .ic{width:36px;height:36px;opacity:.7}
+.juego.pronto:active{transform:none}
+.juego .sello{background:var(--carbon);color:#fff}
+.ic{width:1.15em;height:1.15em;display:inline-block;vertical-align:-.2em;flex:none}
+.ic-s{width:1em;height:1em;vertical-align:-.15em}
+.ic-g{width:100%;height:100%}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.ic-fin{width:4.5rem;height:4.5rem;color:var(--terracota)}
+.emoji-fin{display:flex;justify-content:center}
+.t-fin .ic-fin{width:2.6rem;height:2.6rem}
+.fin .emoji-fin{animation:none}
+@keyframes cae-ficha{from{transform:translateY(-14px) scale(.9);opacity:0}}
+@keyframes reparte{from{transform:translateY(-18px) rotate(-6deg);opacity:0}}

@@ -110,7 +110,7 @@
 @keyframes elige{50%{box-shadow:0 3px 0 rgba(42,27,61,.22),0 0 0 4px rgba(255,201,60,.7)}}
 .q-botones{display:flex;gap:10px;padding:10px 0 2px}
 .q-botones .btn{flex:1;padding:10px 8px;font-size:1rem;min-height:56px}
-.q-aviso{flex:1;text-align:center;color:#fff;font-weight:700;font-size:.92rem;text-shadow:0 1px 0 rgba(42,27,61,.3);padding:8px 0}
+.q-aviso{flex:1;text-align:center;color:var(--tinta);font-weight:700;font-size:.92rem;text-shadow:none;padding:8px 0}
 .q-final{display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:center}
 .q-final .qc{--alto:170px;display:block;width:100%;margin-top:6px;cursor:default}
 .q-final .qc-cara .nom{font-size:.85rem}

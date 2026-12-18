@@ -5,7 +5,7 @@
    ============================================================ */
 (function () {
   "use strict";
-  const PALOS = [{ n: "Oros", s: "🪙", c: "#c98f00" }, { n: "Copas", s: "🏆", c: "#d6293f" }, { n: "Espadas", s: "⚔️", c: "#2f6fe0" }, { n: "Bastos", s: "🪵", c: "#1f8f5b" }];
+  const PALOS = [{ n: "Oros", s: Iconos.palo(0), c: "#c98f00" }, { n: "Copas", s: Iconos.palo(1), c: "#d6293f" }, { n: "Espadas", s: Iconos.palo(2), c: "#2f6fe0" }, { n: "Bastos", s: Iconos.palo(3), c: "#1f8f5b" }];
   const NUMS = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12]; // el 5 está en la posición 4
   const nomNum = (n) => (n === 10 ? "S" : n === 11 ? "C" : n === 12 ? "R" : String(n));
   App.util.css("cinquillo", `
@@ -22,8 +22,9 @@
 .cq-h.puesta{border:2px solid #fff;background:linear-gradient(160deg,#fff,#f1eadb);box-shadow:0 2px 0 rgba(0,0,0,.25);font-size:.9rem;animation:cqPon .3s cubic-bezier(.2,1.4,.5,1)}
 .cq-h.nueva{box-shadow:0 0 0 3px #ffc93c,0 2px 0 rgba(0,0,0,.25)}
 @keyframes cqPon{from{transform:scale(.4) translateY(-14px);opacity:0}}
-@media (max-height:700px){.cq-mano{grid-template-columns:repeat(auto-fill,minmax(29px,1fr));gap:3px;padding:4px}.cq-info{font-size:.8rem}}
-.cq-info{text-align:center;font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);font-size:.86rem;min-height:1.2em}
+@media (max-height:700px){.cq-mano{grid-template-columns:repeat(auto-fill,minmax(29px,1fr));gap:3px;padding:4px}.cq-k .ic-palo,.cq-fila .p .ic{width:1.2em;height:1.2em}
+.cq-info{font-size:.8rem}}
+.cq-info{text-align:center;font-weight:800;color:var(--tinta);text-shadow:none;font-size:.86rem;min-height:1.2em}
 .cq-mano{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:5px;background:rgba(255,255,255,.35);border-radius:16px;padding:8px 6px}
 .cq-k{aspect-ratio:5/7;border-radius:9px;background:linear-gradient(160deg,#fff,#f1eadb);border:2px solid #fff;box-shadow:inset 0 -4px 0 rgba(0,0,0,.08),0 3px 0 rgba(42,27,61,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:inherit;font-weight:800;padding:0;cursor:pointer;line-height:1.05}
 .cq-k .n{font-size:1.05rem}.cq-k .s{font-size:.95rem}

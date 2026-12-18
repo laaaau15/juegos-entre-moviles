@@ -23,16 +23,16 @@
   App.util.css("termo", `
 .tm{display:flex;flex-direction:column;gap:8px;align-items:center;width:100%}
 .tm-dial{width:100%;max-width:460px;display:block}
-.tm-ext{display:flex;justify-content:space-between;width:100%;max-width:460px;font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);font-size:1.05rem}
+.tm-ext{display:flex;justify-content:space-between;width:100%;max-width:460px;font-weight:800;color:var(--tinta);text-shadow:none;font-size:1.05rem}
 .tm-ext span{background:rgba(42,27,61,.35);border-radius:999px;padding:3px 12px}
-.tm-info{font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);text-align:center;line-height:1.25}
+.tm-info{font-weight:800;color:var(--tinta);text-shadow:none;text-align:center;line-height:1.25}
 .tm-guia{background:#fff;border-radius:18px;padding:10px 14px;text-align:center;font-weight:700;width:100%;max-width:460px;box-shadow:0 4px 0 rgba(42,27,61,.15)}
 .tm-guia b{color:#c2203f}
 .tm input[type=range]{width:100%;max-width:460px;height:44px;accent-color:#ff4f6d}
 .tm-pts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .tm-pts div{background:rgba(255,255,255,.85);border-radius:14px;padding:4px 10px;font-weight:800;display:flex;gap:6px;align-items:center}
 .tm-pts .ok{box-shadow:0 0 0 3px #ffc93c}
-.tm-tabla{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);font-size:.9rem}
+.tm-tabla{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;font-weight:800;color:var(--tinta);text-shadow:none;font-size:.9rem}
 `);
 
   App.registrar({
