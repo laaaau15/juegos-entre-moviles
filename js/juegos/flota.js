@@ -55,24 +55,55 @@
     return [...s];
   }
 
+
+  /** Dibujo de un barco visto desde arriba (eje largo horizontal; si es vertical se gira dentro del svg) */
+  function naveSVG(n, h, tipo, hundido) {
+    const L = n * 10, W = 10;
+    const col = hundido ? { c: "#3a3a46", d: "#23232c", t: "#55555f", l: "#6b6b78", a: "#2a2a33" } :
+      { p: { c: "#8fa3b8", d: "#52657d", t: "#c7d3e0", l: "#f2f6fa", a: "#e0314b" }, a: { c: "#7f8fa3", d: "#4a5a70", t: "#aab8c8", l: "#dfe7ef", a: "#ffc93c" },
+        c: { c: "#9aa7b8", d: "#5b6a80", t: "#b9c4d1", l: "#eef2f6", a: "#2f6fe0" }, s: { c: "#4b5f7a", d: "#2c3b52", t: "#6c82a0", l: "#9bb0c9", a: "#1fd1a5" }, l: { c: "#ffb347", d: "#c97a12", t: "#ffd58a", l: "#fff1d6", a: "#e0314b" } }[tipo];
+    const casco = tipo === "s"
+      ? `<path d="M1.5,5 Q1.5,1.4 6,1.4 L${L - 5},1.4 Q${L - 0.8},1.6 ${L - 0.8},5 Q${L - 0.8},8.4 ${L - 5},8.6 L6,8.6 Q1.5,8.6 1.5,5Z" fill="${col.d}"/><path d="M2,4.6 Q2,2.2 6,2.2 L${L - 5},2.2 Q${L - 1.4},2.4 ${L - 1.4},4.6 Z" fill="${col.c}"/>`
+      : `<path d="M1.5,1.6 L${L - 5},1.2 Q${L - 0.6},5 ${L - 5},8.8 L1.5,8.4 Q0.4,5 1.5,1.6Z" fill="${col.d}"/><path d="M2.2,2 L${L - 5.2},1.7 Q${L - 1.4},4.6 ${L - 5.2},5 L2.2,5 Q1.4,3.5 2.2,2Z" fill="${col.c}"/><path d="M2.4,3 L${L - 6},2.8 Q${L - 3},5 ${L - 6},7.2 L2.4,7 Q1.6,5 2.4,3Z" fill="${col.t}"/>`;
+    let det = "";
+    const m = L / 2;
+    if (tipo === "p") { det = `<rect x="4" y="4.5" width="${L - 12}" height=".7" fill="${col.l}" opacity=".9"/><rect x="${L - 17}" y="2.6" width="5" height="2" rx=".6" fill="${col.d}"/><rect x="${L - 16}" y="3" width="1.8" height="1.4" fill="${col.a}"/>` + [10, 20, 28].map((x) => `<path d="M${x},4.5 l2.2,-.0 m-1.1,-1.6 v3.2 m-1,1.3 l2.2,0" stroke="${col.l}" stroke-width=".7" fill="none" transform="translate(0,1.3)"/>`).join(""); }
+    else if (tipo === "a") det = `<circle cx="${L - 12}" cy="5" r="2.2" fill="${col.d}"/><rect x="${L - 12}" y="4.6" width="5.2" height=".8" fill="${col.l}"/><circle cx="9" cy="5" r="2.2" fill="${col.d}"/><rect x="9" y="4.6" width="5" height=".8" fill="${col.l}"/><rect x="${m - 3}" y="3" width="6" height="4" rx="1" fill="${col.l}"/><rect x="${m - 1.5}" y="3.8" width="3" height="2.4" fill="${col.a}"/>`;
+    else if (tipo === "c") det = `<circle cx="${L - 7.5}" cy="5" r="1.9" fill="${col.d}"/><rect x="${L - 7.5}" y="4.6" width="4.4" height=".8" fill="${col.l}"/><rect x="${m - 3}" y="3.2" width="5.5" height="3.6" rx="1" fill="${col.l}"/><rect x="${m - 1.5}" y="4" width="2.6" height="2" fill="${col.a}"/>`;
+    else if (tipo === "s") det = `<rect x="${m - 2}" y="3" width="5" height="4" rx="2" fill="${col.l}"/><rect x="${m + .2}" y="3.6" width="1" height="2.8" fill="${col.a}"/><circle cx="${L - 6}" cy="5" r=".7" fill="${col.l}"/>`;
+    else det = `<rect x="${m - 1.8}" y="3.2" width="3.8" height="3.6" rx="1.2" fill="${col.l}"/><rect x="${m - .6}" y="4" width="1.4" height="2" fill="${col.a}"/>`;
+    const estela = "";
+    const dibujo = `${estela}${casco}${det}`;
+    return h
+      ? `<svg viewBox="0 0 ${L} ${W}" preserveAspectRatio="none" aria-hidden="true">${dibujo}</svg>`
+      : `<svg viewBox="0 0 ${W} ${L}" preserveAspectRatio="none" aria-hidden="true"><g transform="translate(${W},0) rotate(90)">${dibujo}</g></svg>`;
+  }
+  const tipoDe = (n, idx) => (n === 5 ? "p" : n === 4 ? "a" : n === 3 ? (idx === 3 ? "s" : "c") : "l");
+  function navesHTML(naves) {
+    return naves.map((b) => `<div class="f-nave ${b.sel ? "sel" : ""} ${b.hund ? "hund" : ""}" style="left:${(b.x / N) * 100}%;top:${(b.y / N) * 100}%;width:${((b.h ? b.n : 1) / N) * 100}%;height:${((b.h ? 1 : b.n) / N) * 100}%">${naveSVG(b.n, b.h, tipoDe(b.n, b.idx), b.hund)}</div>`).join("");
+  }
+
   App.util.css("flota", `
-.f-mar{display:grid;grid-template-columns:repeat(${N},1fr);grid-template-rows:repeat(${N},1fr);gap:2px;background:var(--tinta);border:2.5px solid var(--tinta);border-radius:10px;padding:2px;box-shadow:var(--sombra);aspect-ratio:1;width:100%;touch-action:manipulation}
-.f-c{background:#bfe3f0;border-radius:3px;position:relative;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.95rem;border:0;padding:0;font-family:inherit;color:var(--tinta);cursor:pointer;min-width:0}
-.f-c.barco{background:#56607a}
-.f-c.barco.sel{background:var(--mostaza)}
-.f-c.a{background:#e8f4f8}
-.f-c.a::after{content:"";width:28%;height:28%;border-radius:50%;background:#7fb4c9}
-.f-c.auto{background:#e8f4f8}
-.f-c.auto::after{content:"";width:16%;height:16%;border-radius:50%;background:#b5d3de}
-.f-c.t{background:var(--tomate)}
-.f-c.t::after{content:"✕";color:var(--blanco);font-size:1.1em}
-.f-c.h{background:var(--tinta)}
-.f-c.h::after{content:"✕";color:var(--tomate);font-size:1.1em}
-.f-c.ult{outline:3px solid var(--mostaza);outline-offset:-3px;z-index:1}
-.f-c.pend{animation:late .6s infinite;background:var(--mostaza)}
+.f-mar{display:grid;grid-template-columns:repeat(${N},1fr);grid-template-rows:repeat(${N},1fr);gap:0;position:relative;overflow:hidden;border:3px solid #fff;border-radius:16px;padding:0;box-shadow:var(--sombra),inset 0 0 22px rgba(0,30,80,.45);aspect-ratio:1;width:100%;touch-action:manipulation;background:radial-gradient(circle at 30% 20%,#49b5e8,#1c6fc0 55%,#12489a);}
+.f-mar::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 14px,rgba(255,255,255,.07) 14px 16px);pointer-events:none}
+.f-nave{position:absolute;pointer-events:none;z-index:1;transition:filter .4s}
+.f-nave svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(1px 3px 1.5px rgba(0,20,60,.55))}
+.f-nave.sel{filter:drop-shadow(0 0 5px #ffc93c) drop-shadow(0 0 3px #ffc93c);z-index:2}
+.f-nave.hund svg{filter:drop-shadow(0 0 3px #000) saturate(.4)}
+.f-nave.hund::after{content:"";position:absolute;inset:-10%;background:radial-gradient(circle,rgba(30,30,30,.55),transparent 65%);animation:humo 2s infinite ease-in-out}
+@keyframes humo{50%{opacity:.5;transform:scale(1.2)}}
+.f-c{background:transparent;border-radius:0;position:relative;z-index:3;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.95rem;border:0;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.22);padding:0;font-family:inherit;color:var(--tinta);cursor:pointer;min-width:0}
+.f-c.a::after,.f-c.auto::after{content:"";width:62%;height:62%;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:radial-gradient(circle,rgba(255,255,255,.45),transparent 70%);animation:onda .6s ease-out}
+.f-c.auto::after{opacity:.35;border-width:1px;width:40%;height:40%}
+@keyframes onda{from{transform:scale(.2);opacity:0}}
+.f-c.t::after{content:"💥";font-size:1.25em;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4));animation:boom .45s cubic-bezier(.2,1.6,.4,1)}
+.f-c.h::after{content:"🔥";font-size:1.1em;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+@keyframes boom{from{transform:scale(.1)}}
+.f-c.ult{box-shadow:inset 0 0 0 3px var(--mostaza)}
+.f-c.pend{animation:late .6s infinite;background:rgba(255,201,60,.5)}
 .f-mar.bloq .f-c{cursor:default}
-.f-mar.mini{width:62%;margin:0 auto;box-shadow:3px 3px 0 var(--tinta);gap:1px;padding:1px}
-.f-mar.mini .f-c{border-radius:1px;font-size:.6rem}
+.f-mar.mini{width:62%;margin:0 auto;border-width:2px;border-radius:10px}
+.f-mar.mini .f-c{font-size:.5rem}
 .f-barcos{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:10px 0}
 .f-barco{display:inline-flex;gap:2px;align-items:center;padding:3px 6px;border:0;box-shadow:0 2px 0 rgba(42,27,61,.2);border-radius:8px;background:var(--blanco);font-size:.75rem;font-weight:700}
 .f-barco i{display:inline-block;width:8px;height:10px;background:#56607a;border-radius:2px}
@@ -90,7 +121,6 @@
 .f-tit{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 6px;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.25)}
 .f-tit .peq{opacity:.95}
 .fin .f-tit{color:var(--tinta);text-shadow:none}
-.f-mar{border-color:#fff!important;border-radius:14px!important;background:#1e3a66!important}
 `);
 
   /** Rival virtual para jugar en solitario: coloca su flota, contesta a tus tiros y dispara */
@@ -185,7 +215,7 @@
         ctx.el.innerHTML = `
           <h2 class="titulo-menu" style="margin-bottom:4px">Coloca tu flota</h2>
           <p class="lema" style="font-size:.9rem">Toca un barco para elegirlo, tócalo otra vez para girarlo y toca el agua para moverlo. No pueden tocarse.</p>
-          <div class="f-mar" id="f-mar">${Array.from({ length: N * N }, (_, i) => {
+          <div class="f-mar" id="f-mar">${navesHTML(S.flota.map((b, i) => ({ ...b, idx: i, sel: i === S.sel })))}${Array.from({ length: N * N }, (_, i) => {
             const x = i % N, y = Math.floor(i / N), b = mapa[k(x, y)];
             return `<button class="f-c ${b != null ? "barco" : ""} ${b != null && b === S.sel ? "sel" : ""}" data-x="${x}" data-y="${y}" aria-label="Casilla"></button>`;
           }).join("")}</div>
@@ -239,7 +269,10 @@
         const mapa = {};
         if (propio) S.flota.forEach((b, i) => celdas(b).forEach(([x, y]) => (mapa[k(x, y)] = i)));
         const ult = propio ? S.ultSuyo : S.ultMio;
-        return `<div class="f-mar ${bloqueado ? "bloq" : ""} ${mini ? "mini" : ""}" ${propio || mini ? "" : 'id="f-suyo"'}>${Array.from({ length: N * N }, (_, i) => {
+        const naves = propio
+          ? S.flota.map((b, i) => ({ ...b, idx: i, hund: celdas(b).every(([x, y]) => S.susTiros[k(x, y)]) }))
+          : S.hundidosSuyos.map((cs) => { const o = cs.slice().sort((a, c) => a[0] - c[0] || a[1] - c[1]); return { n: cs.length, h: cs.length > 1 ? o[0][1] === o[1][1] : true, x: o[0][0], y: o[0][1], idx: 0, hund: true }; });
+        return `<div class="f-mar ${bloqueado ? "bloq" : ""} ${mini ? "mini" : ""}" ${propio || mini ? "" : 'id="f-suyo"'}>${navesHTML(naves)}${Array.from({ length: N * N }, (_, i) => {
           const x = i % N, y = Math.floor(i / N), kk = k(x, y), t = tiros[kk];
           const cl = ["f-c", propio && mapa[kk] != null ? "barco" : "", t || "", ult === kk ? "ult" : "", !propio && S.pendiente === kk ? "pend" : ""].join(" ");
           return `<button class="${cl}" data-x="${x}" data-y="${y}" aria-label="Casilla ${x + 1}-${y + 1}" ${bloqueado ? "tabindex=-1" : ""}></button>`;
