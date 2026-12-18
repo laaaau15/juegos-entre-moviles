@@ -1,5 +1,5 @@
 // Service worker mínimo: red primero; si no hay red, la última copia guardada.
-const C = "mano-a-mano-30";
+const C = "mano-a-mano-31";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== C).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", (e) => {
