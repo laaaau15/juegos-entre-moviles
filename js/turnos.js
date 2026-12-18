@@ -108,7 +108,7 @@
     function pintar() {
       if (!vivo) return;
       const pts = cfg.puntos ? cfg.puntos(S.e) : null;
-      const fichas = nadie || cfg.fichaJugador ? porAsiento.map((p) => ctx.ficha(p)) : cfg.fichas || ["●", "○"];
+      const fichas = cfg.fichas && cfg.fichas.length >= NJ ? cfg.fichas : nadie || cfg.fichaJugador ? porAsiento.map((p) => ctx.ficha(p)) : cfg.fichas || ["●", "○"];
       const t = S.fin ? -1 : S.e.turno;
       const turnoTxt = S.fin ? "Partida terminada" : S.e.turno === yo ? (cfg.textoTurno ? cfg.textoTurno(S.e, true) : "Te toca") : `Le toca a ${esc(nombres[S.e.turno])}`;
       ctx.el.innerHTML = `
