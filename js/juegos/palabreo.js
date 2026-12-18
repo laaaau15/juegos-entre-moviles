@@ -1,0 +1,294 @@
+/* ============================================================
+   Palabreo — fichas de letras sobre un tablero de 9×9. Diseño
+   propio. 2 a 4 jugadores o solo contra la máquina.
+   Diccionario: lista libre de palabras en español (datos/palabras.txt).
+   ============================================================ */
+(function () {
+  "use strict";
+  const N = 9, C = 4, MANO = 7;
+  const VALOR = { a: 1, e: 1, i: 1, o: 1, s: 1, n: 1, r: 1, l: 1, u: 1, t: 1, d: 2, g: 2, c: 3, b: 3, m: 3, p: 3, h: 4, f: 4, v: 4, y: 4, q: 5, j: 8, x: 8, "ñ": 8, z: 10 };
+  const CANT = { a: 12, e: 12, o: 9, i: 6, s: 6, n: 5, r: 5, d: 5, u: 5, l: 4, c: 4, t: 4, g: 2, b: 2, m: 2, p: 2, h: 2, f: 1, v: 1, y: 1, q: 1, j: 1, x: 1, "ñ": 1, z: 1 };
+  // casillas de premio: P3 / P2 palabra x3 / x2, L3 / L2 letra x3 / x2
+  const PREMIO = {};
+  [[0, 0], [0, 8], [8, 0], [8, 8]].forEach(([r, c]) => (PREMIO[r * N + c] = "P3"));
+  [[1, 1], [1, 7], [7, 1], [7, 7], [4, 4]].forEach(([r, c]) => (PREMIO[r * N + c] = "P2"));
+  [[0, 4], [4, 0], [4, 8], [8, 4], [2, 2], [2, 6], [6, 2], [6, 6]].forEach(([r, c]) => (PREMIO[r * N + c] = "L3"));
+  [[1, 4], [4, 1], [4, 7], [7, 4], [0, 2], [0, 6], [2, 0], [6, 0], [2, 8], [6, 8], [8, 2], [8, 6], [3, 3], [3, 5], [5, 3], [5, 5]].forEach(([r, c]) => (PREMIO[r * N + c] = "L2"));
+  const ETQ = { P3: "P×3", P2: "P×2", L3: "L×3", L2: "L×2" };
+
+  App.util.css("palabreo", `
+.pb{display:flex;flex-direction:column;gap:6px;width:100%;align-items:center}
+.pb-tab{display:grid;gap:2px;background:#5a3a22;padding:4px;border-radius:12px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),0 5px 0 rgba(42,27,61,.28)}
+.pb-c{border-radius:5px;background:#f6dcae;position:relative;display:flex;align-items:center;justify-content:center;font-family:inherit;font-weight:800;padding:0;border:0;cursor:pointer;color:#2a1b3d}
+.pb-c .q{position:absolute;font-size:.5rem;color:rgba(42,27,61,.55);font-weight:800;letter-spacing:-.02em}
+.pb-c.P3{background:#ff8b8b}.pb-c.P2{background:#ffb8d0}.pb-c.L3{background:#7fb6ff}.pb-c.L2{background:#bde0ff}
+.pb-c.cen::after{content:"★";position:absolute;color:rgba(42,27,61,.4);font-size:1.1em}
+.pb-f{border-radius:6px;background:linear-gradient(160deg,#fffaf0,#f0d9a6);box-shadow:inset 0 -3px 0 rgba(120,80,20,.28),0 2px 0 rgba(42,27,61,.4);display:flex;align-items:center;justify-content:center;position:relative;font-weight:800;color:#2a1b3d;width:100%;height:100%}
+.pb-f small{position:absolute;right:3px;bottom:1px;font-size:.5em;font-weight:700;opacity:.7}
+.pb-f.nueva{outline:3px solid #ff4f6d;animation:pbPon .3s cubic-bezier(.2,1.4,.5,1)}
+.pb-f.ult{outline:3px solid #ffc93c}
+@keyframes pbPon{from{transform:scale(.5)}}
+.pb-atril{display:flex;gap:6px;justify-content:center;background:rgba(255,255,255,.4);border-radius:14px;padding:6px}
+.pb-atril .pb-fb{width:42px;height:46px;border:0;background:none;padding:0;cursor:pointer}
+.pb-atril .pb-fb .pb-f{font-size:1.5rem}
+.pb-atril .pb-fb.sel .pb-f{transform:translateY(-6px);outline:3px solid #ffc93c}
+.pb-atril .pb-fb.usada{opacity:.25}
+.pb-info{text-align:center;font-weight:800;font-size:.84rem;min-height:2.2em;line-height:1.15;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);max-width:100%}
+.pb-info.bad{color:#fff4d6}
+.pb-acc{display:flex;gap:6px;width:100%}
+.pb-acc .btn{flex:1;min-height:42px;font-size:.88rem;padding:6px 8px}
+`);
+  const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  const mezclar = (e, arr) => { const r = rng(e.seed); e.seed = Math.floor(r() * 4e9); for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+  const rob = (e, s) => { while (e.atriles[s].length < MANO && e.bolsa.length) e.atriles[s].push(e.bolsa.pop()); };
+
+  /* ---------- diccionario ---------- */
+  let DIC = null, DICP = null, cargando = null;
+  function cargarDic() {
+    if (DIC) return Promise.resolve();
+    if (!cargando) cargando = fetch("datos/palabras.txt").then((r) => { if (!r.ok) throw new Error("diccionario"); return r.text(); }).then((t) => {
+      const l = t.split("\n").filter(Boolean);
+      DIC = new Set(l); DICP = l;
+    }).catch((er) => { cargando = null; throw er; });
+    return cargando;
+  }
+
+  /* ---------- reglas del tablero ---------- */
+  /** Evalúa colocar `puestas` [{r,c,l}] en el tablero. Devuelve {ok, motivo, palabras:[{txt, pts}], pts} */
+  function evalua(tab, puestas, primera) {
+    if (!puestas.length) return { ok: false, motivo: "" };
+    const mismaF = puestas.every((p) => p.r === puestas[0].r), mismaC = puestas.every((p) => p.c === puestas[0].c);
+    if (!mismaF && !mismaC) return { ok: false, motivo: "Las fichas deben ir en una misma fila o columna" };
+    for (const p of puestas) if (p.r < 0 || p.c < 0 || p.r >= N || p.c >= N || tab[p.r * N + p.c]) return { ok: false, motivo: "Casilla ocupada" };
+    const T = tab.slice(); puestas.forEach((p) => (T[p.r * N + p.c] = p.l));
+    const nuevas = new Set(puestas.map((p) => p.r * N + p.c));
+    // sin huecos entre la primera y la última
+    const r0 = Math.min(...puestas.map((p) => p.r)), r1 = Math.max(...puestas.map((p) => p.r));
+    const c0 = Math.min(...puestas.map((p) => p.c)), c1 = Math.max(...puestas.map((p) => p.c));
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (!T[r * N + c]) return { ok: false, motivo: "No puede haber huecos entre las fichas" };
+    const vistas = new Set(), palabras = [];
+    const corre = (r, c, dr, dc) => {
+      while (r - dr >= 0 && c - dc >= 0 && T[(r - dr) * N + c - dc]) { r -= dr; c -= dc; }
+      const clave = r * N + c + (dr ? "v" : "h"), cel = [];
+      while (r < N && c < N && T[r * N + c]) { cel.push(r * N + c); r += dr; c += dc; }
+      return { clave, cel };
+    };
+    for (const p of puestas) for (const [dr, dc] of [[0, 1], [1, 0]]) {
+      const { clave, cel } = corre(p.r, p.c, dr, dc);
+      if (cel.length < 2 || vistas.has(clave)) continue;
+      vistas.add(clave);
+      let suma = 0, mult = 1;
+      cel.forEach((i) => {
+        let v = VALOR[T[i]];
+        if (nuevas.has(i)) { const pr = PREMIO[i]; if (pr === "L2") v *= 2; else if (pr === "L3") v *= 3; else if (pr === "P2") mult *= 2; else if (pr === "P3") mult *= 3; }
+        suma += v;
+      });
+      palabras.push({ txt: cel.map((i) => T[i]).join(""), pts: suma * mult });
+    }
+    if (!palabras.length) return { ok: false, motivo: "Tienes que formar una palabra de 2 letras o más" };
+    if (primera) { if (!nuevas.has(4 * N + 4)) return { ok: false, motivo: "La primera palabra pasa por la estrella ★ del centro" }; }
+    else {
+      const unida = puestas.some((p) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dr, dc]) => { const r = p.r + dr, c = p.c + dc; return r >= 0 && c >= 0 && r < N && c < N && tab[r * N + c]; }));
+      if (!unida) return { ok: false, motivo: "Tiene que tocar alguna letra que ya esté en el tablero" };
+    }
+    let pts = palabras.reduce((a, w) => a + w.pts, 0);
+    const bingo = puestas.length === MANO;
+    if (bingo) pts += 15;
+    return { ok: true, palabras, pts, bingo };
+  }
+  const enDic = (txt) => DIC && DIC.has(txt);
+
+  /* ---------- la máquina ---------- */
+  function botPalabreo(e, q) {
+    const tab = e.tab, atril = e.atril ? e.atril : e.atriles[q], primera = e.primera;
+    const cnt = {}; atril.forEach((l) => (cnt[l] = (cnt[l] || 0) + 1));
+    let mejor = null, mp = -1;
+    const probar = (r, c, dr, dc, w) => {
+      // coloca la palabra w empezando en (r,c)
+      const L = w.length;
+      if (dr ? r + L > N : c + L > N) return;
+      if ((dr ? r > 0 && tab[(r - 1) * N + c] : c > 0 && tab[r * N + c - 1])) return;
+      if ((dr ? r + L < N && tab[(r + L) * N + c] : c + L < N && tab[r * N + c + L])) return;
+      const puestas = [], usado = {};
+      for (let k = 0; k < L; k++) {
+        const rr = r + dr * k, cc = c + dc * k, ex = tab[rr * N + cc];
+        if (ex) { if (ex !== w[k]) return; continue; }
+        usado[w[k]] = (usado[w[k]] || 0) + 1;
+        if (usado[w[k]] > (cnt[w[k]] || 0)) return;
+        puestas.push({ r: rr, c: cc, l: w[k] });
+      }
+      if (!puestas.length || puestas.length === L && !primera && false) return;
+      const ev = evalua(tab, puestas, primera);
+      if (!ev.ok || !ev.palabras.every((x) => DIC.has(x.txt))) return;
+      const v = ev.pts * (0.45 + Math.random() * 0.55);
+      if (v > mp) { mp = v; mejor = puestas; }
+    };
+    // letras de cada línea (tablero + atril) para descartar palabras imposibles
+    const lineas = [];
+    for (let k = 0; k < N; k++) {
+      for (const dr of [0, 1]) {
+        const cs = {}; for (let j = 0; j < N; j++) { const l = dr ? tab[j * N + k] : tab[k * N + j]; if (l) cs[l] = (cs[l] || 0) + 1; }
+        lineas.push({ k, dr, cs });
+      }
+    }
+    const hayFichas = tab.some(Boolean);
+    for (const w of DICP) {
+      const L = w.length;
+      // letras de la palabra
+      const pc = {}; for (let i = 0; i < L; i++) pc[w[i]] = (pc[w[i]] || 0) + 1;
+      let falta = 0; for (const l in pc) falta += Math.max(0, pc[l] - (cnt[l] || 0));
+      if (falta > 8) continue;
+      for (const ln of lineas) {
+        let f = 0; for (const l in pc) f += Math.max(0, pc[l] - (cnt[l] || 0) - (ln.cs[l] || 0));
+        if (f > 0) continue;
+        if (!hayFichas && primera && ln.k !== 4) continue;
+        for (let s = 0; s + L <= N; s++) {
+          if (ln.dr) probar(s, ln.k, 1, 0, w); else probar(ln.k, s, 0, 1, w);
+        }
+      }
+    }
+    if (mejor) return { t: "j", p: mejor };
+    return e.bolsa.length >= MANO && Math.random() < 0.7 ? { t: "c" } : { t: "p" };
+  }
+
+  App.registrar({
+    id: "palabreo",
+    solo: true,
+    jugadores: [2, 4],
+    nombre: "Palabreo",
+    icono: "🔤",
+    color: "linear-gradient(140deg,#b9722f,#f2b705)",
+    desc: "Forma palabras con tus fichas sobre el tablero.",
+    reglas: [
+      "Cada jugador tiene <b>7 fichas</b> con letras. En tu turno colocas letras en el tablero formando una palabra en <b>fila o columna</b>, que toque alguna que ya esté puesta.",
+      "La primera palabra tiene que pasar por la <b>estrella ★</b> del centro.",
+      "Para poner una ficha: <b>toca la ficha</b> de tu atril y luego <b>la casilla</b>. Para quitarla, toca la ficha puesta. Cuando esté lista, pulsa «Jugar».",
+      "Todas las palabras que se formen (también las cruzadas) tienen que existir en el diccionario. Sin acentos: la Ñ sí vale. Sin nombres propios ni abreviaturas.",
+      "Cada letra vale puntos (A, E, O, S… 1; Z 10, Ñ 8…). Las casillas de colores dan premio: <b>L×2 / L×3</b> multiplican la letra y <b>P×2 / P×3</b> la palabra entera.",
+      "Si colocas las <b>7 fichas</b> de golpe, ¡Palabreo! +15 puntos.",
+      "Si no se te ocurre nada, puedes <b>pasar</b> o <b>cambiar tus fichas</b> (pierdes el turno).",
+      "Acaba cuando se vacía la bolsa y alguien se queda sin fichas, o cuando todos pasan dos veces seguidas. Gana quien más puntos tenga.",
+    ],
+    preparar() { return { seed: 1 + Math.floor(Math.random() * 1e9) }; },
+    iniciar(ctx) {
+      let vivo = true, off = null, estado = "cargando";
+      let sel = null, pend = new Map(); // pend: casilla -> índice del atril
+      const arranca = () => {
+        if (!vivo) return;
+        off = App.turnos(ctx, cfg());
+      };
+      function cfg() {
+        return {
+          fichas: ["🔤", "🔤", "🔤", "🔤"],
+          retardo: 900,
+          textoTurno: () => "Te toca: forma una palabra",
+          puntos: (e) => e.pts,
+          bot: (e, q) => { try { return botPalabreo({ ...e, atril: e.atriles[q] }, q); } catch (er) { console.error(er); return { t: "p" }; } },
+          inicial() {
+            const np = ctx.jugadores.length;
+            const e = { turno: 0, np, seed: ctx.config.seed, tab: Array(N * N).fill(null), bolsa: [], atriles: Array.from({ length: np }, () => []), pts: Array(np).fill(0), primera: true, pases: 0, ult: null };
+            Object.keys(CANT).forEach((l) => { for (let i = 0; i < CANT[l]; i++) e.bolsa.push(l); });
+            mezclar(e, e.bolsa);
+            for (let s = 0; s < np; s++) rob(e, s);
+            return e;
+          },
+          aplicar(e, mov, q) {
+            if (e.turno !== q || e.acabada) return;
+            const sig = () => { e.turno = (q + 1) % e.np; };
+            if (mov.t === "p") { e.pases++; e.ult = { q, pasa: true }; sig(); }
+            else if (mov.t === "c") {
+              if (e.bolsa.length < MANO) return;
+              e.bolsa.push(...e.atriles[q]); e.atriles[q] = []; mezclar(e, e.bolsa); rob(e, q);
+              e.pases++; e.ult = { q, cambia: true }; sig();
+            } else if (mov.t === "j") {
+              const at = e.atriles[q].slice();
+              for (const p of mov.p) { const i = at.indexOf(p.l); if (i < 0) return; at.splice(i, 1); }
+              const ev = evalua(e.tab, mov.p, e.primera);
+              if (!ev.ok) return;
+              mov.p.forEach((p) => (e.tab[p.r * N + p.c] = p.l));
+              e.atriles[q] = at; rob(e, q);
+              e.pts[q] += ev.pts; e.primera = false; e.pases = 0;
+              e.ult = { q, pts: ev.pts, pal: ev.palabras.map((w) => w.txt), celdas: mov.p.map((p) => p.r * N + p.c), bingo: ev.bingo };
+              sig();
+            } else return;
+            const fuera = e.atriles.findIndex((a) => !a.length);
+            if ((!e.bolsa.length && fuera >= 0) || e.pases >= e.np * 2) {
+              e.acabada = true;
+              const resto = e.atriles.map((a) => a.reduce((s, l) => s + VALOR[l], 0));
+              e.pts = e.pts.map((p, s) => p - resto[s] + (fuera === s ? resto.reduce((a, b) => a + b, 0) - resto[s] : 0));
+              e.resto = resto;
+            }
+          },
+          fin(e) {
+            if (!e.acabada) return null;
+            const m = Math.max(...e.pts), g = e.pts.map((p, s) => (p === m ? s : -1)).filter((s) => s >= 0);
+            const txt = e.pts.map((p, s) => `${p}`).join(" – ") + " puntos";
+            return g.length > 1 ? { ganador: -1, empate: g.length === e.np, ganadores: g, texto: "Empate. " + txt } : { ganador: g[0], ganadores: g, texto: txt };
+          },
+          pintar(el, e, api) {
+            if (!api.miTurno) { sel = null; pend = new Map(); }
+            const yo = api.yo, at = e.atriles[yo];
+            const arriba = el.getBoundingClientRect().top;
+            const lado = Math.floor(Math.max(230, Math.min(el.clientWidth || 360, window.innerHeight - arriba - 235)) / N) - 1;
+            const fs = Math.max(11, Math.floor(lado * 0.5));
+            const puestas = [...pend].map(([i, k]) => ({ r: Math.floor(i / N), c: i % N, l: at[k] }));
+            let ev = null, msg = "";
+            if (api.miTurno && puestas.length) {
+              ev = evalua(e.tab, puestas, e.primera);
+              if (!ev.ok) msg = ev.motivo;
+              else if (!DIC) msg = "Cargando el diccionario…";
+              else { const mal = ev.palabras.filter((w) => !enDic(w.txt)); msg = mal.length ? `«${mal.map((w) => w.txt.toUpperCase()).join(", ")}» no está en el diccionario` : `${ev.palabras.map((w) => w.txt.toUpperCase()).join(" + ")}: ${ev.pts} puntos`; }
+            } else if (e.ult) {
+              const quien = e.ult.q === yo ? "Has" : `${api.esc(api.nombre(e.ult.q))} ha`;
+              msg = e.ult.pasa ? `${quien} pasado` : e.ult.cambia ? `${quien} cambiado fichas` : `${quien} hecho ${e.ult.pal.map((w) => w.toUpperCase()).join(" + ")} (+${e.ult.pts})${e.ult.bingo ? " ¡PALABREO!" : ""}`;
+            } else msg = api.miTurno ? "Empieza: la palabra pasa por la ★" : "";
+            const ok = ev && ev.ok && DIC && ev.palabras.every((w) => enDic(w.txt));
+            const celdas = [];
+            for (let i = 0; i < N * N; i++) {
+              const r = Math.floor(i / N), c = i % N, l = e.tab[i], pk = pend.get(i), pr = PREMIO[i];
+              const ficha = (x, cls) => `<span class="pb-f ${cls || ""}" style="font-size:${fs}px">${x.toUpperCase()}<small>${VALOR[x]}</small></span>`;
+              celdas.push(`<button class="pb-c ${l || pk != null ? "" : pr || ""} ${i === 40 ? "cen" : ""}" data-i="${i}" style="width:${lado}px;height:${lado}px">${l ? ficha(l, e.ult && e.ult.celdas && e.ult.celdas.includes(i) ? "ult" : "") : pk != null ? ficha(at[pk], "nueva") : pr ? `<span class="q">${ETQ[pr]}</span>` : ""}</button>`);
+            }
+            el.innerHTML = `<div class="pb">
+              <div class="pb-tab" style="grid-template-columns:repeat(${N},${lado}px)">${celdas.join("")}</div>
+              <div class="pb-info ${msg && ev && !ok ? "bad" : ""}">${msg || "&nbsp;"}</div>
+              <div class="pb-atril">${at.map((l, k) => `<button class="pb-fb ${sel === k ? "sel" : ""} ${[...pend.values()].includes(k) ? "usada" : ""}" data-k="${k}"><span class="pb-f">${l.toUpperCase()}<small>${VALOR[l]}</small></span></button>`).join("")}</div>
+              ${api.miTurno ? `<div class="pb-acc"><button class="btn menta" id="pb-ya" ${ok ? "" : "disabled"}>✔ Jugar</button><button class="btn" id="pb-rec">↩ Recoger</button><button class="btn" id="pb-pasa">Pasar</button>${e.bolsa.length >= MANO ? `<button class="btn" id="pb-cambia">🔀 Cambiar</button>` : ""}</div>` : `<div class="pb-info" style="color:#2a1b3d;text-shadow:none">Bolsa: ${e.bolsa.length} fichas</div>`}
+            </div>`;
+            el.querySelectorAll(".pb-fb").forEach((b) => (b.onclick = () => {
+              if (!api.miTurno) return;
+              const k = +b.dataset.k; if ([...pend.values()].includes(k)) return;
+              sel = sel === k ? null : k; api.sonido.toc(); api.refrescar();
+            }));
+            el.querySelectorAll(".pb-c").forEach((b) => (b.onclick = () => {
+              if (!api.miTurno) return;
+              const i = +b.dataset.i;
+              if (pend.has(i)) { pend.delete(i); api.sonido.toc(); return api.refrescar(); }
+              if (e.tab[i]) return;
+              if (sel == null) return api.aviso("Toca primero una ficha de tu atril");
+              pend.set(i, sel); sel = null;
+              // pasa solo a la siguiente ficha libre
+              const usadas = [...pend.values()]; const libre = at.findIndex((_, k) => !usadas.includes(k)); sel = libre >= 0 ? libre : null;
+              api.sonido.toc(); api.refrescar();
+            }));
+            const q = (id, f) => { const b = el.querySelector(id); if (b) b.onclick = f; };
+            q("#pb-rec", () => { pend = new Map(); sel = null; api.refrescar(); });
+            q("#pb-ya", () => { const p = puestas.slice(); pend = new Map(); sel = null; api.sonido.bien(); api.vibrar(20); api.jugar({ t: "j", p }); });
+            q("#pb-pasa", async () => { if (await ctx.confirmar("¿Pasar el turno?", "Pasar", "No")) { pend = new Map(); sel = null; api.jugar({ t: "p" }); } });
+            q("#pb-cambia", async () => { if (await ctx.confirmar("¿Cambiar todas tus fichas? Pierdes el turno.", "Cambiar", "No")) { pend = new Map(); sel = null; api.jugar({ t: "c" }); } });
+          },
+        };
+      }
+      // el diccionario se carga a la vez; en solitario hay que esperarlo para que juegue la máquina
+      const carga = cargarDic().then(() => { if (vivo && off) off.refrescar && 0; });
+      if (ctx.solo) {
+        ctx.el.innerHTML = `<p class="centro lema" style="margin-top:40px">📖 Preparando el diccionario…</p>`;
+        carga.then(arranca).catch(() => { ctx.el.innerHTML = `<p class="centro lema">No se ha podido cargar el diccionario. Comprueba la conexión y vuelve a entrar.</p>`; });
+      } else {
+        arranca();
+        carga.then(() => { if (vivo) window.dispatchEvent(new Event("resize")); }).catch(() => ctx.aviso("No se ha podido cargar el diccionario"));
+      }
+      return () => { vivo = false; if (off) off(); };
+    },
+  });
+})();
