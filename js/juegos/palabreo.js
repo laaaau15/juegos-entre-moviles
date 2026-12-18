@@ -43,6 +43,7 @@
 .pb-info{text-align:center;font-weight:800;font-size:.92rem;min-height:1.2em;line-height:1.15;color:var(--tinta);text-shadow:none;max-width:100%}
 .pb-info.bad{color:var(--terracota-o)}
 .pb-acc{display:flex;gap:6px;width:100%}
+html.grande .pb-acc .btn{font-size:.74rem;padding:6px 4px;gap:2px}
 .pb-acc{gap:5px}.pb-acc .btn{flex:1 1 auto;min-height:42px;font-size:.88rem;padding:6px 7px;white-space:nowrap;gap:4px}
 @media (max-height:700px){.pb-info{min-height:1.4em}.pb-atril{padding:4px;gap:4px}}
 `);
@@ -242,7 +243,7 @@
             const arriba = el.getBoundingClientRect().top;
             // ancho del móvil casi entero (el tablero sobresale un poco del margen) sin pasarse del alto
             const ancho = Math.min(window.innerWidth - 10, (el.clientWidth || 360) + 12, 640);
-            const lado = Math.floor(Math.max(23 * N, Math.min(ancho - 8, window.innerHeight - arriba - (window.innerHeight < 700 ? 158 : 184))) / N) - 2;
+            const lado = Math.floor(Math.max(23 * N, Math.min(ancho - 8, window.innerHeight - arriba - (window.innerHeight < 700 ? 158 : 184) - (document.documentElement.classList.contains("grande") ? 14 : 0))) / N) - 2;
             const fs = Math.max(13, Math.floor(lado * 0.55));
             const puestas = [...pend].map(([i, k]) => ({ r: Math.floor(i / N), c: i % N, l: at[k] }));
             let ev = null, msg = "";
