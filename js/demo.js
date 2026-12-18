@@ -38,7 +38,7 @@
       html: `<span class="n" style="color:${PALOS[palo][1]}">${nomN(n)}</span>${window.Iconos ? Iconos.palo(palo, "p") : ""}<span class="e" style="color:${PALOS[palo][1]}">${PALOS[palo][0]}</span>` }),
     /** carta francesa: v "7", p "♥" */
     francesa: (x, y, v, p, o = {}) => ({ x, y, w: o.w || 12, ar: 0.7, cl: "vd-carta fr " + (o.cl || ""), z: o.z || 4, o: 1,
-      html: `<span class="n" style="color:${"♥♦".includes(p) ? "#c41f36" : "#241b15"}">${v}</span><span class="pf" style="color:${"♥♦".includes(p) ? "#c41f36" : "#241b15"}">${p}</span>` }),
+      html: `<span class="cab" style="color:${"♥♦".includes(p) ? "#c41f36" : "#241b15"}">${v}${p}</span><span class="pf" style="color:${"♥♦".includes(p) ? "#c41f36" : "#241b15"}">${p}</span>` }),
     /** carta boca abajo */
     dorso: (x, y, o = {}) => ({ x, y, w: o.w || 14, ar: o.ar || 0.68, cl: "vd-carta dorso " + (o.cl || ""), html: "", z: o.z || 4, o: 1 }),
     dado: (x, y, v, o = {}) => ({ x, y, w: o.w || 11, cl: "vd-dado " + (o.cl || ""), z: o.z || 4, o: 1, r: o.r || 0,
@@ -91,7 +91,7 @@
 .vd-carta .n{font:800 5.2cqw/1 var(--titulo,Georgia),serif}
 .vd-carta .p{width:52%;height:auto}
 .vd-carta .e{font:700 2.2cqw/1 "Jakarta",system-ui,sans-serif;opacity:.85}
-.vd-carta.fr .pf{font-size:5cqw;line-height:1}
+.vd-carta.fr{justify-content:flex-start;padding-top:1.4cqw}.vd-carta.fr .cab{font:800 3.6cqw/1 var(--titulo,Georgia),serif;letter-spacing:-.02em}.vd-carta.fr .pf{font-size:6.4cqw;line-height:1;margin-top:1.4cqw}
 .vd-carta.dorso{background:repeating-linear-gradient(45deg,#b4502a 0 1.2cqw,#9a4122 1.2cqw 2.4cqw);box-shadow:inset 0 0 0 .8cqw #fbf7ef,inset 0 0 0 1.1cqw #d8cbb8,0 .6cqw 0 #7f3418,0 1cqw 1.6cqw rgba(42,29,21,.3)}
 .vd-carta.sel,.vd-ficha.sel,.vd-dado.sel{box-shadow:0 0 0 1cqw #f2c14e,0 1cqw 1.6cqw rgba(42,29,21,.35)}
 .vd-dado{aspect-ratio:1;background:#fbf7ef;border-radius:2cqw;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:1.3cqw;gap:.3cqw;

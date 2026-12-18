@@ -359,4 +359,329 @@
       ],
     };
   });
+  /* ================= 4 EN RAYA ================= */
+  D("cuatro", () => {
+    const g = h.rejilla(7, 6, 4, 14, 92, 78.9, "#fbf7ef", "vdx-hoyo");
+    const P = (i, j) => g.p(i, j);
+    const cae = (k, i, j, col, ms) => [{ [k]: h.ficha(P(i, 0)[0], 6, col, { w: 11 }), _ms: 120 }, mueve(k, ...P(i, j), ms == null ? 650 : ms)];
+    return {
+      css: ".vdx-hoyo{border-radius:50%;transform:scale(.8);box-shadow:inset 0 .8cqw 0 rgba(42,29,21,.25)}",
+      fondo: h.rect(3, 13, 94, 81, "#2f5f9e", "vdx-tab") + g.html,
+      pasos: [
+        { t: "Por turnos, toca una <b>columna</b> y tu ficha cae hasta abajo del todo.", f: [toca(P(3, 0)[0], 6, 200), ...cae("y1", 3, 5, C.amarillo), vete(90, 4, 200), ...cae("r1", 6, 5, C.rojo)] },
+        { t: "Fíjate en las del otro: si junta 3, <b>tápale</b> a tiempo.",
+          f: [...cae("y2", 2, 5, C.amarillo, 500), ...cae("r2", 6, 4, C.rojo, 500), ...cae("y3", 4, 5, C.amarillo, 500), ...cae("r3", 6, 3, C.rojo, 500), { a: h.luz(...P(6, 2), 12, { cl: "red mal" }), _ms: 700 }, toca(P(6, 0)[0], 6, 200), ...cae("y4", 6, 2, C.amarillo), { a: null }] },
+        { t: "Gana quien junte primero <b>4 fichas suyas seguidas</b>: en horizontal, vertical o diagonal.",
+          f: [vete(95, 4, 100), ...cae("r4", 1, 5, C.rojo, 500), toca(P(5, 0)[0], 6, 200), ...cae("y5", 5, 5, C.amarillo),
+            Object.assign({ _ms: 500 }, ...[2, 3, 4, 5].map((i, n) => ({ ["l" + n]: h.luz(...P(i, 5), 12, { cl: "red" }) }))), { w: h.txt(50, 6, "¡4 en raya!", { cl: "bien grande" }), _ms: 1300 }] },
+      ],
+    };
+  });
+
+  /* ================= PUNTOS Y CAJAS ================= */
+  D("cajas", () => {
+    const X = (i) => 18 + i * 21;
+    let fondo = ""; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) fondo += `<div class="vd-cel vdx-pto" style="left:${X(i)}%;top:${X(j)}%"></div>`;
+    const hz = (i, j, col) => ({ x: X(i) + 10.5, y: X(j), w: 17, ar: 17 / 2, cl: "vd-caja", bg: col, z: 4, o: 1, html: "" });
+    const vt = (i, j, col) => ({ x: X(i), y: X(j) + 10.5, w: 2, ar: 2 / 17, cl: "vd-caja", bg: col, z: 4, o: 1, html: "" });
+    const caja = (i, j, col) => h.caja(X(i) + 10.5, X(j) + 10.5, 17, col, { o: 0.85, z: 1 });
+    const A = C.azul, R = C.rojo;
+    return {
+      css: ".vdx-pto{width:3.2%;height:3.2%;border-radius:50%;background:#2a1d15;transform:translate(-50%,-50%)}",
+      fondo,
+      pasos: [
+        { t: "Por turnos, toca entre dos puntos vecinos para trazar una <b>raya</b>.",
+          f: [toca(X(0) + 10.5, X(0), 250), { a: hz(0, 0, A), _ms: 500 }, vete(90, 95, 200), { b: vt(0, 0, R), _ms: 600 }, toca(X(1), X(0) + 10.5, 250), { c: vt(1, 0, A), _ms: 500 }, vete(90, 95, 200), { d: hz(2, 1, R), _ms: 600 }] },
+        { t: "¡Ojo! Si pones el <b>tercer lado</b> de una caja, el otro la cerrará.",
+          f: [{ l: h.luz(X(0) + 10.5, X(0) + 10.5, 18, { cl: "mal" }), _ms: 900 }, { l: null, e: hz(0, 1, R), _ms: 500 }, { f: caja(0, 0, R), _ms: 1000 }] },
+        { t: "Quien cierra los 4 lados se queda la caja y <b>vuelve a jugar</b>.",
+          f: [{ g: hz(1, 0, R), _ms: 500 }, { k: hz(1, 1, R), _ms: 400 }, { m: caja(1, 0, R), t: h.txt(50, 95, "Cierra otra y repite", { cl: "oscuro" }), _ms: 1200 }, { t: null }] },
+        { t: "Cuando ya no quedan rayas, gana quien tenga <b>más cajas</b>.", f: [{ t: h.txt(50, 95, "Rojo 2 · Azul 0", { cl: "bien" }), _ms: 1500 }] },
+      ],
+    };
+  });
+
+  /* ================= REVERSI ================= */
+  D("reversi", () => {
+    const g = h.rejilla(8, 8, 2, 2, 96, 96, "#2e6f40", "borde");
+    const P = (i, j) => g.p(i, j), N = C.negro, B = "#fbf7ef";
+    const f = (i, j, col) => h.ficha(...P(i, j), col, { w: 10 });
+    const gira = (k, col) => [{ [k]: { s: 0.05 }, _ms: 200 }, { [k]: { bg: col, s: 1 }, _ms: 350 }];
+    return {
+      fondo: g.html,
+      pasos: [
+        { t: "Empiezan 4 fichas en el centro. Las <b>negras</b> mueven primero.", f: [{ a: f(3, 3, B), b: f(4, 4, B), c: f(4, 3, N), d: f(3, 4, N), _ms: 1200 }] },
+        { t: "Pon tu ficha de forma que <b>encierres</b> en línea recta fichas del otro. Solo valen las casillas que brillan.",
+          f: [Object.assign({ _ms: 1200 }, ...[[2, 3], [3, 2], [4, 5], [5, 4]].map(([i, j], n) => ({ ["l" + n]: h.luz(...P(i, j), 11) })))] },
+        { t: "Las fichas encerradas <b>se dan la vuelta</b> y pasan a ser tuyas.",
+          f: [toca(...P(2, 3), 300), { l0: null, l1: null, l2: null, l3: null, e: f(2, 3, N), _ms: 400 }, ...gira("a", N), vete(...P(6, 7), 500), { g: f(2, 2, B), _ms: 400 }, ...gira("a", B)] },
+        { t: "Si no puedes poner en ningún sitio, pasas. Cuando nadie puede jugar, gana quien tenga <b>más fichas</b>.",
+          f: [{ t: h.txt(50, 50, "Negras 3 · Blancas 3", { cl: "oscuro grande" }), _ms: 1500 }] },
+      ],
+    };
+  });
+
+  /* ================= DAMAS ================= */
+  D("damas", () => {
+    const g = h.rejilla(8, 8, 2, 2, 96, 96, (i, j) => ((i + j) % 2 ? CAS_OS : CAS_CL));
+    const P = (i, j) => g.p(i, j);
+    const yo = (i, j) => h.ficha(...P(i, j), "#fbf7ef", { w: 10, cl: "claro" }), el = (i, j) => h.ficha(...P(i, j), C.rojo, { w: 10 });
+    const corona = '<svg viewBox="0 0 24 24" width="62%" aria-hidden="true"><path d="M3 18 5 7l4.5 5L12 5l2.5 7L19 7l2 11z" fill="#c69255" stroke="#2a1d15" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+    return {
+      fondo: g.html,
+      pasos: [
+        { t: "Se juega solo por las casillas <b>oscuras</b>. Tus fichas avanzan <b>una casilla en diagonal hacia delante</b>.",
+          f: [{ y1: yo(2, 5), y2: yo(0, 5), y3: yo(5, 6), y4: yo(6, 5), e1: el(4, 3), e2: el(6, 1), e3: el(1, 2), e4: el(2, 1), _ms: 600 }, toca(...P(2, 5), 300),
+            { p1: h.ficha(...P(3, 4), "rgba(242,193,78,.8)", { w: 5 }), p2: h.ficha(...P(1, 4), "rgba(242,193,78,.8)", { w: 5 }), _ms: 700 }, toca(...P(3, 4), 200), { p1: null, p2: null }, mueve("y1", ...P(3, 4), 900)] },
+        { t: "Para <b>comer</b>, salta por encima de una ficha del otro si detrás hay hueco. Comer es <b>obligatorio</b>.",
+          f: [vete(...P(7, 7), 300), { s: h.luz(...P(3, 4), 11), _ms: 800 }, toca(...P(3, 4), 300), { s: null, _ms: 100 }, mueve("y1", ...P(5, 2), 500), { e1: { s: 0.2, o: 0 }, _ms: 600 }, { e1: null }] },
+        { t: "Si después puedes seguir saltando, <b>sigues</b> en la misma jugada.", f: [mueve("y1", ...P(7, 0), 500), { e2: { s: 0.2, o: 0 }, _ms: 600 }, { e2: null, _ms: 300 }] },
+        { t: "Si llegas a la última fila, se corona y es <b>dama</b>: va en diagonal a cualquier distancia, hacia delante y hacia atrás.",
+          f: [{ y1: { html: corona }, _ms: 900 }, Object.assign({ _ms: 1400 }, ...[[6, 1], [5, 2], [4, 3], [3, 4], [2, 5]].map(([i, j], n) => ({ ["d" + n]: h.ficha(...P(i, j), "rgba(242,193,78,.8)", { w: 5 }) })))] },
+        { t: "Gana quien deje al otro <b>sin fichas</b> o sin poder moverse.", f: [{ d0: null, d1: null, d2: null, d3: null, d4: null, _ms: 1400 }] },
+      ],
+    };
+  });
+
+  /* ================= HEX ================= */
+  D("hex", () => {
+    const n = 5, W = 12, X0 = 15, Y0 = 28, DY = W * 0.866;
+    const P = (i, j) => [X0 + (i + j * 0.5) * W, Y0 + j * DY];
+    const hexa = (x, y) => { const r = W / 1.732; let pts = []; for (let k = 0; k < 6; k++) { const a = Math.PI / 6 + k * Math.PI / 3; pts.push((x + r * Math.cos(a)).toFixed(2) + "," + (y + r * Math.sin(a) * 1).toFixed(2)); } return `<polygon points="${pts.join(" ")}" fill="#efe0c6" stroke="#a97c52" stroke-width=".5"/>`; };
+    let s = "";
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) s += hexa(...P(i, j));
+    const [a0, a1] = [P(0, 0), P(n - 1, 0)], [b0, b1] = [P(0, n - 1), P(n - 1, n - 1)];
+    const borde = `<path d="M${a0[0] - 5} ${a0[1] - 8}H${a1[0] + 5}" stroke="${C.rojo}" stroke-width="2.4" stroke-linecap="round"/><path d="M${b0[0] - 5} ${b0[1] + 8}H${b1[0] + 5}" stroke="${C.rojo}" stroke-width="2.4" stroke-linecap="round"/>` +
+      `<path d="M${a0[0] - 9} ${a0[1]}L${b0[0] - 9} ${b0[1]}" stroke="${C.azul}" stroke-width="2.4" stroke-linecap="round"/><path d="M${a1[0] + 9} ${a1[1]}L${b1[0] + 9} ${b1[1]}" stroke="${C.azul}" stroke-width="2.4" stroke-linecap="round"/>`;
+    const fondo = `<svg viewBox="0 0 100 100" style="position:absolute;inset:0;width:100%;height:100%">${s}${borde}</svg>`;
+    const R = (i, j) => h.ficha(...P(i, j), C.rojo, { w: 8.5 }), A = (i, j) => h.ficha(...P(i, j), C.azul, { w: 8.5 });
+    return {
+      fondo,
+      pasos: [
+        { t: "Cada uno tiene dos lados de su color: <b>rojo</b> arriba y abajo, <b>azul</b> a izquierda y derecha.", f: [{ t: h.txt(50, 8, "Tú: rojo", { cl: "oscuro" }), _ms: 1500 }] },
+        { t: "Por turnos pones una ficha en un hexágono vacío. Las fichas no se mueven ni se quitan.",
+          f: [{ t: null }, toca(...P(2, 2), 250), { r1: R(2, 2), _ms: 500 }, vete(90, 95, 200), { a1: A(1, 2), _ms: 600 }, toca(...P(2, 1), 250), { r2: R(2, 1), _ms: 500 }, vete(90, 95, 200), { a2: A(2, 3), _ms: 600 }] },
+        { t: "Gana quien una sus dos lados con una <b>cadena de fichas pegadas</b>. ¡Corta la cadena del otro por el camino!",
+          f: [toca(...P(1, 3), 250), { r3: R(1, 3), _ms: 500 }, vete(90, 95, 200), { a3: A(3, 0), _ms: 500 }, toca(...P(2, 0), 250), { r4: R(2, 0), _ms: 500 }, vete(90, 95, 200), { a4: A(0, 4), _ms: 500 }, toca(...P(1, 4), 250), { r5: R(1, 4), _ms: 400 },
+            Object.assign({ _ms: 500 }, ...[[2, 0], [2, 1], [2, 2], [1, 3], [1, 4]].map(([i, j], k) => ({ ["l" + k]: h.luz(...P(i, j), 10, { cl: "red" }) }))), { t: h.txt(50, 8, "¡Arriba y abajo unidos!", { cl: "bien" }), _ms: 1400 }] },
+        { t: "Nunca hay empate: alguien acaba uniendo sus lados. El <b>centro</b> es buen sitio para empezar.", f: [{ _ms: 1500 }] },
+      ],
+    };
+  });
+
+  /* ================= HUNDIR LA FLOTA ================= */
+  D("flota", () => {
+    const g = h.rejilla(6, 6, 10, 12, 80, 80, "#a9c9e3", "borde");
+    const P = (i, j) => g.p(i, j), cw = g.cw;
+    const barco = (i, j, largo, vert) => ({ x: vert ? P(i, j)[0] : P(i, j)[0] + (largo - 1) * cw / 2, y: vert ? P(i, j)[1] + (largo - 1) * cw / 2 : P(i, j)[1], w: vert ? cw * 0.8 : cw * largo - cw * 0.2, ar: vert ? 0.8 / (largo - 0.2) : (largo - 0.2) / 0.8, cl: "vd-caja vdx-barco", bg: "#6b5848", z: 3, o: 1, html: "" });
+    const agua = (i, j) => h.ficha(...P(i, j), "#2f5f9e", { w: 4 }), tocado = (i, j) => h.caja(...P(i, j), cw * 0.7, C.rojo, { r: 45, z: 5 });
+    return {
+      css: ".vdx-barco{border-radius:3cqw;box-shadow:inset 0 -.8cqw 0 rgba(0,0,0,.25)}",
+      fondo: g.html,
+      pasos: [
+        { t: "Cada uno coloca sus barcos en su mar sin que el otro los vea. Los barcos <b>no pueden tocarse</b>.",
+          f: [{ t: h.txt(50, 5, "Tu mar", { cl: "oscuro" }), b1: barco(0, 0, 4), b2: barco(5, 1, 3, 1), b3: barco(1, 3, 2, 1), b4: barco(3, 5, 3), _ms: 1100 }, toca(...P(1, 3), 300), { b3: barco(2, 3, 2, 1), _ms: 900 }] },
+        { t: "Por turnos, disparas tocando una casilla del <b>mar del otro</b>.",
+          f: [{ b1: null, b2: null, b3: null, b4: null, t: h.txt(50, 5, "Mar del rival", { cl: "oscuro" }), _ms: 700 }, toca(...P(1, 1), 300), { s1: agua(1, 1), m: h.txt(50, 52, "Agua", { cl: "grande" }), _ms: 1200 }, { m: null }] },
+        { t: "Si das a un barco es <b>tocado</b> y <b>vuelves a disparar</b>. Si fallas, le toca al otro.",
+          f: [toca(...P(4, 2), 300), { s2: tocado(4, 2), m: h.txt(50, 52, "¡Tocado! Repites", { cl: "mal grande" }), _ms: 1300 }, { m: null }, toca(...P(4, 3), 300), { s3: tocado(4, 3), _ms: 600 }] },
+        { t: "Cuando le das a todas sus casillas, el barco está <b>hundido</b>. Gana quien hunda toda la flota del otro.",
+          f: [toca(...P(4, 4), 300), { h1: Object.assign(barco(4, 2, 3, 1), { o: 0.8, z: 2 }), s4: tocado(4, 4), m: h.txt(50, 52, "¡Hundido!", { cl: "mal grande" }), _ms: 1600 }] },
+      ],
+    };
+  });
+
+  /* ================= PALILLOS ================= */
+  D("palillos", () => {
+    const filas = [1, 3, 5, 7], Y = (f) => 16 + f * 21;
+    const pal = (f, i, n) => ({ x: 50 + (i - (n - 1) / 2) * 10, y: Y(f), w: 2.6, ar: 2.6 / 15, cl: "vd-caja vdx-pal", bg: "#c69255", z: 3, o: 1, html: "" });
+    const todos = {}; filas.forEach((n, f) => { for (let i = 0; i < n; i++) todos[`p${f}${i}`] = pal(f, i, n); });
+    const marca = (f, desde, n) => { const o = { _ms: 500 }; for (let i = desde; i < n; i++) o[`p${f}${i}`] = { bg: "#c8432b" }; return o; };
+    const quita = (f, desde, n) => { const o = { _ms: 600 }; for (let i = desde; i < n; i++) o[`p${f}${i}`] = { y: Y(f) - 8, o: 0 }; return o; };
+    return {
+      css: ".vdx-pal{border-radius:1cqw;box-shadow:0 .5cqw 0 #8f6428}",
+      fondo: "",
+      pasos: [
+        { t: "Hay varias filas de palillos. En tu turno eliges <b>una sola fila</b>.", f: [Object.assign({}, todos, { _ms: 1300 })] },
+        { t: "Toca un palillo: se marcan ese y los de su derecha. Luego pulsa <b>Quitar</b>.", f: [toca(pal(3, 4, 7).x, Y(3), 300), marca(3, 4, 7), { q: h.txt(50, 97, "Quitar", { cl: "mal" }), _ms: 500 }, toca(50, 97, 300), quita(3, 4, 7), { q: null }] },
+        { t: "Luego le toca al otro, que también quita los que quiera de una fila.", f: [vete(90, 5, 200), marca(2, 0, 5), quita(2, 0, 5)] },
+        { t: "<b>Quien se lleve el último palillo pierde.</b> Intenta dejarle al otro sin salida.", f: [{ t: h.txt(50, 50, "¡No te quedes el último!", { cl: "oscuro grande" }), _ms: 1500 }] },
+      ],
+    };
+  });
+
+  /* ================= 10.000 ================= */
+  D("diezmil", () => {
+    const X = (i) => 12 + i * 15.2;
+    const tira = (vals, ks) => { const f = []; for (let r = 0; r < 4; r++) { const o = { _ms: 110 }; ks.forEach((i) => (o["d" + i] = h.dado(X(i), 42, 1 + Math.floor(Math.random() * 6), { w: 12.5, r: Math.random() * 90 - 45 }))); f.push(o); }
+      const o = { _ms: 600 }; ks.forEach((i, n) => (o["d" + i] = h.dado(X(i), 42, vals[n], { w: 12.5, r: 0 }))); f.push(o); return f; };
+    const aparta = (i, x) => [toca(X(i), 42, 200), { ["d" + i]: { cl: "vd-dado sel", y: 78, x }, _ms: 400 }];
+    return {
+      fondo: h.rotulo(50, 64, "Apartados"),
+      pasos: [
+        { t: "En tu turno tiras los <b>6 dados</b>.", f: [{ b: h.txt(50, 12, "Tirar", { cl: "bien grande" }), _ms: 300 }, toca(50, 12, 200), ...tira([1, 3, 5, 3, 6, 2], [0, 1, 2, 3, 4, 5])] },
+        { t: "Aparta al menos un dado que puntúe: cada <b>1 vale 100</b> y cada <b>5 vale 50</b>.", f: [...aparta(0, 22), ...aparta(2, 36), { p: h.txt(75, 78, "150", { cl: "bien" }), _ms: 1100 }] },
+        { t: "Tres dados iguales valen su número × 100 (tres 1 = 1.000). Puedes <b>plantarte</b> o <b>tirar los que quedan</b>.",
+          f: [toca(50, 12, 200), ...tira([3, 3, 3, 4], [1, 3, 4, 5]), { l1: h.luz(X(1), 42, 14), l3: h.luz(X(3), 42, 14), l4: h.luz(X(4), 42, 14), _ms: 800 }, { l1: null, l3: null, l4: null, d1: { y: 78, x: 50, cl: "vd-dado sel" }, d3: { y: 78, x: 64, cl: "vd-dado sel" }, d4: { y: 78, x: 78, cl: "vd-dado sel" }, p: h.txt(50, 94, "150 + 300 = 450", { cl: "bien" }), _ms: 1200 }] },
+        { t: "Pero si en una tirada <b>no puntúa ningún dado</b>, pierdes lo de ese turno. Gana el primero en llegar a la meta.",
+          f: [toca(50, 12, 200), ...tira([4], [5]), { p: h.txt(50, 94, "¡Sin puntos! Pierdes los 450", { cl: "mal" }), _ms: 1600 }] },
+      ],
+    };
+  });
+
+  /* ================= CÓDIGO DE COLORES ================= */
+  D("colores", () => {
+    const CL = ["#c8432b", "#2f5f9e", "#2e7d4a", "#e0a92e", "#7a5a86", "#fbf7ef"];
+    const X = (i) => 16 + i * 14, Y = (r) => 36 + r * 19;
+    const fila = (r, cs, pre) => Object.assign({}, ...cs.map((c, i) => ({ [pre + r + i]: h.ficha(X(i), Y(r), CL[c], { w: 10, cl: c === 5 ? "claro" : "" }) })));
+    const pistas = (r, neg, bla) => { const o = {}; for (let k = 0; k < 4; k++) o[`k${r}${k}`] = h.ficha(80 + (k % 2) * 6, Y(r) - 3 + Math.floor(k / 2) * 6, k < neg ? "#2a1d15" : k < neg + bla ? "#fbf7ef" : "rgba(42,29,21,.15)", { w: 4.5 }); return o; };
+    const COD = [0, 3, 1, 1];
+    return {
+      fondo: h.rect(8, 6, 60, 15, "#6b5848", "vdx-redondo") + h.rotulo(84, 14, "Código"),
+      css: ".vdx-redondo{border-radius:2cqw}",
+      pasos: [
+        { t: "Uno <b>esconde un código</b> de 4 colores (se pueden repetir). El otro lo tiene que <b>adivinar</b>.",
+          f: [Object.assign({}, ...COD.map((c, i) => ({ ["c" + i]: h.ficha(X(i), 13.5, CL[c], { w: 10 }) })), { _ms: 1200 }), Object.assign({}, ...COD.map((c, i) => ({ ["c" + i]: { bg: "#3f3027" } })), { _ms: 600 })] },
+        { t: "Pones 4 colores y recibes pistas: <b>negra</b> = color bien puesto en su sitio, <b>blanca</b> = está, pero en otro sitio.",
+          f: [toca(X(0), Y(0), 200), fila(0, [0, 1, 2, 4], "g"), { _ms: 600 }, pistas(0, 1, 1), { _ms: 1500 }] },
+        { t: "Las pistas no dicen cuál es cuál. ¡A deducir!", f: [fila(1, [0, 3, 2, 1], "g"), { _ms: 500 }, pistas(1, 3, 0), { _ms: 1300 }, fila(2, [0, 3, 1, 1], "g"), { _ms: 500 }, pistas(2, 4, 0), { _ms: 400 }] },
+        { t: "¡Cuatro negras! Luego se cambian los papeles. <b>Gana quien necesite menos intentos.</b>",
+          f: [Object.assign({}, ...COD.map((c, i) => ({ ["c" + i]: { bg: CL[c] } })), { _ms: 400 }), { t: h.txt(50, 97, "¡En 3 intentos!", { cl: "bien" }), _ms: 1500 }] },
+      ],
+    };
+  });
+
+  /* ================= CARTAS DE COLORES ================= */
+  D("colorines", () => {
+    const CL = { r: "#c8432b", a: "#2f5f9e", v: "#2e7d4a", m: "#e0a92e", n: "#2a1d15" };
+    const carta = (x, y, c, v, o = {}) => ({ x, y, w: o.w || 15, ar: 0.68, cl: "vd-carta vdx-col", bg: CL[c], z: o.z || 4, o: 1, r: o.r || 0, html: v === "Color" ? `<svg viewBox="0 0 20 20" width="62%" aria-hidden="true"><path d="M10 10V1a9 9 0 0 1 9 9z" fill="#c8432b"/><path d="M10 10h9a9 9 0 0 1-9 9z" fill="#2f5f9e"/><path d="M10 10v9a9 9 0 0 1-9-9z" fill="#2e7d4a"/><path d="M10 10H1a9 9 0 0 1 9-9z" fill="#e0a92e"/><circle cx="10" cy="10" r="9" fill="none" stroke="#fff" stroke-width="1.2"/></svg>` : `<span class="vdx-cn">${v}</span>` });
+    const mesa = (k) => ({ [k]: { x: 58, y: 42, z: 4 + parseInt(k.slice(1), 10), r: (parseInt(k.slice(1), 10) * 17) % 20 - 10 } });
+    return {
+      css: ".vdx-col{box-shadow:inset 0 0 0 .8cqw #fbf7ef,0 .6cqw 0 #b89f82,0 1cqw 1.6cqw rgba(42,29,21,.3)}.vdx-cn{font:800 6.4cqw/1 var(--titulo,Georgia),serif;color:#fff;text-shadow:0 .4cqw 0 rgba(0,0,0,.35)}",
+      fondo: h.rotulo(50, 68, "Tu mano"),
+      pasos: [
+        { t: "Cada uno empieza con <b>7 cartas</b>. Gana quien se quede <b>sin cartas</b> primero.",
+          f: [{ mz: h.dorso(30, 42, { w: 15 }), c0: carta(58, 42, "a", 5), y1: carta(14, 85, "a", 2), y2: carta(32, 85, "r", 5), y3: carta(50, 85, "v", 7), y4: carta(68, 85, "m", "+2"), y5: carta(86, 85, "n", "Color", { w: 15 }), _ms: 1300 }] },
+        { t: "Juega una carta del <b>mismo color</b> o con el <b>mismo número</b> que la de la mesa.",
+          f: [toca(14, 85, 250), Object.assign(mesa("c1"), { _ms: 700 }), { c1: carta(58, 42, "a", 2, { z: 5, r: 6 }), y1: null, _ms: 500 }, vete(80, 12, 200), { c2: carta(58, 42, "r", 2, { z: 6, r: -5 }), _ms: 800 }, toca(32, 85, 250), { c3: carta(58, 42, "r", 5, { z: 7, r: 4 }), y2: null, _ms: 900 }] },
+        { t: "Si no puedes (o no quieres), toca el <b>mazo</b>: robas una carta y pasa el turno.", f: [toca(30, 42, 250), { y6: Object.assign(h.dorso(30, 42, { w: 15 }), { z: 6 }), _ms: 200 }, mueve("y6", 32, 85, 500), { y6: carta(32, 85, "a", 9), _ms: 700 }] },
+        { t: "Cartas especiales: <b>Salta</b> (el siguiente pierde turno), <b>Cambio</b> de sentido, <b>+2</b> (roba 2) y <b>Color</b> (eliges el color; con +4, roba 4).",
+          f: [toca(86, 85, 250), { y5: { x: 58, y: 42, z: 9 }, _ms: 700 }, Object.assign({ _ms: 600 }, ...["r", "a", "v", "m"].map((c, i) => ({ ["e" + i]: h.caja(32 + i * 12, 18, 9, CL[c]) }))), toca(56, 18, 300), { y5: carta(58, 42, "v", "Color", { z: 9 }), e0: null, e1: null, e2: null, e3: null, _ms: 1300 }] },
+      ],
+    };
+  });
+
+  /* ================= PALABRA EN CLAVE ================= */
+  D("clave", () => {
+    const X = (i) => 13 + i * 13.5, Y = (r) => 14 + r * 16.5;
+    const letra = (r, i, l, bg) => h.caja(X(i), Y(r), 12, bg || "#fbf7ef", { t: l, cl: "vdx-le" });
+    const escribe = (r, w) => w.split("").map((l, i) => ({ [`l${r}${i}`]: letra(r, i, l), _ms: 180 }));
+    const cuenta = (r, v, a, g) => ({ [`n${r}`]: { x: 87, y: Y(r), w: 19, cl: "vd-txt vdx-cnt", z: 5, o: 1, html: `<i style="background:#2e7d4a">${v}</i><i style="background:#e0a92e">${a}</i><i style="background:#8a7d70">${g}</i>` }, _ms: 1000 });
+    return {
+      css: ".vdx-le{color:#2a1d15;font:800 6cqw/1 var(--titulo,Georgia),serif;box-shadow:inset 0 0 0 .5cqw #d8cbb8,0 .5cqw 0 #b89f82}.vdx-cnt{padding:1cqw;gap:1cqw;display:flex}.vdx-cnt i{font:800 4cqw/1 'Jakarta',sans-serif;color:#fff;font-style:normal;width:5cqw;height:5cqw;border-radius:1cqw;display:flex;align-items:center;justify-content:center}",
+      fondo: "",
+      pasos: [
+        { t: "Hay una <b>palabra secreta de 5 letras</b> y tienes <b>7 intentos</b>. Escribe una palabra y pulsa Enviar.", f: [...escribe(0, "PLATO"), { _ms: 500 }] },
+        { t: "Te dice <b>cuántas</b> letras están bien colocadas (verde), cuántas están en otro sitio (amarillo) y cuántas no están (gris)… pero <b>no cuáles</b>.", f: [cuenta(0, 1, 1, 3), { _ms: 1200 }] },
+        { t: "Toca las letras de tus intentos para <b>marcarlas</b> y deducir: verde, dudosa o descartada. Es solo para ti.",
+          f: [toca(X(0), Y(0), 250), { l00: { bg: "#e7b3a4" }, _ms: 400 }, toca(X(3), Y(0), 250), { l03: { bg: "#e7b3a4" }, _ms: 400 }, ...escribe(1, "MANTA"), cuenta(1, 3, 0, 2)] },
+        { t: "Con varios jugadores, todos buscáis <b>la misma palabra a la vez</b>: gana quien la acierte antes.",
+          f: [...escribe(2, "MANGO"), cuenta(2, 5, 0, 0), Object.assign({ _ms: 1300 }, ...[0, 1, 2, 3, 4].map((i) => ({ [`l2${i}`]: { bg: "#9fd0ad" } })))] },
+      ],
+    };
+  });
+
+  /* ================= ¿QUÉ TENGO EN EL COCO? ================= */
+  D("coco", () => {
+    const movil = (palabra, r) => ({ x: 50, y: 30, w: 46, ar: 2, cl: "vd-caja vdx-movil", bg: "#2a1d15", z: 6, o: 1, r: r || 0, html: `<span>${palabra}</span>` });
+    return {
+      css: ".vdx-movil{border-radius:3cqw;background:#fbf7ef!important;border:1.4cqw solid #2a1d15;box-shadow:0 .8cqw 0 #000}.vdx-movil span{font:800 6.2cqw/1 var(--titulo,Georgia),serif;color:#2a1d15}.vdx-cara{border-radius:50%}",
+      fondo: "",
+      pasos: [
+        { t: "Por turnos, uno <b>se pone el móvil en la frente</b>, con la pantalla hacia los demás. Él no la ve.",
+          f: [{ cab: h.caja(50, 58, 44, "#e8b98f", { cl: "vdx-cara", z: 3, t: "<svg viewBox='0 0 40 40' width='60%'><circle cx='14' cy='22' r='2.2' fill='#2a1d15'/><circle cx='26' cy='22' r='2.2' fill='#2a1d15'/><path d='M14 30q6 4 12 0' stroke='#2a1d15' stroke-width='2' fill='none' stroke-linecap='round'/></svg>" }), _ms: 400 }, { m: movil("JIRAFA"), _ms: 1400 }] },
+        { t: "Los demás le dan <b>pistas hablando</b>, sin decir la palabra.", f: [{ p1: h.txt(24, 88, "«Cuello muy largo»", { cl: "habla" }), _ms: 1200 }, { p2: h.txt(72, 96, "«Vive en África»", { cl: "oscuro" }), _ms: 1300 }] },
+        { t: "Si acierta, <b>inclina el móvil hacia abajo</b> (o alguien pulsa ¡Acertó!): +1 punto.",
+          f: [{ p1: null, p2: null, m: { r: 0, y: 34, s: 0.92 }, _ms: 400 }, { m: { y: 30, s: 1 }, ok: h.txt(50, 6, "¡Acertó! +1", { cl: "bien grande" }), _ms: 900 }, { ok: null, m: movil("TRACTOR"), _ms: 900 }] },
+        { t: "Si se atasca, <b>inclínalo hacia arriba</b> para pasar. Cada ronda dura <b>60 segundos</b>.",
+          f: [{ m: { y: 26, s: 0.92 }, _ms: 400 }, { m: { y: 30, s: 1 }, ok: h.txt(50, 6, "Pasa", { cl: "oscuro grande" }), _ms: 800 }, { ok: null, m: movil("PARAGUAS"), t: h.txt(86, 6, "0:42", { cl: "oscuro" }), _ms: 1200 }] },
+      ],
+    };
+  });
+
+  /* ================= MOSAICO VELOZ ================= */
+  D("mosaico", () => {
+    const CL = { R: "#c8432b", A: "#2f5f9e", V: "#2e7d4a", M: "#e0a92e" };
+    const g = h.rejilla(5, 5, 16, 30, 68, 68, "#e3cfaf", "borde");
+    const P = (i, j) => g.p(i, j), cw = g.cw;
+    // tablero resuelto con el hueco en (4,2); se juega deshaciendo dos movimientos
+    const SOL = ["MVAMR", "ARAR.", "AAVAM", "VRARV", "MMVRA"].map((f) => f.split(""));
+    const ini = SOL.map((f) => f.slice());
+    ini[2][4] = ini[2][3]; ini[2][3] = ini[1][3]; ini[1][3] = ".";
+    // fichas con clave fija para que se deslicen
+    const pos = {}; const fichas = {}; let n = 0;
+    ini.forEach((f, j) => f.forEach((c, i) => { if (c !== ".") { const k = "t" + n++; pos[i + "," + j] = k; fichas[k] = h.caja(...P(i, j), cw - 1.2, CL[c], { cl: "vdx-tes" }); } }));
+    const MUES = [["R", "A", "R"], ["A", "V", "A"], ["R", "A", "R"]];
+    let fondo = g.html + `<div class="vd-cel" style="left:${16 + cw}%;top:${30 + cw}%;width:${cw * 3}%;height:${cw * 3}%;box-shadow:0 0 0 .9cqw #fbf7ef;border-radius:.6cqw"></div>`;
+    MUES.forEach((f, j) => f.forEach((c, i) => (fondo += h.rect(41 + i * 6, 4 + j * 6, 5.4, 5.4, CL[c], "vdx-tes"))));
+    fondo += h.rotulo(25, 13, "Dibujo:");
+    const k1 = pos["3,2"], k2 = pos["4,2"];
+    return {
+      css: ".vdx-tes{border-radius:1cqw;box-shadow:inset 0 -.6cqw 0 rgba(0,0,0,.2)}",
+      fondo,
+      pasos: [
+        { t: "Arriba ves el <b>dibujo de muestra</b>. Tienes que formarlo en el <b>cuadrado central</b> del tablero (el del borde blanco).", f: [Object.assign({}, fichas, { _ms: 1500 })] },
+        { t: "Toca (o arrastra) una ficha de la misma fila o columna que el <b>hueco</b>: se desliza hacia él.", f: [toca(...P(3, 2), 300), mueve(k1, ...P(3, 1), 900)] },
+        { t: "Ve moviendo fichas hasta que el centro sea igual que la muestra.", f: [toca(...P(4, 2), 300), mueve(k2, ...P(3, 2), 900), vete(95, 95, 200), { ok: h.luz(...P(2, 2), cw * 3 + 2), _ms: 900 }] },
+        { t: "Todos jugáis a la vez, cada uno en su móvil. <b>Gana quien lo complete primero.</b>", f: [{ t: h.txt(80, 13, "¡Primero!", { cl: "bien" }), _ms: 1500 }] },
+      ],
+    };
+  });
+
+  /* ================= SOLITARIO ================= */
+  D("klondike", () => {
+    const X = (i) => 8 + i * 14, Yc = 36;
+    const F = (x, y, v, p, o) => h.francesa(x, y, v, p, Object.assign({ w: 12.4 }, o || {}));
+    const ini = {};
+    const ARR = [["K", "♠"], ["7", "♠"], ["Q", "♥"], ["6", "♥"], ["9", "♣"], ["A", "♦"], ["4", "♣"]];
+    for (let i = 0; i < 7; i++) { const nd = Math.min(i, 3); for (let d = 0; d < nd; d++) ini[`d${i}${d}`] = h.dorso(X(i), Yc + d * 4, { w: 12.4, ar: 0.7, z: 3 + d }); ini["c" + i] = F(X(i), Yc + nd * 4, ...ARR[i], { z: 3 + nd }); }
+    ini.mazo = h.dorso(X(0), 11, { w: 12.4, ar: 0.7 });
+    let fondo = ""; for (let k = 0; k < 4; k++) fondo += `<div class="vd-cel" style="left:${X(3 + k) - 6.2}%;top:${11 - 8.9}%;width:12.4%;height:17.7%;border-radius:1.4cqw;box-shadow:inset 0 0 0 .5cqw rgba(42,29,21,.25)"></div>`;
+    return {
+      fondo,
+      pasos: [
+        { t: "Objetivo: llevar todas las cartas a los <b>4 montones de arriba</b>, uno por palo, de la A a la K.", f: [Object.assign({}, ini, { _ms: 1400 })] },
+        { t: "En las columnas se apilan en <b>orden descendente y alternando color</b>: un 6 rojo sobre un 7 negro.",
+          f: [toca(X(3), Yc + 12, 250), { c3: { cl: "vd-carta fr sel" }, _ms: 300 }, toca(X(1), Yc + 4, 250), { c3: { x: X(1), y: Yc + 11, z: 9, cl: "vd-carta fr" }, _ms: 600 }, { d32: F(X(3), Yc + 8, "J", "♣", { z: 5 }), _ms: 1000 }] },
+        { t: "Toca dos veces una carta para <b>subirla a su montón</b>. Los ases, siempre arriba.", f: [toca(X(5), Yc + 12, 150), toca(X(5), Yc + 12, 200), mueve("c5", X(3), 11, 900, { z: 9 }), { d52: F(X(5), Yc + 8, "5", "♦", { z: 5 }), _ms: 800 }] },
+        { t: "Toca el <b>mazo</b> para robar. Si se acaba, tócalo otra vez para darle la vuelta.", f: [toca(X(0), 11, 250), { rb: F(X(0), 11, "3", "♥", { z: 6 }), _ms: 100 }, mueve("rb", X(1) + 2, 11, 900)] },
+        { t: "Solo una <b>K</b> puede ir a una columna vacía. Si te equivocas, «Deshacer».", f: [{ _ms: 1500 }] },
+      ],
+    };
+  });
+
+  /* ================= SPIDER ================= */
+  D("spider", () => {
+    const X = (i) => 10 + i * 16, Y = (n) => 12 + n * 4.6;
+    const F = (x, y, v, p, o) => h.francesa(x, y, v, p || "♠", Object.assign({ w: 13.5 }, o || {}));
+    const col = (i, vs, d) => { const o = {}; for (let k = 0; k < d; k++) o[`d${i}${k}`] = h.dorso(X(i), Y(k), { w: 13.5, ar: 0.7, z: 3 + k }); vs.forEach((v, k) => (o[`c${i}${v}`] = F(X(i), Y(d + k), v, "♠", { z: 3 + d + k }))); return o; };
+    const sec = ["K", "Q", "J", "10", "9", "8"], baja = ["7", "6", "5", "4", "3", "2"];
+    const de = (v) => (sec.includes(v) ? "c0" : v === "A" ? "c4" : "c2") + v;
+    return {
+      fondo: "",
+      pasos: [
+        { t: "Objetivo: formar <b>escaleras completas del mismo palo, de K a A</b>. Cada una completa se retira sola.",
+          f: [Object.assign(col(0, sec, 1), col(1, ["8"], 2), col(2, baja, 1), col(3, ["9"], 3), col(4, ["A"], 2), col(5, ["10"], 1), { _ms: 1500 })] },
+        { t: "Pon una carta sobre otra <b>un número mayor</b>, del palo que sea. Pero solo se mueven <b>juntas</b> las cartas seguidas del mismo palo.",
+          f: [toca(X(2), Y(1), 250), Object.assign({ _ms: 500 }, ...baja.map((v) => ({ [`c2${v}`]: { cl: "vd-carta fr sel" } }))),
+            Object.assign({ _ms: 700 }, ...baja.map((v, k) => ({ [`c2${v}`]: { x: X(0), y: Y(7 + k), z: 10 + k, cl: "vd-carta fr" } }))), { d20: F(X(2), Y(0), "J", "♥", { z: 3 }), _ms: 700 }] },
+        { t: "Al completar la escalera de K a A, <b>se retira</b> sola.",
+          f: [toca(X(4), Y(2), 250), mueve("c4A", X(0), Y(13), 800, { z: 20 }), Object.assign({ _ms: 700 }, ...sec.concat(baja, ["A"]).map((v) => ({ [de(v)]: { x: 90, y: 92, s: 0.5, o: 0 } }))),
+            { d00: F(X(0), Y(0), "4", "♥", { z: 3 }), d41: F(X(4), Y(1), "Q", "♠", { z: 4 }), _ms: 800 }] },
+        { t: "Sin más jugadas, pulsa <b>Repartir</b>: cae una carta nueva en cada columna (antes no puede haber columnas vacías).",
+          f: [{ rp: h.txt(50, 94, "Repartir", { cl: "oscuro grande" }), _ms: 400 }, toca(50, 94, 300),
+            Object.assign({ _ms: 1300 }, ...[[0, 1], [1, 3], [2, 1], [3, 4], [4, 2], [5, 2]].map(([i, n], k) => ({ ["n" + i]: h.francesa(X(i), Y(n), ["5", "Q", "3", "8", "J", "6"][k], "♥", { w: 13.5, z: 30 }) })))] },
+      ],
+    };
+  });
 })();
