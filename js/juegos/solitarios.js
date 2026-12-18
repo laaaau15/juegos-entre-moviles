@@ -1,0 +1,285 @@
+/* ============================================================
+   Solitarios: Klondike (el solitario de siempre) y Spider.
+   Un solo jugador. Se juega tocando: toca la carta (o la fila de
+   cartas) que quieres mover y luego el sitio al que va.
+   ============================================================ */
+(function () {
+  "use strict";
+  const PALO = ["\u2660\uFE0E", "\u2665\uFE0E", "\u2666\uFE0E", "\u2663\uFE0E"]; // picas, corazones, diamantes, tréboles
+  const ROJO = (s) => s === 1 || s === 2;
+  const RK = (r) => (r === 1 ? "A" : r === 11 ? "J" : r === 12 ? "Q" : r === 13 ? "K" : String(r));
+  App.util.css("solitarios", `
+.so{position:relative;width:100%;background:linear-gradient(160deg,#e8c999,#cf9f66);border-radius:18px;box-shadow:inset 0 -6px 0 rgba(90,50,10,.22),0 5px 0 rgba(42,27,61,.25);user-select:none;touch-action:manipulation}
+.so-c{position:absolute;border-radius:6px;background:linear-gradient(160deg,#fffdf6,#f3ead3);box-shadow:0 1.5px 0 rgba(42,27,61,.45),inset 0 -2px 0 rgba(120,80,20,.12);font-weight:800;overflow:hidden;transition:left .18s,top .18s}
+.so-c .a{position:absolute;left:3px;top:1px;line-height:1.05}
+.so-c .m{position:absolute;right:0;left:0;bottom:2px;text-align:center;line-height:1}
+.so-c.r{color:#d6293f}.so-c.n{color:#2a1b3d}
+.so-c.dorso{background:repeating-linear-gradient(45deg,#8a6a3e 0 4px,#6e5230 4px 8px);border:2px solid #fffdf6}
+.so-c.sel{box-shadow:0 0 0 3px #ffc93c,0 1.5px 0 rgba(42,27,61,.45);z-index:50}
+.so-h{position:absolute;border-radius:6px;border:2px dashed rgba(90,50,10,.35);display:flex;align-items:center;justify-content:center;color:rgba(90,50,10,.4);font-weight:800}
+.so-h.p{border-color:rgba(255,201,60,.95)}
+.so-barra{display:flex;gap:6px;margin-top:8px;align-items:center}
+.so-barra .btn{flex:1;min-height:40px;font-size:.86rem;padding:6px 8px}
+.so-info{text-align:center;font-weight:800;font-size:.8rem;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);height:22px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.so-barra .info{flex:1.2;text-align:center;font-weight:800;font-size:.8rem;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3)}
+.so-fin{position:fixed;left:0;right:0;bottom:0;padding:0 14px calc(14px + var(--sa-b));z-index:60;display:flex;justify-content:center;animation:subeFin .35s cubic-bezier(.2,1.3,.5,1)}
+.so-fin .tarjeta{max-width:520px;width:100%;text-align:center;padding:14px 16px}
+`);
+  const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  const barajar = (arr, seed) => { const r = rng(seed); for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+  const copia = (x) => JSON.parse(JSON.stringify(x));
+
+  /** Motor común: pintado por posiciones absolutas y gestión de toques. */
+  function montar(ctx, motor) {
+    let S = ctx.estado && ctx.estado.juego === motor.id ? ctx.estado : motor.nuevo(ctx.config);
+    let sel = null, vivo = true, aviso = "";
+    const guarda = () => ctx.guardar(S);
+    const hist = [];
+    const push = () => { hist.push(JSON.stringify(S)); if (hist.length > 300) hist.shift(); };
+    guarda();
+
+    function pintar() {
+      if (!vivo) return;
+      const el = ctx.el;
+      const W = Math.max(280, el.clientWidth || 360), g = motor.sep;
+      const N = motor.cols, cw = Math.floor((W - 8 - (N - 1) * g) / N), ch = Math.floor(cw * 1.4);
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      const H = Math.max(300, window.innerHeight - top - 116);
+      const fs = Math.max(9, Math.floor(cw * 0.34));
+      const cartas = []; // html
+      const pos = (i) => 4 + i * (cw + g);
+      const carta = (c, x, y, extra, z, idx) => c.u
+        ? `<div class="so-c ${ROJO(c.s) ? "r" : "n"} ${extra || ""}" data-z="${z}" data-i="${idx}" style="left:${x}px;top:${y}px;width:${cw}px;height:${ch}px;font-size:${fs}px"><span class="a">${RK(c.r)}${PALO[c.s]}</span><span class="m" style="font-size:${Math.floor(cw * 0.55)}px">${PALO[c.s]}</span></div>`
+        : `<div class="so-c dorso ${extra || ""}" data-z="${z}" data-i="${idx}" style="left:${x}px;top:${y}px;width:${cw}px;height:${ch}px"></div>`;
+      const hueco = (x, y, z, txt, cls) => `<div class="so-h ${cls || ""}" data-z="${z}" data-i="-1" style="left:${x}px;top:${y}px;width:${cw}px;height:${ch}px;font-size:${fs}px">${txt || ""}</div>`;
+      const alto = motor.pintarCartas(S, { cartas, pos, carta, hueco, cw, ch, H, sel, g });
+      const hTot = H;
+      const hayDeshacer = hist.length > 0;
+      el.innerHTML = `<div class="so" id="so-m" style="height:${hTot}px">${cartas.join("")}</div>
+        <div class="so-info">${aviso || motor.info(S)}</div><div class="so-barra" style="margin-top:0"><button class="btn" id="so-und" ${hayDeshacer ? "" : "disabled"}>Deshacer</button>${motor.auto ? `<button class="btn menta" id="so-auto">Subir</button>` : ""}${motor.reparte ? `<button class="btn mostaza" id="so-rep">Repartir</button>` : ""}<button class="btn" id="so-nueva">Nueva</button></div>
+        ${motor.gana(S) ? `<div class="so-fin"><div class="tarjeta col" style="gap:8px"><h2>¡Has ganado!</h2><p class="peq" style="margin:0">En ${S.movs} movimientos.</p><div class="fila"><button class="btn crece" id="so-menu">Otro juego</button><button class="btn tomate crece" id="so-otra">Otra partida</button></div></div></div>` : ""}`;
+      el.querySelector("#so-m").onclick = (ev) => {
+        const t = ev.target.closest("[data-z]"); if (!t) { sel = null; pintar(); return; }
+        toca(t.dataset.z, +t.dataset.i);
+      };
+      const b = (id, f) => { const x = el.querySelector(id); if (x) x.onclick = f; };
+      b("#so-und", () => { if (hist.length) { S = JSON.parse(hist.pop()); sel = null; aviso = ""; guarda(); pintar(); } });
+      b("#so-nueva", async () => { if (motor.gana(S) || (await ctx.confirmar("¿Empezar otra partida?", "Sí, otra", "No"))) ctx.otraVez(); });
+      b("#so-otra", () => ctx.otraVez());
+      b("#so-menu", () => ctx.menu());
+      b("#so-rep", () => { const h = { push, deshaz: () => hist.pop(), aviso: (t) => (aviso = t) }; if (motor.reparte(S, h)) { sel = null; ctx.sonido.toc(); } else ctx.sonido.mal(); guarda(); pintar(); });
+      b("#so-auto", () => { push(); const n = motor.auto(S); if (!n) { hist.pop(); aviso = "No hay cartas que subir"; } else { aviso = ""; ctx.sonido.bien(); } sel = null; guarda(); pintar(); });
+    }
+
+    function toca(z, i) {
+      aviso = "";
+      const r = motor.toque(S, sel, z, i, { push, deshaz: () => hist.pop(), aviso: (t) => (aviso = t) });
+      if (r && r.movido) { sel = null; ctx.sonido.toc(); if (motor.gana(S)) { ctx.sonido.gana(); ctx.vibrar([60, 40, 60]); } }
+      else if (r && r.sel !== undefined) { sel = r.sel; if (r.sel) ctx.sonido.toc(); }
+      else if (r && r.mal) { ctx.sonido.mal(); }
+      S.movs = S.movs || 0;
+      guarda(); pintar();
+    }
+    const rd = () => pintar();
+    window.addEventListener("resize", rd);
+    pintar();
+    return () => { vivo = false; window.removeEventListener("resize", rd); };
+  }
+
+  /* ======================= KLONDIKE ======================= */
+  const K = {
+    id: "klondike", cols: 7, sep: 4,
+    nuevo(cfg) {
+      const d = [];
+      for (let s = 0; s < 4; s++) for (let r = 1; r <= 13; r++) d.push({ s, r, u: false });
+      barajar(d, cfg.seed);
+      const tab = [];
+      for (let c = 0; c < 7; c++) { const col = d.splice(0, c + 1); col[col.length - 1].u = true; tab.push(col); }
+      return { juego: "klondike", tres: cfg.tres, stock: d, waste: [], found: [[], [], [], []], tab, movs: 0 };
+    },
+    gana: (S) => S.found.every((f) => f.length === 13),
+    info: (S) => `${S.movs} movimientos`,
+    pintarCartas(S, o) {
+      const { carta, hueco, pos, cw, ch, H, sel, cartas } = o;
+      // fila de arriba: mazo, descarte (abanico) y 4 montones
+      cartas.push(S.stock.length ? carta({ u: false }, pos(0), 4, "", "stock", S.stock.length - 1) : hueco(pos(0), 4, "stock", "↺"));
+      const w = S.waste, ver = w.slice(-(S.tres ? 3 : 1));
+      if (!w.length) cartas.push(hueco(pos(1), 4, "waste", ""));
+      ver.forEach((c, k) => cartas.push(carta({ ...c, u: true }, pos(1) + k * Math.floor(cw * 0.3), 4, sel && sel.z === "waste" && k === ver.length - 1 ? "sel" : "", "waste", w.length - ver.length + k)));
+      for (let f = 0; f < 4; f++) {
+        const p = S.found[f];
+        cartas.push(p.length ? carta({ ...p[p.length - 1], u: true }, pos(3 + f), 4, "", "f" + f, p.length - 1) : hueco(pos(3 + f), 4, "f" + f, PALO[f]));
+      }
+      // tablero
+      const y0 = ch + 14, disp = H - y0 - 4;
+      let maxY = y0 + ch;
+      S.tab.forEach((col, c) => {
+        if (!col.length) { cartas.push(hueco(pos(c), y0, "t" + c, "K")); return; }
+        const sd = ch * 0.14, su = ch * 0.4;
+        const dn = col.filter((x) => !x.u).length, up = col.length - dn;
+        const necesario = dn * sd + Math.max(0, up - 1) * su + ch;
+        const esc = Math.min(1, disp / necesario);
+        let y = y0;
+        col.forEach((x, i) => {
+          const s = sel && sel.z === "t" + c && i >= sel.i;
+          cartas.push(carta(x, pos(c), Math.round(y), s ? "sel" : "", "t" + c, i));
+          y += (x.u ? su : sd) * esc;
+        });
+        maxY = Math.max(maxY, y - (col[col.length - 1].u ? su : sd) * esc + ch);
+      });
+      return maxY;
+    },
+    toque(S, sel, z, i, h) {
+      const encaja = (c, destino) => !destino ? c.r === 13 : destino.u && ROJO(c.s) !== ROJO(destino.s) && destino.r === c.r + 1;
+      const flip = (col) => { if (col.length && !col[col.length - 1].u) col[col.length - 1].u = true; };
+      if (z === "stock") {
+        h.push();
+        if (S.stock.length) { const n = Math.min(S.tres ? 3 : 1, S.stock.length); for (let k = 0; k < n; k++) { const c = S.stock.pop(); c.u = true; S.waste.push(c); } }
+        else if (S.waste.length) { S.stock = S.waste.reverse().map((c) => ({ ...c, u: false })); S.waste = []; }
+        else { h.deshaz(); return { sel: null }; }
+        S.movs++; return { movido: true };
+      }
+      // origen de lo que hay seleccionado
+      const toma = (s) => (s.z === "waste" ? [S.waste[S.waste.length - 1]] : s.z[0] === "t" ? S.tab[+s.z.slice(1)].slice(s.i) : []);
+      const quita = (s) => { if (s.z === "waste") S.waste.pop(); else { const col = S.tab[+s.z.slice(1)]; col.splice(s.i); flip(col); } };
+      if (sel) {
+        const mov = toma(sel);
+        if (mov.length && mov[0]) {
+          if (z[0] === "f") {
+            const f = +z.slice(1), p = S.found[f];
+            if (mov.length === 1 && mov[0].s === f && mov[0].r === p.length + 1) { h.push(); quita(sel); p.push({ ...mov[0], u: true }); S.movs++; return { movido: true }; }
+          } else if (z[0] === "t") {
+            const c = +z.slice(1), col = S.tab[c];
+            if (!(sel.z === z) && encaja(mov[0], col[col.length - 1])) { h.push(); quita(sel); col.push(...mov); S.movs++; return { movido: true }; }
+          }
+          // el mismo otra vez: intenta subirlo a su montón
+          if (sel.z === z && (z === "waste" || i === S.tab[+z.slice(1)].length - 1) && mov.length === 1) {
+            const p = S.found[mov[0].s];
+            if (mov[0].r === p.length + 1) { h.push(); quita(sel); p.push({ ...mov[0], u: true }); S.movs++; return { movido: true }; }
+            return { sel: null };
+          }
+        }
+      }
+      // nueva selección
+      if (z === "waste" && S.waste.length) return { sel: { z, i: S.waste.length - 1 } };
+      if (z[0] === "t" && i >= 0) { const col = S.tab[+z.slice(1)]; if (col[i] && col[i].u) return { sel: { z, i } }; }
+      if (sel) { h.aviso("Ese movimiento no se puede"); return { mal: true, sel: null }; }
+      return { sel: null };
+    },
+    auto(S) {
+      let n = 0, hubo = true;
+      while (hubo) {
+        hubo = false;
+        const srcs = [...S.tab.map((c, k) => ({ lista: c, k })), { lista: S.waste, k: -1 }];
+        for (const o of srcs) {
+          const c = o.lista[o.lista.length - 1];
+          if (c && c.u && c.r === S.found[c.s].length + 1) { S.found[c.s].push(o.lista.pop()); if (o.k >= 0 && o.lista.length) o.lista[o.lista.length - 1].u = true; S.movs++; n++; hubo = true; }
+        }
+      }
+      return n;
+    },
+  };
+
+  /* ======================= SPIDER ======================= */
+  const SP = {
+    id: "spider", cols: 10, sep: 2,
+    nuevo(cfg) {
+      const d = [], ps = cfg.palos;
+      for (let k = 0; k < 8; k++) for (let r = 1; r <= 13; r++) d.push({ s: k % ps, r, u: false });
+      barajar(d, cfg.seed);
+      const tab = [];
+      for (let c = 0; c < 10; c++) { const col = d.splice(0, c < 4 ? 6 : 5); col[col.length - 1].u = true; tab.push(col); }
+      return { juego: "spider", palos: ps, stock: d, tab, hechos: 0, movs: 0 };
+    },
+    gana: (S) => S.hechos === 8,
+    info: (S) => `${S.hechos}/8 · ${S.stock.length / 10} repartos`,
+    pintarCartas(S, o) {
+      const { carta, hueco, pos, cw, ch, H, sel, cartas } = o;
+      const y0 = 4, disp = H - 8;
+      let maxY = y0 + ch;
+      S.tab.forEach((col, c) => {
+        if (!col.length) { cartas.push(hueco(pos(c), y0, "t" + c, "")); return; }
+        const sd = ch * 0.12, su = ch * 0.42;
+        const dn = col.filter((x) => !x.u).length, up = col.length - dn;
+        const necesario = dn * sd + Math.max(0, up - 1) * su + ch;
+        const esc = Math.min(1, disp / necesario);
+        let y = y0;
+        col.forEach((x, i) => {
+          cartas.push(carta(x, pos(c), Math.round(y), sel && sel.z === "t" + c && i >= sel.i ? "sel" : "", "t" + c, i));
+          y += (x.u ? su : sd) * esc;
+        });
+        maxY = Math.max(maxY, y - (col[col.length - 1].u ? su : sd) * esc + ch);
+      });
+      return Math.max(maxY, H * 0.9);
+    },
+    toque(S, sel, z, i, h) {
+      const flip = (col) => { if (col.length && !col[col.length - 1].u) col[col.length - 1].u = true; };
+      const completa = (col) => {
+        if (col.length < 13) return false;
+        const f = col.slice(-13);
+        if (!f.every((c, k) => c.u && c.s === f[0].s && c.r === 13 - k)) return false;
+        col.splice(-13); flip(col); S.hechos++; return true;
+      };
+      const secuencia = (col, i) => { for (let k = i; k < col.length - 1; k++) if (!(col[k].u && col[k + 1].s === col[k].s && col[k + 1].r === col[k].r - 1)) return false; return col[i].u; };
+      if (z === "stock") return null;
+      if (sel && z[0] === "t") {
+        const a = S.tab[+sel.z.slice(1)], c = S.tab[+z.slice(1)];
+        const mov = a.slice(sel.i);
+        if (sel.z !== z && mov.length && (!c.length || (c[c.length - 1].u && c[c.length - 1].r === mov[0].r + 1))) {
+          h.push(); a.splice(sel.i); c.push(...mov); flip(a); completa(c); S.movs++; return { movido: true };
+        }
+      }
+      if (z[0] === "t" && i >= 0) {
+        const col = S.tab[+z.slice(1)];
+        if (col[i] && secuencia(col, i)) return sel && sel.z === z && sel.i === i ? { sel: null } : { sel: { z, i } };
+        if (col[i] && !col[i].u) { h.aviso("Esa carta está boca abajo"); }
+        else if (col[i]) h.aviso("Solo se mueven cartas seguidas del mismo palo");
+      }
+      if (sel) { if (z[0] === "t") h.aviso("Ahí no cabe: tiene que ser la carta justo mayor"); return { mal: true, sel: null }; }
+      return { sel: null };
+    },
+    reparte(S, h) {
+      if (!S.stock.length) { h.aviso("Ya no quedan cartas por repartir"); return false; }
+      if (S.tab.some((c) => !c.length)) { h.aviso("Rellena las columnas vacías antes de repartir"); return false; }
+      h.push();
+      S.tab.forEach((col) => { const c = S.stock.pop(); c.u = true; col.push(c); });
+      S.tab.forEach((col) => {
+        if (col.length >= 13) { const f = col.slice(-13); if (f.every((c, k) => c.s === f[0].s && c.r === 13 - k)) { col.splice(-13); if (col.length) col[col.length - 1].u = true; S.hechos++; } }
+      });
+      S.movs++; return true;
+    },
+  };
+  App.registrar({
+    id: "klondike", solo: true, jugadores: [1, 1],
+    nombre: "Solitario", icono: "\u2660\uFE0E", color: "linear-gradient(140deg,#6e5230,#c98f00)",
+    desc: "El solitario de siempre: ordena las cartas en cuatro montones.",
+    reglas: [
+      "Objetivo: llevar las 52 cartas a los <b>cuatro montones de arriba a la derecha</b>, uno por palo, de la A a la K.",
+      "En las 7 columnas se apilan cartas <b>en orden descendente y alternando color</b> (un 6 rojo sobre un 7 negro).",
+      "Toca una carta (o el principio de una fila de cartas) y luego la columna a la que quieres llevarla. Solo la K puede ir a una columna vacía.",
+      "Toca el mazo de arriba a la izquierda para <b>robar</b>. Si se acaba, tócalo otra vez para darle la vuelta.",
+      "Para subir una carta a su montón, tócala dos veces o pulsa «Subir» para subir todas las que puedas.",
+      "Si te equivocas, pulsa «Deshacer».",
+    ],
+    opciones: [{ id: "tres", nombre: "Cartas al robar", valores: [[0, "1 carta (más fácil)"], [1, "3 cartas (clásico)"]] }],
+    preparar(op) { return { tres: +op.tres === 1, seed: 1 + Math.floor(Math.random() * 1e9) }; },
+    iniciar(ctx) { return montar(ctx, K); },
+  });
+
+  App.registrar({
+    id: "spider", solo: true, jugadores: [1, 1],
+    nombre: "Spider", icono: "\u2663\uFE0E", color: "linear-gradient(140deg,#2a1b3d,#7a4fdb)",
+    desc: "Solitario de 10 columnas: forma escaleras completas de K a A.",
+    reglas: [
+      "Objetivo: formar <b>8 escaleras completas del mismo palo, de K a A</b>. Cada vez que completas una, se retira sola.",
+      "Se puede poner una carta (o una fila de cartas) sobre otra <b>de un número mayor</b>, del palo que sea. Pero solo se pueden <b>mover juntas</b> las cartas seguidas del mismo palo.",
+      "Toca la carta y luego la columna a la que va. Una columna vacía admite cualquier carta.",
+      "Cuando no tengas más movimientos, <b>reparte</b> una carta nueva en cada columna con el mazo (es el botón «Repartir»). Antes no puede haber columnas vacías.",
+      "Empieza con 1 palo, que es lo más fácil; con 2 o 4 palos es mucho más difícil.",
+      "Si te equivocas, pulsa «Deshacer».",
+    ],
+    opciones: [{ id: "palos", nombre: "Palos", valores: [[1, "1 palo (fácil)"], [2, "2 palos"], [4, "4 palos (experto)"]] }],
+    preparar(op) { return { palos: +op.palos || 1, seed: 1 + Math.floor(Math.random() * 1e9) }; },
+    iniciar(ctx) { return montar(ctx, SP); },
+  });
+})();
