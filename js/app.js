@@ -18,7 +18,6 @@
   // Los que vendrán (se van activando a medida que se programan)
   const PRONTO = [
     ["🤔", "¿Qué tengo en el coco?"], ["🔤", "Palabras en el tablero"], ["🃏", "Cartas españolas"],
-    ["🌈", "Cartas de colores"],
   ];
 
   let sala = null;   // Conexion.Sala
