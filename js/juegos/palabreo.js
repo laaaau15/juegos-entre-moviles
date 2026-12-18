@@ -43,10 +43,13 @@
   const rob = (e, s) => { while (e.atriles[s].length < MANO && e.bolsa.length) e.atriles[s].push(e.bolsa.pop()); };
 
   /* ---------- diccionario ---------- */
+  // texto del diccionario compartido con otros juegos de palabras (se descarga una sola vez)
+  let _dt = null;
+  App.dicTexto = () => (_dt = _dt || fetch("datos/palabras.txt").then((r) => { if (!r.ok) throw new Error("diccionario"); return r.text(); }).catch((er) => { _dt = null; throw er; }));
   let DIC = null, DICP = null, cargando = null;
   function cargarDic() {
     if (DIC) return Promise.resolve();
-    if (!cargando) cargando = fetch("datos/palabras.txt").then((r) => { if (!r.ok) throw new Error("diccionario"); return r.text(); }).then((t) => {
+    if (!cargando) cargando = App.dicTexto().then((t) => {
       const l = t.split("\n").filter(Boolean);
       DIC = new Set(l); DICP = l;
     }).catch((er) => { cargando = null; throw er; });
