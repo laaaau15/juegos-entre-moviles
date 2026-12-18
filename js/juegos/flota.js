@@ -56,74 +56,106 @@
   }
 
 
-  /** Dibujo de un barco visto desde arriba (eje largo horizontal; si es vertical se gira dentro del svg) */
-  function naveSVG(n, h, tipo, hundido) {
+  /* ---------- Barcos de madera vistos desde arriba ----------
+     Eje largo horizontal (proa a la derecha); si va en vertical se gira dentro del svg.
+     Casco de nogal, cubierta de tablones claros y detalles de latón y terracota. */
+  const MAD = { casco: "#4a2b18", borde: "#2e1a0d", cub: "#d9ac70", cub2: "#c8955a", veta: "#a8743f", luz: "#f2d6a2", laton: "#c9a24a", laton2: "#7a5a1e", terra: "#b4502a", terra2: "#7f3418", cab: "#efdcb6", vid: "#2f5d7c" };
+  const torreta = (x, dir) => `<g><rect x="${dir > 0 ? x : x - 3.4}" y="4.55" width="3.4" height=".9" rx=".3" fill="${MAD.casco}"/><circle cx="${x}" cy="5" r="1.55" fill="${MAD.laton}" stroke="${MAD.laton2}" stroke-width=".3"/><circle cx="${x - .35}" cy="4.6" r=".5" fill="#f3dc95" opacity=".8"/></g>`;
+  const cabina = (x, w, vent) => `<rect x="${x}" y="3" width="${w}" height="4" rx=".7" fill="${MAD.cab}" stroke="${MAD.borde}" stroke-width=".3"/><rect x="${x + w / 2 - 1}" y="4.05" width="2" height="1.9" rx=".25" fill="${vent}" stroke="${MAD.borde}" stroke-width=".2"/><rect x="${x + .5}" y="3.4" width="${w - 1}" height=".45" fill="#fff" opacity=".45"/>`;
+  const chimenea = (x) => `<circle cx="${x}" cy="5" r="1.15" fill="${MAD.terra}" stroke="${MAD.terra2}" stroke-width=".3"/><circle cx="${x}" cy="5" r=".5" fill="${MAD.borde}"/>`;
+  const remache = (x) => `<circle cx="${x}" cy="5" r=".7" fill="${MAD.laton}" stroke="${MAD.laton2}" stroke-width=".25"/>`;
+  function naveSVG(n, h, tipo) {
     const L = n * 10, W = 10;
-    const col = hundido ? { c: "#3a3a46", d: "#23232c", t: "#55555f", l: "#6b6b78", a: "#2a2a33" } :
-      { p: { c: "#8fa3b8", d: "#52657d", t: "#c7d3e0", l: "#f2f6fa", a: "#e0314b" }, a: { c: "#7f8fa3", d: "#4a5a70", t: "#aab8c8", l: "#dfe7ef", a: "#ffc93c" },
-        c: { c: "#9aa7b8", d: "#5b6a80", t: "#b9c4d1", l: "#eef2f6", a: "#2f6fe0" }, s: { c: "#4b5f7a", d: "#2c3b52", t: "#6c82a0", l: "#9bb0c9", a: "#1fd1a5" }, l: { c: "#ffb347", d: "#c97a12", t: "#ffd58a", l: "#fff1d6", a: "#e0314b" } }[tipo];
-    const casco = tipo === "s"
-      ? `<path d="M1.5,5 Q1.5,1.4 6,1.4 L${L - 5},1.4 Q${L - 0.8},1.6 ${L - 0.8},5 Q${L - 0.8},8.4 ${L - 5},8.6 L6,8.6 Q1.5,8.6 1.5,5Z" fill="${col.d}"/><path d="M2,4.6 Q2,2.2 6,2.2 L${L - 5},2.2 Q${L - 1.4},2.4 ${L - 1.4},4.6 Z" fill="${col.c}"/>`
-      : `<path d="M1.5,1.6 L${L - 5},1.2 Q${L - 0.6},5 ${L - 5},8.8 L1.5,8.4 Q0.4,5 1.5,1.6Z" fill="${col.d}"/><path d="M2.2,2 L${L - 5.2},1.7 Q${L - 1.4},4.6 ${L - 5.2},5 L2.2,5 Q1.4,3.5 2.2,2Z" fill="${col.c}"/><path d="M2.4,3 L${L - 6},2.8 Q${L - 3},5 ${L - 6},7.2 L2.4,7 Q1.6,5 2.4,3Z" fill="${col.t}"/>`;
+    const sub = tipo === "s";
+    const casco = sub
+      ? `M3,1.9 L${L - 5},1.9 Q${L - .6},2.4 ${L - .6},5 Q${L - .6},7.6 ${L - 5},8.1 L3,8.1 Q.7,8.1 .7,5 Q.7,1.9 3,1.9Z`
+      : `M2.2,1.5 L${L - 6.5},1.5 Q${L - 1.6},2.6 ${L - .4},5 Q${L - 1.6},7.4 ${L - 6.5},8.5 L2.2,8.5 Q.6,8.5 .6,5 Q.6,1.5 2.2,1.5Z`;
+    const cubierta = sub
+      ? `M3.2,2.7 L${L - 5.2},2.7 Q${L - 1.5},3.1 ${L - 1.5},5 Q${L - 1.5},6.9 ${L - 5.2},7.3 L3.2,7.3 Q1.5,7.3 1.5,5 Q1.5,2.7 3.2,2.7Z`
+      : `M2.6,2.35 L${L - 6.6},2.35 Q${L - 2.6},3.3 ${L - 1.7},5 Q${L - 2.6},6.7 ${L - 6.6},7.65 L2.6,7.65 Q1.45,7.65 1.45,5 Q1.45,2.35 2.6,2.35Z`;
+    // tablones: líneas a lo largo y juntas escalonadas
+    let tablas = [3.6, 5, 6.4].map((y) => `<path d="M2,${y} H${L - 3}" stroke="${MAD.veta}" stroke-width=".22" opacity=".8"/>`).join("");
+    for (let x = 6, i = 0; x < L - 5; x += 7, i++) tablas += `<path d="M${x + (i % 2) * 3},${i % 2 ? 2.4 : 3.6} v1.4 M${x + 2 + (i % 2) * 2},5 v1.4" stroke="${MAD.veta}" stroke-width=".2" opacity=".7"/>`;
     let det = "";
-    const m = L / 2;
-    if (tipo === "p") { det = `<rect x="4" y="4.5" width="${L - 12}" height=".7" fill="${col.l}" opacity=".9"/><rect x="${L - 17}" y="2.6" width="5" height="2" rx=".6" fill="${col.d}"/><rect x="${L - 16}" y="3" width="1.8" height="1.4" fill="${col.a}"/>` + [10, 20, 28].map((x) => `<path d="M${x},4.5 l2.2,-.0 m-1.1,-1.6 v3.2 m-1,1.3 l2.2,0" stroke="${col.l}" stroke-width=".7" fill="none" transform="translate(0,1.3)"/>`).join(""); }
-    else if (tipo === "a") det = `<circle cx="${L - 12}" cy="5" r="2.2" fill="${col.d}"/><rect x="${L - 12}" y="4.6" width="5.2" height=".8" fill="${col.l}"/><circle cx="9" cy="5" r="2.2" fill="${col.d}"/><rect x="9" y="4.6" width="5" height=".8" fill="${col.l}"/><rect x="${m - 3}" y="3" width="6" height="4" rx="1" fill="${col.l}"/><rect x="${m - 1.5}" y="3.8" width="3" height="2.4" fill="${col.a}"/>`;
-    else if (tipo === "c") det = `<circle cx="${L - 7.5}" cy="5" r="1.9" fill="${col.d}"/><rect x="${L - 7.5}" y="4.6" width="4.4" height=".8" fill="${col.l}"/><rect x="${m - 3}" y="3.2" width="5.5" height="3.6" rx="1" fill="${col.l}"/><rect x="${m - 1.5}" y="4" width="2.6" height="2" fill="${col.a}"/>`;
-    else if (tipo === "s") det = `<rect x="${m - 2}" y="3" width="5" height="4" rx="2" fill="${col.l}"/><rect x="${m + .2}" y="3.6" width="1" height="2.8" fill="${col.a}"/><circle cx="${L - 6}" cy="5" r=".7" fill="${col.l}"/>`;
-    else det = `<rect x="${m - 1.8}" y="3.2" width="3.8" height="3.6" rx="1.2" fill="${col.l}"/><rect x="${m - .6}" y="4" width="1.4" height="2" fill="${col.a}"/>`;
-    const estela = "";
-    const dibujo = `${estela}${casco}${det}`;
+    if (tipo === "p") det = torreta(8, -1) + torreta(13.5, -1) + cabina(18, 11, MAD.vid) + chimenea(31.5) + remache(34.5) + torreta(38.5, 1) + torreta(44, 1) + `<rect x="21" y="2.1" width="2.2" height="1.2" fill="${MAD.terra}"/>`;
+    else if (tipo === "a") det = torreta(7.5, -1) + cabina(13, 9, MAD.vid) + chimenea(25) + torreta(31.5, 1) + remache(19.5);
+    else if (tipo === "c") det = cabina(6, 7, MAD.vid) + chimenea(16.5) + torreta(22, 1);
+    else if (tipo === "s") det = `<ellipse cx="${L / 2}" cy="5" rx="4" ry="1.7" fill="${MAD.cab}" stroke="${MAD.borde}" stroke-width=".3"/><circle cx="${L / 2 + 1.5}" cy="5" r=".55" fill="${MAD.laton}" stroke="${MAD.laton2}" stroke-width=".2"/><rect x="${L / 2 - 2.5}" y="4.6" width="2.4" height=".8" rx=".3" fill="${MAD.terra}"/>` + remache(6) + remache(L - 6);
+    else det = cabina(5, 6, MAD.terra) + remache(14.5);
+    const dibujo = `<path d="${casco}" fill="${MAD.casco}" stroke="${MAD.borde}" stroke-width=".45"/><path d="${cubierta}" fill="${MAD.cub}"/><path d="${cubierta}" fill="${MAD.cub2}" opacity=".55" transform="translate(0,6.4) scale(1,.36)"/>${tablas}<path d="M3,2.6 H${L - 7}" stroke="${MAD.luz}" stroke-width=".35" opacity=".9"/>${det}`;
     return h
       ? `<svg viewBox="0 0 ${L} ${W}" preserveAspectRatio="none" aria-hidden="true">${dibujo}</svg>`
       : `<svg viewBox="0 0 ${W} ${L}" preserveAspectRatio="none" aria-hidden="true"><g transform="translate(${W},0) rotate(90)">${dibujo}</g></svg>`;
   }
   const tipoDe = (n, idx) => (n === 5 ? "p" : n === 4 ? "a" : n === 3 ? (idx === 3 ? "s" : "c") : "l");
   function navesHTML(naves) {
-    return naves.map((b) => `<div class="f-nave ${b.sel ? "sel" : ""} ${b.hund ? "hund" : ""}" style="left:${(b.x / N) * 100}%;top:${(b.y / N) * 100}%;width:${((b.h ? b.n : 1) / N) * 100}%;height:${((b.h ? 1 : b.n) / N) * 100}%">${naveSVG(b.n, b.h, tipoDe(b.n, b.idx), b.hund)}</div>`).join("");
+    return naves.map((b) => `<div class="f-nave ${b.sel ? "sel" : ""} ${b.hund ? "hund" : ""}" style="left:${(b.x / N) * 100}%;top:${(b.y / N) * 100}%;width:${((b.h ? b.n : 1) / N) * 100}%;height:${((b.h ? 1 : b.n) / N) * 100}%">${naveSVG(b.n, b.h, tipoDe(b.n, b.idx))}</div>`).join("");
   }
+  const LETRAS = "ABCDEFGHIJ";
+  /** Rosa de los vientos y rumbos, muy suaves, para el fondo de la carta náutica */
+  const ROSA = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><g fill="none" stroke="#faf6f0" stroke-width=".6" opacity=".4"><path d="M0 0L200 200M200 0L0 200"/><circle cx="100" cy="100" r="34"/><circle cx="100" cy="100" r="28" stroke-dasharray="1.5 2"/></g><g opacity=".38"><path d="M100 58L106 100L100 142L94 100Z" fill="#faf6f0"/><path d="M58 100L100 94L142 100L100 106Z" fill="#faf6f0"/><path d="M100 58L106 100H94Z M142 100L100 106V94Z" fill="#9fb4c2"/><path d="M76 76L102 98L124 124L98 102Z M124 76L102 102L76 124L98 98Z" fill="#cfd8de" opacity=".6"/><circle cx="100" cy="100" r="3" fill="#faf6f0"/></g><g fill="#faf6f0" opacity=".4" font-family="Georgia,serif" font-size="9" text-anchor="middle"><text x="100" y="54">N</text><text x="100" y="153">S</text><text x="150" y="103">E</text><text x="50" y="103">W</text></g></svg>`);
+  const PEG_MARFIL = "radial-gradient(circle at 36% 30%,#fffdf7 0 14%,#f1e6d0 42%,#cbb894 78%,#a8946e)";
+  const PEG_TERRA = "radial-gradient(circle at 36% 30%,#ffb08a 0 12%,#d4643a 40%,#a8421f 72%,#6e2a12)";
 
   App.util.css("flota", `
-.f-mar{display:grid;grid-template-columns:repeat(${N},1fr);grid-template-rows:repeat(${N},1fr);gap:0;position:relative;overflow:hidden;border:3px solid #fff;border-radius:16px;padding:0;box-shadow:var(--sombra),inset 0 0 22px rgba(0,30,80,.45);aspect-ratio:1;width:100%;touch-action:manipulation;background:radial-gradient(circle at 30% 20%,#49b5e8,#1c6fc0 55%,#12489a);}
-.f-mar::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 14px,rgba(255,255,255,.07) 14px 16px);pointer-events:none}
+.f-marco{--cw:18px;position:relative;display:grid;grid-template-columns:var(--cw) 1fr;grid-template-rows:var(--cw) auto;padding:5px 9px 9px 5px;border-radius:12px;width:100%;
+  background:repeating-linear-gradient(92deg,rgba(255,255,255,.05) 0 2px,transparent 2px 7px,rgba(0,0,0,.07) 7px 8px,transparent 8px 13px),linear-gradient(160deg,#7a4a2a,#5a3520 45%,#4a2b18);
+  box-shadow:inset 0 2px 0 rgba(255,214,160,.28),inset 0 -2px 0 rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.35),0 5px 0 #3a2213,0 9px 16px rgba(42,29,21,.35)}
+.f-let{display:grid;grid-template-columns:repeat(${N},1fr);align-items:center;grid-column:2}
+.f-num{display:grid;grid-template-rows:repeat(${N},1fr);align-items:center;grid-row:2}
+.f-let span,.f-num span{text-align:center;font-family:var(--titulo);font-weight:700;font-size:.78rem;line-height:1;color:#f3e3c3;text-shadow:0 -1px 0 rgba(0,0,0,.55),0 1px 0 rgba(255,225,180,.18)}
+.f-num span{padding-right:3px}
+.f-mar{display:grid;grid-template-columns:repeat(${N},1fr);grid-template-rows:repeat(${N},1fr);gap:0;position:relative;overflow:hidden;border-radius:3px;padding:0;aspect-ratio:1;width:100%;touch-action:manipulation;
+  background:url("data:image/svg+xml,${ROSA}") center/100% 100% no-repeat,radial-gradient(circle at 50% 45%,#24485f,#1d3e53 60%,#173445);
+  box-shadow:0 0 0 2px #e9dcc2,0 0 0 3px #3a2213,inset 0 0 18px rgba(0,0,0,.35)}
 .f-nave{position:absolute;pointer-events:none;z-index:1;transition:filter .4s}
-.f-nave svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(1px 3px 1.5px rgba(0,20,60,.55))}
-.f-nave.sel{filter:drop-shadow(0 0 5px #ffc93c) drop-shadow(0 0 3px #ffc93c);z-index:2}
-.f-nave.hund svg{filter:drop-shadow(0 0 3px #000) saturate(.4)}
-.f-nave.hund::after{content:"";position:absolute;inset:-10%;background:radial-gradient(circle,rgba(30,30,30,.55),transparent 65%);animation:humo 2s infinite ease-in-out}
-@keyframes humo{50%{opacity:.5;transform:scale(1.2)}}
-.f-c{background:transparent;border-radius:0;position:relative;z-index:3;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.95rem;border:0;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.22);padding:0;font-family:inherit;color:var(--tinta);cursor:pointer;min-width:0}
-.f-c.a::after,.f-c.auto::after{content:"";width:62%;height:62%;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:radial-gradient(circle,rgba(255,255,255,.45),transparent 70%);animation:onda .6s ease-out}
-.f-c.auto::after{opacity:.35;border-width:1px;width:40%;height:40%}
-@keyframes onda{from{transform:scale(.2);opacity:0}}
-.f-c.t::after{content:"💥";font-size:1.25em;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4));animation:boom .45s cubic-bezier(.2,1.6,.4,1)}
-.f-c.h::after{content:"🔥";font-size:1.1em;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
-@keyframes boom{from{transform:scale(.1)}}
-.f-c.ult{box-shadow:inset 0 0 0 3px var(--mostaza)}
-.f-c.pend{animation:late .6s infinite;background:rgba(255,201,60,.5)}
+.f-nave svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(1px 2px 1px rgba(5,18,28,.6))}
+.f-nave.sel{filter:drop-shadow(0 0 4px #f2c94c) drop-shadow(0 0 2px #f2c94c);z-index:2}
+.f-nave.hund svg{filter:drop-shadow(0 0 2px #000) grayscale(.55) brightness(.5) sepia(.35)}
+.f-c{background:transparent;border-radius:0;position:relative;z-index:3;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.95rem;border:0;border-right:1px dashed rgba(250,246,240,.3);border-bottom:1px dashed rgba(250,246,240,.3);padding:0;font-family:inherit;color:var(--tinta);cursor:pointer;min-width:0;min-height:0}
+.f-c[data-x="${N - 1}"]{border-right:0}.f-c[data-y="${N - 1}"]{border-bottom:0}
+.f-c.a::after,.f-c.auto::after,.f-c.t::after,.f-c.h::after{content:"";position:relative;z-index:2;width:42%;aspect-ratio:1;border-radius:50%;background:${PEG_MARFIL};box-shadow:0 1.5px 0 #8b7a5c,0 3px 3px rgba(0,0,0,.55);animation:clavo .35s cubic-bezier(.3,1.5,.5,1)}
+.f-c.auto::after{width:24%;opacity:.5;box-shadow:0 1px 1px rgba(0,0,0,.4);animation:none}
+.f-c.t::after,.f-c.h::after{width:50%;background:${PEG_TERRA};box-shadow:0 1.5px 0 #4f1c0a,0 3px 4px rgba(0,0,0,.6)}
+.f-c.t::before{content:"";position:absolute;inset:-6%;z-index:1;border-radius:50%;background:radial-gradient(circle,rgba(255,228,160,.95) 0 14%,rgba(244,150,70,.65) 30%,rgba(200,80,40,.25) 48%,transparent 66%);animation:destello 1.6s ease-in-out infinite}
+.f-c.h::before{content:"";position:absolute;left:5%;right:5%;bottom:40%;height:110%;z-index:1;pointer-events:none;
+  background:radial-gradient(circle at 50% 80%,rgba(70,62,58,.7) 0 16%,transparent 34%),radial-gradient(circle at 35% 52%,rgba(110,100,95,.5) 0 14%,transparent 30%),radial-gradient(circle at 62% 28%,rgba(150,140,132,.35) 0 13%,transparent 28%);animation:humo 2.4s ease-in-out infinite}
+@keyframes clavo{from{transform:translateY(-40%) scale(1.4);opacity:0}}
+@keyframes destello{50%{transform:scale(1.15);opacity:.75}}
+@keyframes humo{0%{transform:translateY(10%);opacity:.9}100%{transform:translateY(-12%);opacity:.55}}
+.f-c.ult{box-shadow:inset 0 0 0 2.5px #f2c94c}
+.f-c.pend{animation:late .6s infinite;background:rgba(242,201,76,.4)}
 .f-mar.bloq .f-c{cursor:default}
-.f-mar.mini{width:62%;margin:0 auto;border-width:2px;border-radius:10px}
-.f-mar.mini .f-c{font-size:.5rem}
+.f-marco.mini{display:block;padding:4px;border-radius:8px;width:62%;margin:0 auto;box-shadow:inset 0 1px 0 rgba(255,214,160,.28),0 3px 0 #3a2213}
+.f-marco.mini .f-mar{box-shadow:0 0 0 1px #e9dcc2}
+.f-marco.mini .f-c{border-right-width:.5px;border-bottom-width:.5px}
+.f-marco.mini .f-c.t::before,.f-marco.mini .f-c.h::before{display:none}
 .f-barcos{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:10px 0}
-.f-barco{display:inline-flex;gap:2px;align-items:center;padding:3px 6px;border:0;box-shadow:0 2px 0 rgba(42,27,61,.2);border-radius:8px;background:var(--blanco);font-size:.75rem;font-weight:700}
-.f-barco i{display:inline-block;width:8px;height:10px;background:#56607a;border-radius:2px}
-.f-barco.hundido{opacity:.35;text-decoration:line-through}
-.f-barco.hundido i{background:var(--tomate)}
+.f-barco{display:inline-flex;gap:1px;align-items:center;padding:3px 7px;border:0;box-shadow:inset 0 0 0 1px var(--marco),0 2px 0 #b89f82;border-radius:8px;background:var(--marfil);font-size:.75rem;font-weight:700}
+.f-barco i{display:inline-block;width:8px;height:10px;background:linear-gradient(180deg,#e2b87e,#c8955a);border:1px solid #4a2b18;border-radius:2px}
+.f-barco i:last-child{border-radius:2px 6px 6px 2px}
+.f-barco.hundido{opacity:.55;text-decoration:line-through}
+.f-barco.hundido i{background:${PEG_TERRA};border-color:#4f1c0a}
 .f-resumen{display:flex;gap:12px;align-items:center;margin-bottom:10px}
-.f-mar:not(.mini){max-width:max(220px,min(100%,calc(100dvh - 300px)));margin-left:auto;margin-right:auto}
+.f-marco:not(.mini){max-width:max(220px,min(100%,calc(100dvh - 300px)));margin-left:auto;margin-right:auto}
 @media (max-height:700px){#juego h2{font-size:1.3rem;margin:.1em 0}#juego .peq{font-size:.8rem}}
-.f-otro{flex:none;width:96px;border:0;background:none;padding:0;cursor:pointer;font:inherit;color:#fff;display:flex;flex-direction:column;gap:3px;align-items:center}
-.f-otro .f-mar.mini{width:96px;pointer-events:none;box-shadow:0 3px 0 rgba(42,27,61,.25)}
-.f-otro span{font-size:.72rem;font-weight:800;text-shadow:0 1px 0 rgba(42,27,61,.3)}
+.f-otro{flex:none;width:96px;border:0;background:none;padding:0;cursor:pointer;font:inherit;color:var(--tinta);display:flex;flex-direction:column;gap:4px;align-items:center}
+.f-otro .f-marco.mini{width:96px;pointer-events:none}
+.f-otro span.f-ver{font-size:.75rem;font-weight:800;color:var(--tinta)}
 .f-info{flex:1;min-width:0;color:var(--tinta);text-shadow:none}
-.f-info b{display:block;font-size:1.35rem;line-height:1.1}
+.f-info b{display:block;font-size:1.35rem;line-height:1.1;font-family:var(--titulo)}
 .f-info span{font-size:.88rem;font-weight:700}
 .f-info .f-barcos{justify-content:flex-start;margin:6px 0 0;text-shadow:none}
 .f-grande{margin:0 auto;width:100%}
+.f-grande .f-marco{max-width:none}
 .f-tit{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 6px;color:var(--tinta);text-shadow:none}
 .f-tit .peq{opacity:.95}
 .fin .f-tit{color:var(--tinta);text-shadow:none}
+/* el mar con sus coordenadas grabadas en el marco */
 `);
+  /** Envuelve un mar en su marco de nogal (con A–J y 1–10 si no es miniatura) */
+  const marco = (mar, mini) => mini ? `<div class="f-marco mini">${mar}</div>`
+    : `<div class="f-marco"><div class="f-let" aria-hidden="true">${[...LETRAS].map((l) => `<span>${l}</span>`).join("")}</div><div class="f-num" aria-hidden="true">${Array.from({ length: N }, (_, i) => `<span>${i + 1}</span>`).join("")}</div>${mar}</div>`;
 
   /** Rival virtual para jugar en solitario: coloca su flota, contesta a tus tiros y dispara */
   function parFlota(ctx) {
@@ -217,15 +249,15 @@
         ctx.el.innerHTML = `
           <h2 class="titulo-menu" style="margin-bottom:4px">Coloca tu flota</h2>
           <p class="lema" style="font-size:.95rem;margin:0 0 6px">Toca un barco, y otra vez para girarlo; toca el agua para moverlo. No pueden tocarse.</p>
-          <div class="f-mar" id="f-mar">${navesHTML(S.flota.map((b, i) => ({ ...b, idx: i, sel: i === S.sel })))}${Array.from({ length: N * N }, (_, i) => {
+          ${marco(`<div class="f-mar" id="f-mar">${navesHTML(S.flota.map((b, i) => ({ ...b, idx: i, sel: i === S.sel })))}${Array.from({ length: N * N }, (_, i) => {
             const x = i % N, y = Math.floor(i / N), b = mapa[k(x, y)];
-            return `<button class="f-c ${b != null ? "barco" : ""} ${b != null && b === S.sel ? "sel" : ""}" data-x="${x}" data-y="${y}" aria-label="Casilla"></button>`;
-          }).join("")}</div>
+            return `<button class="f-c ${b != null ? "barco" : ""} ${b != null && b === S.sel ? "sel" : ""}" data-x="${x}" data-y="${y}" aria-label="${LETRAS[x]}${y + 1}${b != null ? ", barco de " + S.flota[b].n : ""}"></button>`;
+          }).join("")}</div>`)}
           <div class="fila" style="margin-top:10px"><button class="btn crece" id="f-azar">🎲 Al azar</button><button class="btn crece" id="f-girar" ${S.sel < 0 ? "disabled" : ""}>🔄 Girar</button></div>
           <div class="crece"></div>
           <button class="btn grande tomate" id="f-listo" style="margin-top:8px">⚓ ¡Listo!</button>`;
         const mar = ctx.el.querySelector("#f-mar");
-        { const arr = mar.getBoundingClientRect().top + window.scrollY; const lado = Math.floor(Math.max(230, Math.min(ctx.el.clientWidth || 360, window.innerHeight - arr - 150))); mar.style.width = lado + "px"; mar.style.margin = "0 auto"; mar.style.flex = "none"; }
+        { const mc = mar.closest(".f-marco"), arr = mc.getBoundingClientRect().top + window.scrollY; const lado = Math.floor(Math.max(230, Math.min(ctx.el.clientWidth || 360, window.innerHeight - arr - 150))); mc.style.width = lado + "px"; mc.style.margin = "0 auto"; mc.style.flex = "none"; }
         const mal = () => { mar.classList.add("sacude"); setTimeout(() => mar.classList.remove("sacude"), 400); ctx.vibrar(40); };
         const girar = () => {
           if (S.sel < 0) return;
@@ -275,11 +307,14 @@
         const naves = propio
           ? S.flota.map((b, i) => ({ ...b, idx: i, hund: celdas(b).every(([x, y]) => S.susTiros[k(x, y)]) }))
           : S.hundidosSuyos.map((cs) => { const o = cs.slice().sort((a, c) => a[0] - c[0] || a[1] - c[1]); return { n: cs.length, h: cs.length > 1 ? o[0][1] === o[1][1] : true, x: o[0][0], y: o[0][1], idx: 0, hund: true }; });
-        return `<div class="f-mar ${bloqueado ? "bloq" : ""} ${mini ? "mini" : ""}" ${propio || mini ? "" : 'id="f-suyo"'}>${navesHTML(naves)}${Array.from({ length: N * N }, (_, i) => {
+        const QUE = { a: ", agua", auto: ", agua", t: ", tocado", h: ", hundido" };
+        return marco(`<div class="f-mar ${bloqueado ? "bloq" : ""} ${mini ? "mini" : ""}" ${propio || mini ? "" : 'id="f-suyo"'}>${navesHTML(naves)}${Array.from({ length: N * N }, (_, i) => {
           const x = i % N, y = Math.floor(i / N), kk = k(x, y), t = tiros[kk];
           const cl = ["f-c", propio && mapa[kk] != null ? "barco" : "", t || "", ult === kk ? "ult" : "", !propio && S.pendiente === kk ? "pend" : ""].join(" ");
-          return `<button class="${cl}" data-x="${x}" data-y="${y}" aria-label="Casilla ${x + 1}-${y + 1}" ${bloqueado ? "tabindex=-1" : ""}></button>`;
-        }).join("")}</div>`;
+          // en miniatura no son botones (va dentro del botón «cambiar de mar»)
+          return mini ? `<span class="${cl}" data-x="${x}" data-y="${y}"></span>`
+            : `<button class="${cl}" data-x="${x}" data-y="${y}" aria-label="${LETRAS[x]}${y + 1}${QUE[t] || ""}" ${bloqueado ? "tabindex=-1" : ""}></button>`;
+        }).join("")}</div>`, mini);
       }
       function barcosHTML(hundidos) {
         const quedan = hundidos.slice();
@@ -310,7 +345,7 @@
         ctx.el.innerHTML = `
           <div class="turno ${S.turno === "yo" ? "mio" : "suyo"}">${S.turno === "yo" ? (S.pendiente ? "💥 Disparando…" : "🎯 Te toca disparar") : `⏳ Dispara ${esc(rival)}…`}</div>
           <div class="f-resumen">
-            <div class="f-otro" id="f-otro" role="button" tabindex="0" aria-label="Cambiar de mar">${marHTML(verSuyo, true, true)}<span>${verSuyo ? "Tu flota" : "Mar de " + esc(rival)} ⇄</span></div>
+            <div class="f-otro" id="f-otro" role="button" tabindex="0" aria-label="Cambiar de mar">${marHTML(verSuyo, true, true)}<span class="f-ver">${verSuyo ? "Tu flota" : "Mar de " + esc(rival)} ⇄</span></div>
             <div class="f-info">
               <b>${verSuyo ? "Mar de " + esc(rival) : "Tu flota"}</b>
               <span>${verSuyo ? `Le quedan ${suyosQuedan} barcos` : `Te quedan ${misQuedan} barcos`}</span>
