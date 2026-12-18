@@ -21,20 +21,20 @@
 .pb{display:flex;flex-direction:column;gap:6px;width:100%;align-items:center}
 .pb-tab{display:grid;gap:2px;background:#5a3a22;padding:4px;border-radius:12px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),0 5px 0 rgba(42,27,61,.28)}
 .pb-c{border-radius:5px;background:#f6dcae;position:relative;display:flex;align-items:center;justify-content:center;font-family:inherit;font-weight:800;padding:0;border:0;cursor:pointer;color:#2a1b3d}
-.pb-c .q{position:absolute;font-size:.55rem;color:#3a2a1e;font-weight:800;letter-spacing:-.02em}
+.pb-c .q{position:absolute;font-size:.62rem;color:#2a1d15;font-weight:800;letter-spacing:-.04em}
 .pb-c.P3{background:#ff8b8b}.pb-c.P2{background:#ffb8d0}.pb-c.L3{background:#7fb6ff}.pb-c.L2{background:#bde0ff}
 .pb-c.cen::after{content:"★";position:absolute;color:rgba(42,27,61,.4);font-size:1.1em}
 .pb-f{border-radius:6px;background:linear-gradient(160deg,#fffaf0,#f0d9a6);box-shadow:inset 0 -3px 0 rgba(120,80,20,.28),0 2px 0 rgba(42,27,61,.4);display:flex;align-items:center;justify-content:center;position:relative;font-weight:800;color:#2a1b3d;width:100%;height:100%}
-.pb-f small{position:absolute;right:3px;bottom:1px;font-size:.5em;font-weight:700;opacity:.7}
+.pb-f small{position:absolute;right:2px;bottom:0;font-size:max(9px,.42em);font-weight:800;opacity:.9}
 .pb-f.nueva{outline:3px solid #ff4f6d;animation:pbPon .3s cubic-bezier(.2,1.4,.5,1)}
 .pb-f.ult{outline:3px solid #ffc93c}
 @keyframes pbPon{from{transform:scale(.5)}}
 .pb-atril{display:flex;gap:6px;justify-content:center;background:rgba(255,255,255,.4);border-radius:14px;padding:6px}
-.pb-atril .pb-fb{width:42px;height:46px;border:0;background:none;padding:0;cursor:pointer}
-.pb-atril .pb-fb .pb-f{font-size:1.5rem}
+.pb-atril .pb-fb{width:44px;height:50px;border:0;background:none;padding:0;cursor:pointer}
+.pb-atril .pb-fb .pb-f{font-size:1.7rem}
 .pb-atril .pb-fb.sel .pb-f{transform:translateY(-6px);outline:3px solid #ffc93c}
-.pb-atril .pb-fb.usada{opacity:.25}
-.pb-info{text-align:center;font-weight:800;font-size:.84rem;min-height:2.2em;line-height:1.15;color:var(--tinta);text-shadow:none;max-width:100%}
+.pb-atril .pb-fb.usada{opacity:.35}
+.pb-info{text-align:center;font-weight:800;font-size:.92rem;min-height:2.2em;line-height:1.15;color:var(--tinta);text-shadow:none;max-width:100%}
 .pb-info.bad{color:#fff4d6}
 .pb-acc{display:flex;gap:6px;width:100%}
 .pb-acc .btn{flex:1;min-height:42px;font-size:.88rem;padding:6px 8px}
@@ -234,8 +234,8 @@
             if (!api.miTurno) { sel = null; pend = new Map(); }
             const yo = api.yo, at = e.atriles[yo];
             const arriba = el.getBoundingClientRect().top;
-            const lado = Math.floor(Math.max(230, Math.min(el.clientWidth || 360, window.innerHeight - arriba - 262)) / N) - 1;
-            const fs = Math.max(11, Math.floor(lado * 0.5));
+            const lado = Math.floor(Math.max(26 * N, Math.min((el.clientWidth || 360) - 8, window.innerHeight - arriba - 176)) / N) - 2;
+            const fs = Math.max(13, Math.floor(lado * 0.55));
             const puestas = [...pend].map(([i, k]) => ({ r: Math.floor(i / N), c: i % N, l: at[k] }));
             let ev = null, msg = "";
             if (api.miTurno && puestas.length) {

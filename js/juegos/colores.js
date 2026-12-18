@@ -15,9 +15,9 @@
 .cc-hist{background:rgba(255,255,255,.9);border-radius:20px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;box-shadow:0 5px 0 rgba(42,27,61,.14)}
 .cc-f{display:flex;align-items:center;gap:8px;height:34px}
 .cc-n{width:18px;font-size:.72rem;font-weight:800;opacity:1;color:#6b5848;text-align:right}
-.cc-b{display:flex;align-items:center;justify-content:center;font-size:.8rem;line-height:1;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.4);width:30px;height:30px;border-radius:50%;background:#efe8f5;box-shadow:inset 0 3px 0 rgba(42,27,61,.1);border:0;padding:0;flex:none}
+.cc-b{display:flex;align-items:center;justify-content:center;font-size:1rem;line-height:1;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.4);width:30px;height:30px;border-radius:50%;background:#efe8f5;box-shadow:inset 0 0 0 2px rgba(42,29,21,.4);border:0;padding:0;flex:none}
 .cc-b.c{box-shadow:inset 0 -3px 0 rgba(0,0,0,.2),0 2px 0 rgba(42,27,61,.15)}
-.cc-f.act .cc-b{outline:2px dashed rgba(42,27,61,.25);outline-offset:1px;cursor:pointer}
+.cc-f.act .cc-b{outline:2px dashed rgba(42,29,21,.6);outline-offset:1px;cursor:pointer}
 .cc-f.act .cc-b.c{outline:none}
 .cc-p{margin-left:auto;display:grid;grid-template-columns:repeat(2,13px);gap:3px}
 .cc-p i{width:13px;height:13px;border-radius:50%;background:#efe8f5}

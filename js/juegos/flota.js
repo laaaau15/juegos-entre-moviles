@@ -110,7 +110,7 @@
 .f-barco.hundido{opacity:.35;text-decoration:line-through}
 .f-barco.hundido i{background:var(--tomate)}
 .f-resumen{display:flex;gap:12px;align-items:center;margin-bottom:10px}
-.f-mar:not(.mini){max-width:max(220px,min(100%,calc(100dvh - 400px)));margin-left:auto;margin-right:auto}
+.f-mar:not(.mini){max-width:max(220px,min(100%,calc(100dvh - 300px)));margin-left:auto;margin-right:auto}
 @media (max-height:700px){#juego h2{font-size:1.3rem;margin:.1em 0}#juego .peq{font-size:.8rem}}
 .f-otro{flex:none;width:96px;border:0;background:none;padding:0;cursor:pointer;font:inherit;color:#fff;display:flex;flex-direction:column;gap:3px;align-items:center}
 .f-otro .f-mar.mini{width:96px;pointer-events:none;box-shadow:0 3px 0 rgba(42,27,61,.25)}
@@ -216,15 +216,16 @@
         S.flota.forEach((b, i) => celdas(b).forEach(([x, y]) => (mapa[k(x, y)] = i)));
         ctx.el.innerHTML = `
           <h2 class="titulo-menu" style="margin-bottom:4px">Coloca tu flota</h2>
-          <p class="lema" style="font-size:.9rem">Toca un barco para elegirlo, tócalo otra vez para girarlo y toca el agua para moverlo. No pueden tocarse.</p>
+          <p class="lema" style="font-size:.95rem;margin:0 0 6px">Toca un barco, y otra vez para girarlo; toca el agua para moverlo. No pueden tocarse.</p>
           <div class="f-mar" id="f-mar">${navesHTML(S.flota.map((b, i) => ({ ...b, idx: i, sel: i === S.sel })))}${Array.from({ length: N * N }, (_, i) => {
             const x = i % N, y = Math.floor(i / N), b = mapa[k(x, y)];
             return `<button class="f-c ${b != null ? "barco" : ""} ${b != null && b === S.sel ? "sel" : ""}" data-x="${x}" data-y="${y}" aria-label="Casilla"></button>`;
           }).join("")}</div>
-          <div class="fila" style="margin-top:14px"><button class="btn crece" id="f-azar">🎲 Al azar</button><button class="btn crece" id="f-girar" ${S.sel < 0 ? "disabled" : ""}>🔄 Girar</button></div>
+          <div class="fila" style="margin-top:10px"><button class="btn crece" id="f-azar">🎲 Al azar</button><button class="btn crece" id="f-girar" ${S.sel < 0 ? "disabled" : ""}>🔄 Girar</button></div>
           <div class="crece"></div>
-          <button class="btn grande tomate" id="f-listo" style="margin-top:14px">⚓ ¡Listo!</button>`;
+          <button class="btn grande tomate" id="f-listo" style="margin-top:8px">⚓ ¡Listo!</button>`;
         const mar = ctx.el.querySelector("#f-mar");
+        { const arr = mar.getBoundingClientRect().top + window.scrollY; const lado = Math.floor(Math.max(230, Math.min(ctx.el.clientWidth || 360, window.innerHeight - arr - 150))); mar.style.width = lado + "px"; mar.style.margin = "0 auto"; mar.style.flex = "none"; }
         const mal = () => { mar.classList.add("sacude"); setTimeout(() => mar.classList.remove("sacude"), 400); ctx.vibrar(40); };
         const girar = () => {
           if (S.sel < 0) return;

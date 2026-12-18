@@ -17,7 +17,7 @@
 .rv-f.gira{animation:gira .4s}
 @keyframes gira{50%{transform:rotateY(90deg)}}
 .rv-f.pone{animation:sale .3s cubic-bezier(.2,1.4,.5,1)}
-.rv-ok::after{content:"";width:26%;height:26%;border-radius:50%;background:rgba(255,255,255,.75);animation:late 1.4s infinite}
+.rv-ok::after{content:"";width:34%;height:34%;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #2a1d15;animation:late 1.4s infinite}
 `);
 
   const dentro = (x, y) => x >= 0 && y >= 0 && x < N && y < N;

@@ -115,7 +115,6 @@
         <div class="turno ${!S.fin && S.e.turno === yo ? "mio" : "suyo"}">${!S.fin && S.e.turno === yo ? Iconos.ui("mano", "ic-s") + " " : Iconos.ui("reloj", "ic-s") + " "}${turnoTxt}</div>
         <div class="t-jug">${nombres.map((_, i) => `<div class="${t === i ? "activo" : ""}"><span class="f">${fichas[i]}</span><span class="n">${esc(nombres[i])}</span>${pts ? `<span class="p">${pts[i]}</span>` : ""}</div>`).join("")}</div>
         <div class="t-zona" id="t-zona"></div>
-        <div class="t-pie">${S.fin || nadie ? "" : `<button class="btn mini" id="t-rinde">${Iconos.ui("flag", "ic-s")} Rendirse</button>`}</div>
         ${S.fin ? `<div class="t-fin"><div class="tarjeta col" style="gap:8px">
           <div class="emoji-fin">${Iconos.ui(S.fin.gano === true ? "trofeo" : S.fin.gano === false ? "triste" : "apreton", "ic-fin")}</div>
           <h2>${S.fin.gano === true ? "¡Has ganado!" : S.fin.gano === false ? (nadie ? ((S.fin.ganadores || [S.fin.ganador]).length === 1 ? `Gana ${esc(nombres[(S.fin.ganadores || [S.fin.ganador])[0]])}` : "Has perdido") : `Gana ${esc(nombres[1 - yo])}`) : "¡Empate!"}</h2>
@@ -124,8 +123,8 @@
           <div class="fila"><button class="btn crece" id="t-menu">Otro juego</button><button class="btn tomate crece" id="t-otra">${Iconos.ui("revancha", "ic-s")} Revancha</button></div>
         </div></div>` : ""}`;
       cfg.pintar(ctx.el.querySelector("#t-zona"), S.e, api);
-      const r = ctx.el.querySelector("#t-rinde");
-      if (r) r.onclick = async () => {
+      // «Rendirse» vive en el menú ☰ (libera ~60 px de alto para el tablero)
+      App.rendirse = S.fin || nadie ? null : async () => {
         if (!(await ctx.confirmar("¿Seguro que te rindes?", "Me rindo", "No"))) return;
         ctx.enviar({ t: "rinde" });
         S.fin = { ganador: 1 - yo, texto: "Te has rendido.", gano: false, marcador: ctx.marcador(false) };
@@ -167,7 +166,7 @@
   App.ladoTablero = function (el, proporcion) {
     const arriba = el.getBoundingClientRect().top + window.scrollY;
     const ancho = el.clientWidth || 360;
-    const alto = window.innerHeight - arriba - 70;
+    const alto = window.innerHeight - arriba - 24;
     return Math.max(160, Math.min(ancho, alto / (proporcion || 1)));
   };
 })();

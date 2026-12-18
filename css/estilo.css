@@ -287,3 +287,24 @@ input.campo:focus{border-color:var(--terracota)}
   .barra{padding:3px 5px;margin-bottom:6px}
   .barra .btn.mini{min-height:30px}
 }
+
+/* ===== VISIBILIDAD (informe 18 dic) ===== */
+/* Texto blanco sobre madera (1,9:1) → tinta (8,7:1) */
+.blanco-txt,.lema{color:var(--tinta);text-shadow:none}
+.tm-info,.tm-leyenda,.tm-tabla{color:var(--tinta)!important;text-shadow:none!important}
+.tm-ext span{background:var(--tinta)!important;color:#fff}
+/* Letra y piezas grandes: se activa desde el menú ☰ */
+html.grande{font-size:118%}
+html.grande .btn{min-height:52px}
+html.grande .juego small{font-size:.95rem}
+/* Menú: una columna, icono a la izquierda; caben el doble de juegos por pantalla */
+@media (max-width:480px){
+  .juegos{grid-template-columns:1fr;gap:10px}
+  .juego{min-height:0;display:grid;grid-template-columns:60px 1fr;grid-template-areas:"i b" "i s" "i n";column-gap:12px;align-items:center;padding:12px 14px}
+  .juego .ico{grid-area:i;margin:0;width:56px;height:56px}
+  .juego .ico .ic{width:56px;height:56px}
+  .juego b{grid-area:b;margin:0;font-size:1.3rem}
+  .juego small{grid-area:s;font-size:.95rem}
+  .juego .ins{grid-area:n;justify-self:start;margin-top:2px}
+  .juego.pronto{min-height:0}
+}

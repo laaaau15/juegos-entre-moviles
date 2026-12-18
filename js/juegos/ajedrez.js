@@ -29,7 +29,7 @@
 .aj-c.os{background:#c9955f}
 .aj-c:nth-child(1){border-top-left-radius:7px}.aj-c:nth-child(8){border-top-right-radius:7px}.aj-c:nth-child(57){border-bottom-left-radius:7px}.aj-c:nth-child(64){border-bottom-right-radius:7px}
 .aj-p{height:90%;width:auto;aspect-ratio:45/60;max-width:96%;transition:transform .12s;pointer-events:none;display:block}
-.aj-sv{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 1.5px 1px rgba(0,0,0,.35))}
+.aj-sv{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 0 .6px #2a1d15) drop-shadow(0 0 .6px #2a1d15) drop-shadow(0 1.5px 1px rgba(0,0,0,.35))}
 .aj-c.sel .aj-p{transform:scale(1.12) translateY(-4%)}
 .aj-c.sel{box-shadow:inset 0 0 0 3px var(--mostaza)}
 .aj-c.ult{box-shadow:inset 0 0 0 100px rgba(255,201,60,.35)}

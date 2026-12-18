@@ -20,18 +20,18 @@
 .cl-l.m2{background:linear-gradient(160deg,#ffd966,#e09a00);color:#2a1b3d}
 .cl-l.m3{background:linear-gradient(160deg,#ff6b81,#d6293f);color:#fff}
 .cl-l.t{cursor:pointer}
-.cl-l.v{background:rgba(255,255,255,.35);box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
+.cl-l.v{background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 2px rgba(42,29,21,.45)}
 .cl-l.esc{background:#fff;box-shadow:0 0 0 3px #ffc93c}
 .cl-c{display:flex;gap:3px;margin-left:6px}
 .cl-c span{min-width:28px;height:40px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:1.05rem;color:#fff;line-height:1}
-.cl-c span small{font-size:.5rem;font-weight:700;opacity:.9;margin-top:1px}
+.cl-c span small{font-size:.7rem;font-weight:700;opacity:.9;margin-top:1px}
 .cl-c .a{background:linear-gradient(160deg,#3fe0a0,#0f9c7a)}
 .cl-c .m{background:linear-gradient(160deg,#ffd966,#e09a00)}
 .cl-c .x{background:linear-gradient(160deg,#9a8fb0,#6f6488)}
-.cl-info{text-align:center;font-weight:800;font-size:.84rem;color:var(--tinta);text-shadow:none;min-height:1.3em}
+.cl-info{text-align:center;font-weight:800;font-size:.95rem;color:var(--tinta);text-shadow:none;min-height:1.3em}
 .cl-teclado{display:flex;flex-direction:column;gap:5px;width:100%;align-items:center}
 .cl-teclado .r{display:flex;gap:4px;justify-content:center;width:100%}
-.cl-teclado button{flex:1;max-width:36px;height:46px;border:0;border-radius:9px;background:#fff;box-shadow:0 3px 0 rgba(42,27,61,.25);font:inherit;font-weight:800;font-size:1.05rem;color:#2a1b3d;cursor:pointer;padding:0}
+.cl-teclado button{flex:1;max-width:38px;min-width:30px;height:48px;border:0;border-radius:9px;background:#fff;box-shadow:0 3px 0 rgba(42,27,61,.25);font:inherit;font-weight:800;font-size:1.05rem;color:#2a1b3d;cursor:pointer;padding:0}
 .cl-teclado button.ancha{max-width:none;flex:1.6;font-size:.78rem}
 .cl-teclado button.ok{background:#1fd1a5;color:var(--carbon)}
 .cl-teclado button.tach{opacity:.35}

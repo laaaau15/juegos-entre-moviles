@@ -11,7 +11,7 @@
   App.util.css("mosaico", `
 .mo{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
 .mo-top{display:flex;gap:12px;align-items:center;justify-content:center;width:100%}
-.mo-muestra{background:#fff;border-radius:14px;padding:6px;box-shadow:0 4px 0 rgba(42,27,61,.2);text-align:center;font-weight:800;font-size:.68rem;flex:none}
+.mo-muestra{background:#fff;border-radius:14px;padding:6px;box-shadow:0 4px 0 rgba(42,27,61,.2);text-align:center;font-weight:800;font-size:.8rem;flex:none}
 .mo-muestra .g{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:3px}
 .mo-prog{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
 .mo-p{background:rgba(255,255,255,.6);border-radius:12px;padding:4px 8px;font-weight:800;font-size:.78rem;display:flex;align-items:center;gap:6px}
@@ -148,7 +148,7 @@
         const filas = [{ id: yoId, n: mias }, ...rivales.map((p) => ({ id: p.id, n: S.prog[p.id] || 0 }))];
         el.innerHTML = `<div class="mo">
           <div class="mo-top">
-            <div class="mo-muestra">MUESTRA<div class="g">${objetivo.map((v) => `<span style="display:block;width:22px;height:22px;border-radius:6px;background:linear-gradient(150deg,${COL[v][0]},${COL[v][1]});box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)"></span>`).join("")}</div></div>
+            <div class="mo-muestra">MUESTRA<div class="g">${objetivo.map((v) => `<span style="display:block;width:26px;height:26px;border-radius:6px;background:linear-gradient(150deg,${COL[v][0]},${COL[v][1]});box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)"></span>`).join("")}</div></div>
             <div class="mo-prog">${filas.map((f) => `<div class="mo-p"><span class="n">${ctx.esc(nombre(f.id))}</span><span class="b"><i style="width:${f.n / 9 * 100}%"></i></span><b>${f.n}/9</b></div>`).join("")}</div>
           </div>
           <div class="mo-tab" style="width:${ancho}px;height:${ancho}px">

@@ -83,16 +83,17 @@
   }
 
   App.util.css("quien", `
-.q-cab{display:flex;gap:10px;align-items:stretch;margin-bottom:10px}
-.q-mio{flex:1;display:flex;gap:10px;align-items:center;background:#fff;border:0;border-radius:18px;padding:7px 12px 7px 7px;box-shadow:0 4px 0 rgba(42,27,61,.14);font:inherit;color:var(--tinta);text-align:left;cursor:pointer;min-width:0}
-.q-mio .mini{width:50px;height:50px;border-radius:13px;overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.1rem}
+.q-cab{display:flex;gap:10px;align-items:stretch;margin-bottom:6px}
+#juego .turno{margin-bottom:6px;padding:5px 12px;font-size:1rem}
+.q-mio{flex:1;display:flex;gap:10px;align-items:center;background:#fff;border:0;border-radius:18px;padding:5px 12px 5px 5px;box-shadow:0 4px 0 rgba(42,27,61,.14);font:inherit;color:var(--tinta);text-align:left;cursor:pointer;min-width:0}
+.q-mio .mini{width:40px;height:40px;border-radius:13px;overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.1rem}
 .q-mio .mini img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
 .q-mio .mini.tapada{background:repeating-linear-gradient(45deg,var(--lila) 0 8px,#b994ff 8px 16px);color:#fff;font-size:1.5rem}
-.q-mio small{display:block;font-size:.72rem;opacity:.65;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.q-mio small{display:block;font-size:.8rem;opacity:.85;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
 .q-mio b{display:block;font-size:1.05rem;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.q-quedan{background:var(--tinta);color:#fff;border-radius:18px;padding:6px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 0 rgba(42,27,61,.25);min-width:70px}
-.q-quedan b{font-size:1.6rem;line-height:1}
-.q-quedan small{font-size:.68rem;opacity:.8;font-weight:700}
+.q-quedan{background:var(--tinta);color:#fff;border-radius:18px;padding:3px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 0 rgba(42,27,61,.25);min-width:70px}
+.q-quedan b{font-size:1.4rem;line-height:1}
+.q-quedan small{font-size:.8rem;opacity:1;font-weight:700}
 .q-tablero{display:grid;grid-template-columns:repeat(var(--cols,4),1fr);gap:6px;perspective:900px}
 .qc{position:relative;height:var(--alto,110px);border:0;padding:0;background:none;cursor:pointer;font:inherit;color:#fff}
 .qc-in{position:absolute;inset:0;transition:transform .45s cubic-bezier(.3,1.3,.5,1);transform-style:preserve-3d;display:block}
@@ -101,23 +102,23 @@
 .qc-cara{background:var(--c,#ffd9e8);border:2.5px solid #fff}
 .qc-cara img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block}
 .qc-cara .ini{position:absolute;inset:0 0 26% 0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.6rem;color:var(--tinta);opacity:.8}
-.qc-cara .nom{position:absolute;left:0;right:0;bottom:0;padding:14px 3px 3px;background:linear-gradient(transparent,rgba(20,10,35,.85) 55%);font-size:.66rem;font-weight:800;line-height:1.05;text-align:center;
+.qc-cara .nom{position:absolute;left:0;right:0;bottom:0;padding:12px 3px 3px;background:linear-gradient(transparent,rgba(20,10,35,.92) 50%);font-size:.8rem;font-weight:800;line-height:1.05;text-align:center;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .qc-cara .cat{position:absolute;top:2px;right:2px;font-size:.62rem;background:rgba(255,255,255,.9);border-radius:999px;width:18px;height:18px;display:flex;align-items:center;justify-content:center}
 .qc-dorso{transform:rotateY(180deg);background:repeating-linear-gradient(45deg,#ff5c8a 0 9px,#ff7aa0 9px 18px);border:2.5px solid #fff;display:flex;align-items:center;justify-content:center}
 .qc-dorso span{width:46%;aspect-ratio:1;border-radius:50%;background:#fff;color:#ff5c8a;font-weight:800;font-size:1.1rem;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 rgba(0,0,0,.12)}
 .q-tablero.eligiendo .qc:not(.baja) .qc-cara{border-color:var(--mostaza);animation:elige 1s ease-in-out infinite}
 @keyframes elige{50%{box-shadow:0 3px 0 rgba(42,27,61,.22),0 0 0 4px rgba(255,201,60,.7)}}
-.q-botones{display:flex;gap:10px;padding:10px 0 2px}
-.q-botones .btn{flex:1;padding:10px 8px;font-size:1rem;min-height:56px}
+.q-botones{display:flex;gap:10px;padding:8px 0 2px}
+.q-botones .btn{flex:1;padding:8px 8px;font-size:1.05rem;min-height:52px}
 .q-aviso{flex:1;text-align:center;color:var(--tinta);font-weight:700;font-size:.92rem;text-shadow:none;padding:8px 0}
 .q-final{display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:center}
 .q-final .qc{--alto:170px;display:block;width:100%;margin-top:6px;cursor:default}
 .q-final .qc-cara .nom{font-size:.85rem}
 .q-creditos{max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:6px;font-size:.82rem;-webkit-user-select:text;user-select:text}
 .q-creditos a{color:var(--tinta);text-decoration:none;border-bottom:1px dashed rgba(42,27,61,.25);padding-bottom:4px}
-.q-foto-cred{background:none;border:0;font:inherit;font-size:.78rem;text-decoration:underline;color:#fff;opacity:.9;padding:6px;cursor:pointer;align-self:center}
-.fin .q-foto-cred{color:var(--tinta);opacity:.6}
+.q-foto-cred{background:none;border:0;font:inherit;font-size:.85rem;text-decoration:underline;color:var(--tinta);opacity:1;padding:4px;cursor:pointer;align-self:center}
+.fin .q-foto-cred{color:var(--tinta)}
 `);
 
   App.registrar({
@@ -193,10 +194,10 @@
         const filas = Math.ceil(P.length / COLS);
         const ancho = (t.clientWidth - 6 * (COLS - 1)) / COLS;
         const arriba = t.getBoundingClientRect().top + window.scrollY;
-        const abajo = (bot ? bot.offsetHeight : 60) + 34;
+        const abajo = (bot ? bot.offsetHeight : 60) + 30;
         const libre = window.innerHeight - arriba - abajo;
         const alto = Math.floor((libre - 6 * (filas - 1)) / filas);
-        t.style.setProperty("--alto", Math.max(Math.min(alto, ancho * 1.45), Math.min(ancho * 0.95, 72)) + "px");
+        t.style.setProperty("--alto", Math.max(Math.min(alto, ancho * 1.45), Math.min(ancho * 0.8, 54)) + "px");
       }
       const alRedimensionar = () => ajustar();
       window.addEventListener("resize", alRedimensionar);
@@ -223,7 +224,7 @@
               : mio && S.fase === "juego" ? `<button class="btn mostaza" id="q-pasa">✅ Pasar turno</button><button class="btn tomate" id="q-se">💡 ¡Ya lo sé!</button>`
               : `<div class="q-aviso">${S.fase === "juego" ? "Contesta en voz alta y baja las caras que quieras." : ""}</div>`}
           </div>
-          <button class="q-foto-cred" id="q-cred">📷 Créditos de las fotos · mantén pulsada una cara para ver quién es</button>`;
+          <button class="q-foto-cred" id="q-cred">📷 Créditos de las fotos</button>`;
         enlazar();
         ajustar();
       }
