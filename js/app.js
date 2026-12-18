@@ -15,6 +15,10 @@
   };
 
   const JUEGOS = [];
+  const ICO = (j) => (window.Iconos && Iconos.juego(j.id, "ic")) || esc(j.icono);
+  const UI = (n, c) => (window.Iconos ? Iconos.ui(n, c || "") : "");
+  // color sólido de cada tarjeta del menú (todos con texto blanco legible, contraste ≥ 4,5)
+  const COLORJ = { cuatro: "#2f6bff", cajas: "#1d70b8", reversi: "#0b7a5f", damas: "#d1480f", ajedrez: "#4338ca", hex: "#0b7f80", laberinto: "#b45309", flota: "#1e40af", oca: "#2b7a4b", parchis: "#c9302c", palillos: "#c2410c", gemas: "#7a4dff", diezmil: "#c9302c", mentiroso: "#be185d", colorines: "#a21caf", brisca: "#b45309", cinquillo: "#2b7a4b", quien: "#7c3aed", colores: "#c2410c", termometro: "#0f766e", espia: "#9d174d", coco: "#1e40af" };
   // Los que vendrán (se van activando a medida que se programan)
   const PRONTO = [
   ];
@@ -28,13 +32,13 @@
   /* ---------- utilidades para los juegos ---------- */
   function aviso(txt, ms) {
     const a = document.getElementById("aviso");
-    a.textContent = txt; a.hidden = false;
+    a.textContent = txt; a.hidden = false; a.setAttribute("aria-live", "polite");
     clearTimeout(aviso._t); aviso._t = setTimeout(() => (a.hidden = true), ms || 2600);
   }
   function dialogo(html, botones) {
     return new Promise((res) => {
       const v = document.createElement("div");
-      v.className = "velo";
+      v.className = "velo"; v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true");
       v.innerHTML = `<div class="tarjeta col">${html}<div class="fila envuelve" style="justify-content:flex-end">${botones
         .map((b, i) => `<button class="btn ${b.clase || ""}" data-i="${i}">${esc(b.txt)}</button>`).join("")}</div></div>`;
       v.addEventListener("click", (e) => {
@@ -42,13 +46,16 @@
         if (b) { v.remove(); res(botones[+b.dataset.i].valor); }
       });
       document.body.appendChild(v);
+      const f = v.querySelector("button"); if (f) f.focus();
     });
   }
   const confirmar = (txt, si = "Sí", no = "No") => dialogo(`<h3>${esc(txt)}</h3>`, [{ txt: no, valor: false }, { txt: si, valor: true, clase: "tomate" }]);
 
   const SONIDO = (() => {
     let ctx = null;
+    const mudo = () => LS.get("jm_mudo", 0) === 1;
     const tono = (f, d, tipo = "triangle", vol = 0.18, cuando = 0, f2) => {
+      if (mudo()) return;
       try {
         ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
         const t = ctx.currentTime + cuando, o = ctx.createOscillator(), g = ctx.createGain();
@@ -59,6 +66,7 @@
       } catch (e) {}
     };
     const ruido = (d, vol = 0.3) => {
+      if (mudo()) return;
       try {
         ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
         const n = ctx.sampleRate * d, b = ctx.createBuffer(1, n, ctx.sampleRate), x = b.getChannelData(0);
@@ -79,7 +87,7 @@
       pierde: () => [392, 330, 262].forEach((f, i) => tono(f, 0.3, "triangle", 0.15, i * 0.18)),
     };
   })();
-  const vibrar = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+  const vibrar = (p) => { if (LS.get("jm_mudo", 0) === 1) return; try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
   function despierto() { try { navigator.wakeLock && navigator.wakeLock.request("screen").catch(() => {}); } catch (e) {} }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") despierto(); });
 
@@ -102,8 +110,8 @@
         ? sala.rivales.map((o) => `<span class="ficha-p ${sala.presente(o.id) ? "" : "ausente"}" title="${esc(o.nombre)}">${ficha(o)}</span>`).join("")
         : sala && sala.solo && ayudaDe && ayudaDe.sinRival ? "" : `<span>vs</span>${r ? ficha(r) + `<b>${esc(r.nombre)}</b>` : "<b>…</b>"}`}
         ${sala && sala.solo ? "" : `<span class="punto ${r ? (pres ? "si" : "no") : ""}" title="${pres ? "Conectado" : "Sin conexión"}"></span>`}</span>
-      ${ayudaDe ? `<button class="btn mini" id="b-ayuda" aria-label="Cómo se juega">❓</button>` : ""}
-      <button class="btn mini" id="b-menu" aria-label="Opciones">☰</button></div>`;
+      ${ayudaDe ? `<button class="btn mini" id="b-ayuda" aria-label="Cómo se juega">${UI("ayuda")}</button>` : ""}
+      <button class="btn mini" id="b-menu" aria-label="Opciones">${UI("menu")}</button></div>`;
   }
   function refrescarBarra() {
     const b = document.querySelector(".barra");
@@ -114,7 +122,7 @@
   }
   function mostrarReglas(j) {
     LS.set("jm_reglas_" + j.id, 1);
-    return dialogo(`<h3>${j.icono} Cómo se juega a ${esc(j.nombre)}</h3>${reglasHTML(j)}`, [{ txt: "¡Entendido!", valor: 1, clase: "tomate" }]);
+    return dialogo(`<h3 class="t-ico">${ICO(j)} Cómo se juega a ${esc(j.nombre)}</h3>${reglasHTML(j)}`, [{ txt: "¡Entendido!", valor: 1, clase: "tomate" }]);
   }
   function enlazarBarra() {
     const ay = document.getElementById("b-ayuda");
@@ -122,12 +130,13 @@
     const b = document.getElementById("b-menu");
     if (!b) return;
     b.onclick = async () => {
-      const ops = [{ txt: "Seguir", valor: 0 }];
+      const ops = [{ txt: "Seguir", valor: 0 }, { txt: LS.get("jm_mudo", 0) ? "Activar sonido" : "Silenciar sonido", valor: 3 }];
       if (actual) ops.unshift({ txt: "Volver al menú", valor: 1, clase: "mostaza" });
       ops.unshift({ txt: sala.solo ? "Salir" : "Salir de la sala", valor: 2, clase: "tomate" });
       const v = await dialogo(sala.solo ? `<h3>Jugando solo</h3><p class="peq">Para jugar con otras personas, sal y crea una sala.</p>` : `<h3>Sala ${esc(sala.codigo)}</h3><p class="peq">Para jugar con otra persona, sal de la sala y crea una nueva.</p>`, ops);
       if (v === 1) { if (await confirmar(sala.solo ? "¿Dejar la partida y volver al menú?" : "¿Dejar la partida y volver al menú? Tu rival también vuelve.")) { sala.enviar("menu", {}); irMenu(); } }
       if (v === 2) { if (await confirmar(sala.solo ? "¿Salir?" : "¿Salir de la sala?")) salir(); }
+      if (v === 3) { const m = LS.get("jm_mudo", 0) ? 0 : 1; LS.set("jm_mudo", m); aviso(m ? "Sonido y vibración desactivados" : "Sonido activado"); }
     };
   }
 
@@ -143,6 +152,7 @@
   function pintar(nombre, html, enlazar) {
     pantalla = nombre;
     $app().innerHTML = html;
+    if (!$app().querySelector("h1")) $app().insertAdjacentHTML("afterbegin", `<h1 class="sr">Mano a mano</h1>`);
     window.scrollTo(0, 0);
     enlazarBarra();
     if (enlazar) enlazar($app());
@@ -153,22 +163,22 @@
     const prev = LS.get("jm_sala", null);
     pintar("inicio", `
       <div class="centro" style="margin-top:6vh">
-        <div class="logo"><span>Mano</span><span>a</span><span>mano</span></div>
+        <h1 class="logo" aria-label="Mano a mano"><span>Mano</span><span>a</span><span>mano</span></h1>
         <p class="lema">Juegos para jugar solo o con tus amigos, cada uno con su móvil.</p>
       </div>
       <div class="tarjeta col" style="margin-top:22px">
-        <label for="nom"><h3>¿Cómo te llamas?</h3></label>
+        <label for="nom"><h2 style="font-size:1.15rem">¿Cómo te llamas?</h2></label>
         <input id="nom" class="campo" maxlength="14" autocomplete="nickname" value="${esc(y.nombre)}" placeholder="Tu nombre">
-        <div class="colores" role="group" aria-label="Tu color">${COLORES.map((c) => `<button style="background:${c}" data-c="${c}" aria-pressed="${c === y.color}" aria-label="Color"></button>`).join("")}</div>
+        <div class="colores" role="group" aria-label="Tu color">${COLORES.map((c) => `<button style="background:${c}" data-c="${c}" aria-pressed="${c === y.color}" aria-label="Color ${COLORES.indexOf(c) + 1} de ${COLORES.length}"></button>`).join("")}</div>
       </div>
       <div class="tarjeta col cristal" style="margin-top:18px">
-        <button class="btn grande tomate" id="b-crear">✨ Crear sala</button>
+        <button class="btn grande tomate" id="b-crear">${UI("mas")} Crear sala</button>
         <div class="o"><span>o entra con el código</span></div>
         <div class="entra"><input id="cod" class="campo codigo" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="ABCD" aria-label="Código de la sala"><button class="btn mostaza" id="b-ir">Entrar</button></div>
       </div>
       <div class="col" style="margin-top:12px">
-        <button class="btn grande menta" id="b-solo">🤖 Jugar yo solo</button>
-        <button class="btn plano blanco-txt" id="b-instalar" ${Instalar.posible() ? "" : "hidden"}>📲 Instalar como app</button>
+        <button class="btn grande menta" id="b-solo">${UI("bot")} Jugar yo solo</button>
+        <button class="btn plano blanco-txt" id="b-instalar" ${Instalar.posible() ? "" : "hidden"}>${UI("instalar")} Instalar como app</button>
         ${prev ? `<button class="btn plano blanco-txt" id="b-volver">Volver a la sala ${esc(prev.codigo)}</button>` : ""}
       </div>
       <div class="crece"></div>
@@ -195,7 +205,7 @@
 
   function pantallaCodigo() {
     pintar("codigo", `
-      <button class="btn plano blanco-txt" id="b-atras" style="align-self:flex-start">← Atrás</button>
+      <button class="btn plano blanco-txt" id="b-atras" style="align-self:flex-start">${UI("atras", "ic-s")} Atrás</button>
       <div class="tarjeta col" style="margin-top:10vh">
         <label for="cod"><h2>Escribe el código</h2></label>
         <p class="peq">Son las 4 letras que salen en el móvil de quien ha creado la sala.</p>
@@ -216,7 +226,7 @@
     if (sala) sala.cerrar();
     LS.set("jm_sala", { codigo, anfitrion });
     ponSala(codigo);
-    pintar("conectando", `<div class="crece"></div><div class="centro"><h2><span class="espera">🔌</span> Conectando…</h2></div><div class="crece"></div>`);
+    pintar("conectando", `<div class="crece"></div><div class="centro"><h2><span class="espera">${UI("reloj")}</span> Conectando…</h2></div><div class="crece"></div>`);
     despierto();
     sala = new Conexion.Sala(codigo, yo());
     sala.on("rival", (o, pres) => {
@@ -239,7 +249,7 @@
     if (guardada && JUEGOS.find((j) => j.id === guardada.juego)) montar(guardada, false, true);
 
     try { await sala.conectar(); } catch (e) {
-      pintar("error", `<div class="crece"></div><div class="tarjeta col centro"><h2>No hay conexión 😕</h2><p>Mira que tengas internet y vuelve a probar.</p>
+      pintar("error", `<div class="crece"></div><div class="tarjeta col centro"><h2>No hay conexión</h2><p>Mira que tengas internet y vuelve a probar.</p>
         <button class="btn grande mostaza" id="b-otra">Reintentar</button><button class="btn plano" id="b-ini">Volver al inicio</button></div><div class="crece"></div>`,
         (el) => { el.querySelector("#b-otra").onclick = () => entrar(codigo, anfitrion); el.querySelector("#b-ini").onclick = () => { sala.cerrar(); sala = null; pantallaInicio(); }; });
       return;
@@ -271,10 +281,10 @@
         <div class="codigo-grande" aria-label="Código ${esc(codigo.split("").join(" "))}">${codigo.split("").map((l) => `<span>${l}</span>`).join("")}</div>
         <p>Dile a quien quiera jugar (hasta 4 en total) que abra la web y escriba este código, o mándale el enlace.</p>
         <div class="col" style="margin-top:14px">
-          <button class="btn menta" id="b-comp">📲 Mandar enlace</button>
+          <button class="btn menta" id="b-comp">${UI("compartir")} Mandar enlace</button>
         </div>
       </div>
-      <p class="centro lema" style="margin-top:20px"><span class="espera">⏳</span> Esperando a que entre alguien…</p>
+      <p class="centro lema" style="margin-top:20px"><span class="espera">${UI("reloj")}</span> Esperando a que entre alguien…</p>
       <div class="crece"></div>`,
       (el) => {
         el.querySelector("#b-comp").onclick = async () => {
@@ -294,17 +304,17 @@
     const nj = 1 + (sala.solo ? 1 : presentes.length);
     const cabe = (j) => { const [a, b] = j.jugadores || [2, 2]; return sala.solo ? !!j.solo : nj >= a && nj <= b; };
     const rango = (j) => { const [a, b] = j.jugadores || [2, 2]; return a === b ? `Para ${a}` : `De ${a} a ${b}`; };
-    const CATS = { tablero: ["🧩", "Tablero", ["cuatro", "cajas", "reversi", "damas", "ajedrez", "hex", "laberinto", "flota", "oca", "parchis", "palillos", "gemas"]], cartas: ["🃏", "Cartas y dados", ["diezmil", "mentiroso", "colorines", "brisca", "cinquillo", "escoba", "klondike", "spider"]], fiesta: ["🎉", "Fiesta y palabras", ["quien", "colores", "termometro", "espia", "coco", "palabreo", "mosaico", "clave", "pagoda"]] };
+    const CATS = { tablero: [UI("tablero", "ic-s"), "Tablero", ["cuatro", "cajas", "reversi", "damas", "ajedrez", "hex", "laberinto", "flota", "oca", "parchis", "palillos", "gemas"]], cartas: [UI("cartas", "ic-s"), "Cartas y dados", ["diezmil", "mentiroso", "colorines", "brisca", "cinquillo", "escoba", "klondike", "spider"]], fiesta: [UI("fiesta", "ic-s"), "Fiesta y palabras", ["quien", "colores", "termometro", "espia", "coco", "palabreo", "mosaico", "clave", "pagoda"]] };
     const catDe = (j) => Object.keys(CATS).find((k) => CATS[k][2].includes(j.id)) || "fiesta";
-    const tile = (j) => `<button class="juego" style="--c:${j.color}" data-j="${j.id}"><span class="ico">${j.icono}</span><b>${esc(j.nombre)}</b><small>${esc(j.desc)}</small><span class="ins">${sala.solo ? (j.sinRival ? "1 jugador" : "🤖 solo") : "👥 " + (rango(j).replace("Para ", "").replace("De ", "").replace(" a ", "–"))}${j.solo && !sala.solo ? " · 🤖" : ""}</span></button>`;
+    const tile = (j) => `<button class="juego" data-j="${j.id}"><span class="ico">${ICO(j)}</span><b>${esc(j.nombre)}</b><small>${esc(j.desc)}</small><span class="ins">${sala.solo ? (j.sinRival ? UI("users", "ic-s") + " 1 jugador" : UI("bot", "ic-s") + " solo") : UI("users", "ic-s") + " " + (rango(j).replace("Para ", "").replace("De ", "").replace(" a ", "–"))}${j.solo && !sala.solo ? " · " + UI("bot", "ic-s") : ""}</span></button>`;
     const bloques = Object.keys(CATS).map((k) => { const l = JUEGOS.filter(cabe).filter((j) => catDe(j) === k); return l.length ? `<div class="sub-menu">${CATS[k][0]} ${CATS[k][1]}</div><div class="juegos">${l.map(tile).join("")}</div>` : ""; }).join("");
     pintar("menu", `${barra()}
       <h2 class="titulo-menu">¿A qué jugamos?</h2>
-      ${sala.solo ? "" : `<button class="btn grande azul sorpresa" id="b-azar">🎲 ¡Sorpréndenos!</button>`}
+      ${sala.solo ? "" : `<button class="btn grande azul sorpresa" id="b-azar">${UI("dados", "ic-s")} ¡Sorpréndenos!</button>`}
       ${bloques}
-      ${JUEGOS.some((j) => !cabe(j)) ? `<div class="sub-menu">${sala.solo ? "Para jugar con alguien" : `Ahora sois ${nj}: estos piden otro número`}</div><div class="juegos">${JUEGOS.filter((j) => !cabe(j)).map((j) => `<div class="juego pronto"><span class="sello">${sala.solo ? "CON ALGUIEN" : rango(j).toUpperCase()}</span><span class="ico">${j.icono}</span><b>${esc(j.nombre)}</b></div>`).join("")}</div>` : ""}
+      ${JUEGOS.some((j) => !cabe(j)) ? `<div class="sub-menu">${sala.solo ? "Para jugar con alguien" : `Ahora sois ${nj}: estos piden otro número`}</div><div class="juegos">${JUEGOS.filter((j) => !cabe(j)).map((j) => `<div class="juego pronto"><span class="sello">${sala.solo ? "CON ALGUIEN" : rango(j).toUpperCase()}</span><span class="ico">${ICO(j)}</span><b>${esc(j.nombre)}</b></div>`).join("")}</div>` : ""}
       ${sala.solo ? "" : `<p class="centro lema" style="font-size:.9rem;margin-top:12px">Lo que elijas empieza también en ${presentes.length > 1 ? "los otros móviles" : "el móvil de " + esc(sala.rival.nombre)}.</p>`}
-      ${PRONTO.length ? `<div class="sub-menu">Muy pronto</div><div class="juegos">${PRONTO.map(([i, n]) => `<div class="juego pronto"><span class="sello">PRONTO</span><span class="ico">${i}</span><b>${esc(n)}</b></div>`).join("")}</div>` : ""}`,
+      ${PRONTO.length ? `<div class="sub-menu">Muy pronto</div><div class="juegos">${PRONTO.map(([i, n]) => `<div class="juego pronto"><span class="sello">PRONTO</span><span class="ico">${UI("reloj")}</span><b>${esc(n)}</b></div>`).join("")}</div>` : ""}`,
       (el) => {
         el.querySelectorAll("[data-j]").forEach((b) => (b.onclick = () => elegir(b.dataset.j)));
         const z = el.querySelector("#b-azar");
@@ -337,8 +347,8 @@
       ops.forEach((o) => (sel[o.id] = LS.get("jm_op_" + j.id + "_" + o.id, o.valores[0][0])));
       if (j.reglas) LS.set("jm_reglas_" + j.id, 1);
       pintar("opciones", `${barra()}
-        <h2 class="titulo-menu">${j.icono} ${esc(j.nombre)}</h2>
-        ${j.reglas ? `<div class="tarjeta" style="margin-bottom:12px"><h3>📖 Cómo se juega</h3>${reglasHTML(j)}</div>` : ""}
+        <h2 class="titulo-menu t-ico">${ICO(j)} ${esc(j.nombre)}</h2>
+        ${j.reglas ? `<div class="tarjeta" style="margin-bottom:12px"><h3 class="t-ico">${UI("libro")} Cómo se juega</h3>${reglasHTML(j)}</div>` : ""}
         <div class="col">${ops.map((o) => `<div class="tarjeta"><h3>${esc(o.nombre)}</h3><div class="chips" data-o="${o.id}">${o.valores
           .map(([v, t]) => `<button class="chip" data-v="${esc(v)}" aria-pressed="${String(sel[o.id]) === String(v)}">${esc(t)}</button>`).join("")}</div></div>`).join("")}</div>
         <div class="crece"></div>
@@ -435,7 +445,7 @@
         try { const r = await ev.userChoice; if (r.outcome === "accepted") aviso("¡Instalada! Búscala en tu pantalla de inicio", 3500); } catch (e) {}
         ev = null; quitaBanner(); refrescaBotones();
       } else if (ios) {
-        dialogo(`<h3>📲 Instalar en el iPhone</h3><p>Toca el botón <b>Compartir</b> (el cuadrado con la flecha) y luego <b>«Añadir a pantalla de inicio»</b>.</p>`, [{ txt: "Entendido", valor: 1, clase: "tomate" }]);
+        dialogo(`<h3 class="t-ico">${UI("instalar")} Instalar en el iPhone</h3><p>Toca el botón <b>Compartir</b> (el cuadrado con la flecha) y luego <b>«Añadir a pantalla de inicio»</b>.</p>`, [{ txt: "Entendido", valor: 1, clase: "tomate" }]);
       }
     }
     function quitaBanner() { const b = document.getElementById("pwab"); if (b) b.remove(); }
@@ -445,7 +455,7 @@
       if ((LS.get("jm_pwa_no", 0) || 0) >= 2) return;
       const b = document.createElement("div");
       b.id = "pwab";
-      b.innerHTML = `<span>📲 ${ev ? "Instala Mano a mano en tu móvil y juega con un toque" : "Para instalarla: toca Compartir y «Añadir a pantalla de inicio»"}</span>${ev ? `<button type="button" class="si">Instalar</button>` : ""}<button type="button" class="no" aria-label="Cerrar">✕</button>`;
+      b.innerHTML = `<span>${UI("instalar", "ic-s")} ${ev ? "Instala Mano a mano en tu móvil y juega con un toque" : "Para instalarla: toca Compartir y «Añadir a pantalla de inicio»"}</span>${ev ? `<button type="button" class="si">Instalar</button>` : ""}<button type="button" class="no" aria-label="Cerrar">✕</button>`;
       document.body.appendChild(b);
       b.querySelector(".no").onclick = () => { LS.set("jm_pwa_no", (LS.get("jm_pwa_no", 0) || 0) + 1); b.remove(); };
       const si = b.querySelector(".si"); if (si) si.onclick = instalar;

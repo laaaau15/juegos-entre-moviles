@@ -41,7 +41,7 @@
 @keyframes pgPista{to{outline:3px solid #ff4f6d;transform:translate(-2px,-3px)}}
 .pg-barra{display:flex;gap:6px;margin-top:8px}
 .pg-barra .btn{flex:1;min-height:40px;font-size:.84rem;padding:6px 8px}
-.pg-info{text-align:center;font-weight:800;font-size:.8rem;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);height:22px;line-height:22px;margin-top:6px}
+.pg-info{text-align:center;font-weight:800;font-size:.8rem;color:var(--tinta);text-shadow:none;height:22px;line-height:22px;margin-top:6px}
 .pg-fin{position:fixed;left:0;right:0;bottom:0;padding:0 14px calc(14px + var(--sa-b));z-index:60;display:flex;justify-content:center;animation:subeFin .35s cubic-bezier(.2,1.3,.5,1)}
 .pg-fin .tarjeta{max-width:520px;width:100%;text-align:center;padding:14px 16px}
 `);

@@ -9,8 +9,11 @@
   const OSC = ["#9c1730", "#1b4aa8", "#0f7a47", "#b98700"];
   const NOMC = ["rojo", "azul", "verde", "amarillo"];
   // valores: 0-9 números, 10 salta, 11 cambia sentido, 12 roba 2, 13 comodín, 14 comodín roba 4
+  const GLI = ["●", "▲", "■", "★"];
   const SIM = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "⛔", "⇄", "+2", "✦", "+4"];
   App.util.css("colorines", `
+.cc-k{position:relative}
+.cc-k .gl{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font-size:.8rem;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.35);line-height:1}
 .cc{display:flex;flex-direction:column;gap:8px;width:100%;align-items:stretch}
 .cc-riv{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 .cc-r{background:rgba(255,255,255,.55);border-radius:14px;padding:4px 8px;display:flex;align-items:center;gap:6px;font-weight:800;font-size:.8rem;min-width:0}
@@ -31,7 +34,7 @@
 .cc-k.btn-r{cursor:pointer}
 .cc-k.btn-r.pulsa{box-shadow:0 0 0 4px #ffc93c,0 4px 0 rgba(42,27,61,.28)}
 .cc-col{position:absolute;right:calc(50% - 130px);top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 0 rgba(42,27,61,.3)}
-.cc-info{text-align:center;font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);font-size:.85rem;min-height:1.2em}
+.cc-info{text-align:center;font-weight:800;color:var(--tinta);text-shadow:none;font-size:.85rem;min-height:1.2em}
 .cc-mano{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;justify-items:center;background:rgba(255,255,255,.35);border-radius:16px;padding:8px 4px}
 .cc-mano .cc-k{width:52px;height:74px;cursor:pointer}
 .cc-mano .cc-k .o{font-size:1.25rem}
@@ -133,7 +136,7 @@
         },
         pintar(el, e, api) {
           const top = e.mesa[e.mesa.length - 1];
-          const carta = (k, cls, extra) => `<button class="cc-k ${k.c === 4 ? "com" : ""} ${cls || ""}" ${k.c < 4 ? `style="background:linear-gradient(145deg,${COL[k.c]},${OSC[k.c]})"` : ""} ${extra || ""}><span class="e a">${SIM[k.v]}</span><span class="o" style="color:${k.c < 4 ? COL[k.c] : "#2a1b3d"}"><b>${SIM[k.v]}</b></span><span class="e b">${SIM[k.v]}</span></button>`;
+          const carta = (k, cls, extra) => `<button class="cc-k ${k.c === 4 ? "com" : ""} ${cls || ""}" ${k.c < 4 ? `style="background:linear-gradient(145deg,${COL[k.c]},${OSC[k.c]})"` : ""} ${extra || ""} aria-label="${k.c < 4 ? NOMC[k.c] + " " : "comodín "}${SIM[k.v]}"><span class="e a">${SIM[k.v]}</span><span class="o" style="color:${k.c < 4 ? COL[k.c] : "#2a1b3d"}"><b>${SIM[k.v]}</b></span><span class="e b">${SIM[k.v]}</span>${k.c < 4 ? `<span class="gl" aria-hidden="true">${GLI[k.c]}</span>` : ""}</button>`;
           const rivales = Array.from({ length: e.np }, (_, s) => s).filter((s) => s !== api.yo);
           const mi = e.manos[api.yo];
           if (!api.miTurno || (pendiente != null && !mi[pendiente])) pendiente = null;

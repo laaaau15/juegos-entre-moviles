@@ -61,9 +61,10 @@
 .oc-preg .tarjeta{max-width:520px;width:100%;gap:8px;padding:12px 14px}
 .oc-preg .q{font-size:1.05rem;line-height:1.25}
 .oc-preg .btn{min-height:44px;text-align:left}
+@media (max-height:700px){.oc-dados{font-size:1.8rem;min-height:1.9rem}.oc-msg{min-height:1.2em;font-size:.85rem}.oc-pie{margin-top:2px}}
 .oc-pie{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:8px;width:100%}
-.oc-dados{display:flex;gap:10px;font-size:2.6rem;line-height:1;min-height:2.7rem;color:#fff;text-shadow:0 3px 0 rgba(42,27,61,.35)}
-.oc-msg{font-weight:800;text-align:center;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);min-height:2.3em;line-height:1.2;font-size:.95rem}
+.oc-dados{display:flex;gap:10px;font-size:2.6rem;line-height:1;min-height:2.7rem;color:var(--tinta);text-shadow:none}
+.oc-msg{font-weight:800;text-align:center;color:var(--tinta);text-shadow:none;min-height:2.3em;line-height:1.2;font-size:.95rem}
 `);
 
   const celda = (n) => { const r = Math.floor((n - 1) / COLS), c = (n - 1) % COLS; return { r, c: r % 2 === 0 ? c : COLS - 1 - c }; };
@@ -95,7 +96,7 @@
         const arriba = el.getBoundingClientRect().top + window.scrollY;
         const libre = window.innerHeight - arriba - 235;
         const cw = Math.min(ancho / COLS, 66);
-        const ch = Math.max(34, Math.min(cw * 1.05, libre / FILAS));
+        const ch = Math.max(26, Math.min(cw * 1.05, libre / FILAS));
         return { cw: Math.floor(cw), ch: Math.floor(ch) };
       };
       const sitio = (n, seat, g, contar) => {

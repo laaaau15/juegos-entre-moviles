@@ -29,10 +29,11 @@
 .es-suma.ok{background:#d9ffe9}
 .es-acc{display:flex;gap:8px}
 .es-acc .btn{flex:1;min-height:44px;font-size:.95rem}
-.es-info{text-align:center;font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);font-size:.86rem;min-height:1.2em}
+.es-info{text-align:center;font-weight:800;color:var(--tinta);text-shadow:none;font-size:.86rem;min-height:1.2em}
 .es-res{background:#fff4d6;border-radius:16px;padding:8px 12px;font-size:.8rem;font-weight:700;width:100%;text-align:center}
 .es-res table{margin:4px auto 0;border-collapse:collapse}
 .es-res td{padding:1px 8px}
+@media (max-height:700px){.es-mesa{min-height:118px;padding:6px}.es-mano{padding:6px 4px;gap:8px}.es-mano .es-k{width:56px;height:80px}.es-mano .es-k .n{font-size:1.5rem}.es-top{gap:4px}.es-top>*{font-size:.7rem}}
 `);
   const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 

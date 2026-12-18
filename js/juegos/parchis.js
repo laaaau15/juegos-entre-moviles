@@ -23,8 +23,8 @@
 .pc .aro{animation:late 1s infinite}
 .pc .fant{animation:late 1.2s infinite;cursor:pointer}
 .pc-pie{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:6px;width:100%}
-.pc-dado{font-size:2.6rem;line-height:1;color:#fff;text-shadow:0 3px 0 rgba(42,27,61,.35);min-height:2.7rem}
-.pc-msg{font-weight:800;text-align:center;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);min-height:2.3em;line-height:1.2;font-size:.95rem}
+.pc-dado{font-size:2.6rem;line-height:1;color:var(--tinta);text-shadow:none;min-height:2.7rem}
+.pc-msg{font-weight:800;text-align:center;color:var(--tinta);text-shadow:none;min-height:2.3em;line-height:1.2;font-size:.95rem}
 `);
 
   const abs = (k, r) => (SAL[k] + r - 1) % N;
@@ -145,7 +145,7 @@
         fin(e) { return e.ganador >= 0 ? { ganador: e.ganador, texto: "¡Ha llevado todas sus fichas a la meta!" } : null; },
         pintar(el, e, api) {
           const U = 30, V = 13 * U;
-          const lado = Math.floor(Math.min(App.ladoTablero(el, 1.45), 520));
+          const lado = Math.floor(Math.min(App.ladoTablero(el, 1.62), 520));
           const rot = (2 - e.cols[api.yo] + 4) % 4;
           const vista = ([x, y]) => { for (let i = 0; i < rot; i++) { const nx = 12 - y, ny = x; x = nx; y = ny; } return [x, y]; };
           const px = (c) => { const [x, y] = vista(c); return [(x + 0.5) * U, (y + 0.5) * U]; };

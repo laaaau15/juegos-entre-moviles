@@ -26,6 +26,7 @@ Para probar con otro servidor MQTT: `?broker=wss://servidor/mqtt`.
 
 ## Créditos
 
-- Fuente Bricolage Grotesque (licencia OFL), servida desde la propia web.
+- Fuentes Fraunces y Plus Jakarta Sans (licencia OFL), servidas desde la propia web.
+- Iconos: [Game Icons](https://game-icons.net) (CC BY 3.0, de Lorc, Delapouite y colaboradores) para sustituir emojis dentro de las partidas, [Lucide](https://lucide.dev) (ISC) para la interfaz, e ilustraciones propias de cada juego en `js/iconos.js`.
 - MQTT.js (MIT).
 - Fotos de los famosos: Wikimedia Commons vía Wikipedia. El autor y la licencia de cada foto salen en el juego, en «📷 Créditos de las fotos».

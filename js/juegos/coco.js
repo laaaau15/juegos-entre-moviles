@@ -43,7 +43,7 @@
 
   App.util.css("coco", `
 .co{display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;flex:1;width:100%;text-align:center}
-.co-t{font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);font-size:1.1rem}
+.co-t{font-weight:800;color:var(--tinta);text-shadow:none;font-size:1.1rem}
 .co-gr{font-size:2.6rem;font-weight:800;line-height:1.05;color:#2a1b3d;word-break:break-word;padding:4px 8px}
 .co-palabra{background:#fff;border-radius:24px;box-shadow:0 6px 0 rgba(42,27,61,.2);padding:26px 14px;width:100%;min-height:150px;display:flex;align-items:center;justify-content:center}
 .co-frente .g{font-size:6rem;line-height:1}
@@ -57,9 +57,9 @@
 .co-card.ok{background:linear-gradient(150deg,#1fae6b,#7be0a8)}.co-card.no{background:linear-gradient(150deg,#e0314b,#ff8a5c)}
 .co-flash{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2.4rem;font-weight:800;color:#fff;background:rgba(31,174,107,.82);text-shadow:0 3px 0 rgba(0,0,0,.3)}
 .co-card.no .co-flash{background:rgba(224,49,75,.82)}
-.co-sug{color:#fff;font-weight:700;font-size:.85rem;margin:0;text-shadow:0 2px 0 rgba(42,27,61,.3)}
+.co-sug{color:var(--tinta);font-weight:700;font-size:.85rem;margin:0;text-shadow:none}
 .co-acc.peq .btn{min-height:40px;font-size:.9rem;margin:0}
-.co-cr{font-size:6rem;font-weight:800;color:#fff;text-shadow:0 4px 0 rgba(42,27,61,.3)}
+.co-cr{font-size:6rem;font-weight:800;color:var(--tinta);text-shadow:none}
 .co-hud{display:flex;gap:10px;align-items:center;justify-content:center;font-weight:800}
 .co-hud b{background:#fff;border-radius:14px;padding:4px 12px;font-size:1.2rem}
 `);

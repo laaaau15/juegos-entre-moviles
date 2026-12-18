@@ -76,7 +76,7 @@
 .mg-mi .d{font-size:.62rem;font-weight:800;border-radius:6px;padding:0 5px;color:#fff;margin-top:2px}
 .mg-mi.cero .mg-chip{opacity:.35;filter:grayscale(.5)}
 .mg-res{display:flex;gap:6px}
-.mg-riv{font-size:.72rem;font-weight:800;color:#fff;text-shadow:0 1px 0 rgba(42,27,61,.4);display:flex;gap:5px;align-items:center;flex-wrap:wrap;background:rgba(42,27,61,.2);border-radius:12px;padding:2px 8px}
+.mg-riv{font-size:.72rem;font-weight:800;color:var(--carbon);text-shadow:none;display:flex;gap:5px;align-items:center;flex-wrap:wrap;background:rgba(250,246,240,.7);border-radius:12px;padding:2px 8px}
 .mg-riv .mini{display:inline-flex;align-items:center;gap:1px}
 .mg-riv .mini .mg-chip{width:14px;height:14px;box-shadow:0 1px 0 var(--o)}
 .mg-riv .mini .mg-chip::before{inset:2px}
@@ -84,6 +84,7 @@
 .mg-acc{display:flex;gap:8px}
 .mg-acc .btn{min-height:42px;margin:0;font-size:.95rem}
 .mg-info{font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);text-align:center;font-size:.82rem;min-height:1.1em}
+@media (max-height:700px){.mg-chip{width:28px;height:28px}.mg-g .mg-chip{width:32px;height:32px}.mg-mi .mg-chip{width:26px;height:26px}.mg-info{min-height:0}}
 `);
 
   const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };

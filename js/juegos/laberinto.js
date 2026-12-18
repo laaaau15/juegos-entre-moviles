@@ -21,7 +21,7 @@
 .lb .punto{animation:late 1s infinite;cursor:pointer}
 .lb-pie{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:8px;width:100%}
 .lb-pie .fila{width:100%;max-width:420px}
-.lb-info{font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);text-align:center;font-size:.95rem;min-height:1.3em}
+.lb-info{font-weight:800;color:var(--tinta);text-shadow:none;text-align:center;font-size:.95rem;min-height:1.3em}
 `);
 
   const sets = (muros) => { const h = new Set(), v = new Set(); muros.forEach((m) => (m.o === "h" ? h : v).add(m.x + "," + m.y)); return { h, v }; };

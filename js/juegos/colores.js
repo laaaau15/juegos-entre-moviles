@@ -7,14 +7,15 @@
    ============================================================ */
 (function () {
   "use strict";
+  const GLI = ["●", "▲", "■", "★", "◆", "✚"];
   const COL = ["#ff4f6d", "#ffc93c", "#1fd1a5", "#4d7cff", "#a77bff", "#ff8a3c"];
   const MAX = 10;
   App.util.css("colores", `
 .cc{width:100%;display:flex;flex-direction:column;gap:10px}
 .cc-hist{background:rgba(255,255,255,.9);border-radius:20px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;box-shadow:0 5px 0 rgba(42,27,61,.14)}
 .cc-f{display:flex;align-items:center;gap:8px;height:34px}
-.cc-n{width:18px;font-size:.7rem;font-weight:800;opacity:.45;text-align:right}
-.cc-b{width:30px;height:30px;border-radius:50%;background:#efe8f5;box-shadow:inset 0 3px 0 rgba(42,27,61,.1);border:0;padding:0;flex:none}
+.cc-n{width:18px;font-size:.72rem;font-weight:800;opacity:1;color:#6b5848;text-align:right}
+.cc-b{display:flex;align-items:center;justify-content:center;font-size:.8rem;line-height:1;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.4);width:30px;height:30px;border-radius:50%;background:#efe8f5;box-shadow:inset 0 3px 0 rgba(42,27,61,.1);border:0;padding:0;flex:none}
 .cc-b.c{box-shadow:inset 0 -3px 0 rgba(0,0,0,.2),0 2px 0 rgba(42,27,61,.15)}
 .cc-f.act .cc-b{outline:2px dashed rgba(42,27,61,.25);outline-offset:1px;cursor:pointer}
 .cc-f.act .cc-b.c{outline:none}
@@ -23,9 +24,9 @@
 .cc-p i.n{background:#2a1b3d}
 .cc-p i.bl{background:#fff;box-shadow:inset 0 0 0 3px #2a1b3d}
 .cc-pal{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.cc-pal button{width:46px;height:46px;border-radius:50%;border:4px solid #fff;box-shadow:0 4px 0 rgba(42,27,61,.22);cursor:pointer;padding:0}
+.cc-pal button{font-size:1.1rem;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.4);width:46px;height:46px;border-radius:50%;border:4px solid #fff;box-shadow:0 4px 0 rgba(42,27,61,.22);cursor:pointer;padding:0}
 .cc-pal button:active{transform:translateY(3px)}
-.cc-tit{display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:800;text-shadow:0 2px 0 rgba(42,27,61,.25)}
+.cc-tit{display:flex;justify-content:space-between;align-items:center;color:var(--tinta);font-weight:800;text-shadow:none}
 .cc-sec{display:flex;gap:8px;justify-content:center}
 .cc-sec .cc-b{width:36px;height:36px}
 `);
@@ -37,7 +38,7 @@
     for (let c = 0; c < 6; c++) b += Math.min(cs[c], cg[c]);
     return { n, b };
   }
-  const bola = (c, extra) => `<button class="cc-b ${c != null ? "c" : ""} ${extra || ""}" ${c != null ? `style="background:${COL[c]}"` : ""} aria-label="${c != null ? "Color " + (c + 1) : "Vacío"}"></button>`;
+  const bola = (c, extra) => `<button class="cc-b ${c != null ? "c" : ""} ${extra || ""}" ${c != null ? `style="background:${COL[c]}"` : ""} aria-label="${c != null ? "Color " + (c + 1) : "Vacío"}">${c != null ? GLI[c] : ""}</button>`;
   const pegs = (n, b) => `<span class="cc-p">${Array.from({ length: 4 }, (_, i) => `<i class="${i < n ? "n" : i < n + b ? "bl" : ""}"></i>`).join("")}</span>`;
 
   /** Rival virtual para jugar en solitario: esconde códigos y adivina los tuyos */
@@ -111,7 +112,7 @@
       function resultado(r) { return r == null ? "—" : r > MAX ? "no lo adivinó" : `${r} intento${r > 1 ? "s" : ""}`; }
 
       function paleta() {
-        return `<div class="cc-pal">${COL.map((c, i) => `<button data-c="${i}" style="background:${c}" aria-label="Color ${i + 1}"></button>`).join("")}</div>`;
+        return `<div class="cc-pal">${COL.map((c, i) => `<button data-c="${i}" style="background:${c}" aria-label="Color ${i + 1}">${GLI[i]}</button>`).join("")}</div>`;
       }
       function historial(conActual) {
         let h = "";
@@ -132,7 +133,7 @@
         const ro = `Ronda ${S.ronda} de 2`;
         if (S.fase === "elegir") {
           ctx.el.innerHTML = `<div class="cc"><div class="cc-tit"><span>${ro}</span><span>Tú escondes el código</span></div>
-            <div class="tarjeta col" style="gap:10px"><h3 style="margin:0">Elige tus 4 colores</h3><div class="cc-sec" id="cc-sec">${Array.from({ length: 4 }, (_, k) => bola(S.actual[k], `slot" data-k="${k}`)).join("")}</div>${paleta()}
+            <div class="tarjeta col" style="gap:10px"><h2 style="margin:0;font-size:1.15rem">Elige tus 4 colores</h2><div class="cc-sec" id="cc-sec">${Array.from({ length: 4 }, (_, k) => bola(S.actual[k], `slot" data-k="${k}`)).join("")}</div>${paleta()}
             <button class="btn grande tomate" id="cc-ok" ${S.actual.filter((x) => x != null).length === 4 ? "" : "disabled"}>Esconder código</button></div>
             <p class="lema centro">Toca un color para ponerlo. Toca una bola de arriba para quitarla.</p></div>`;
           enlazarPaleta(() => S.actual.filter((x) => x != null).length === 4);
@@ -146,7 +147,7 @@
             ${historial(false)}</div>`;
         } else if (S.fase === "espera") {
           ctx.el.innerHTML = `<div class="cc"><div class="cc-tit"><span>${ro}</span><span>Tú adivinas</span></div>
-            <div class="tarjeta centro"><div style="font-size:3rem"><span class="espera">🤫</span></div><h3>${esc(rival)} está escondiendo el código…</h3></div>${historial(false)}</div>`;
+            <div class="tarjeta centro"><div style="font-size:3rem"><span class="espera">🤫</span></div><h2 style="font-size:1.15rem">${esc(rival)} está escondiendo el código…</h2></div>${historial(false)}</div>`;
         } else if (S.fase === "adivinar") {
           const lleno = S.actual.filter((x) => x != null).length === 4;
           ctx.el.innerHTML = `<div class="cc"><div class="cc-tit"><span>${ro}</span><span>Intento ${Math.min(S.intentos.length + 1, MAX)} de ${MAX}</span></div>

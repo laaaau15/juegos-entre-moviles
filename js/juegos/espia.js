@@ -43,7 +43,7 @@
 .ep-carta .g{font-size:2rem;line-height:1}
 .ep-carta .t{font-size:1.4rem;line-height:1.1}
 .ep-carta small{opacity:.9;font-weight:700}
-.ep-reloj{text-align:center;font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);font-size:1.1rem}
+.ep-reloj{text-align:center;font-weight:800;color:var(--tinta);text-shadow:none;font-size:1.1rem}
 .ep-lista{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 .ep-lista button{border:0;border-radius:10px;background:rgba(255,255,255,.85);padding:4px 2px;font:inherit;font-size:.72rem;font-weight:700;color:#2a1b3d;line-height:1.15;display:flex;gap:3px;align-items:center;justify-content:center;text-align:center;min-height:34px}
 .ep-lista button.tachado{opacity:.35;text-decoration:line-through}

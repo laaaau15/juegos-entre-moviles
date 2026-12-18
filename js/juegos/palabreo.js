@@ -21,7 +21,7 @@
 .pb{display:flex;flex-direction:column;gap:6px;width:100%;align-items:center}
 .pb-tab{display:grid;gap:2px;background:#5a3a22;padding:4px;border-radius:12px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),0 5px 0 rgba(42,27,61,.28)}
 .pb-c{border-radius:5px;background:#f6dcae;position:relative;display:flex;align-items:center;justify-content:center;font-family:inherit;font-weight:800;padding:0;border:0;cursor:pointer;color:#2a1b3d}
-.pb-c .q{position:absolute;font-size:.5rem;color:rgba(42,27,61,.55);font-weight:800;letter-spacing:-.02em}
+.pb-c .q{position:absolute;font-size:.55rem;color:#3a2a1e;font-weight:800;letter-spacing:-.02em}
 .pb-c.P3{background:#ff8b8b}.pb-c.P2{background:#ffb8d0}.pb-c.L3{background:#7fb6ff}.pb-c.L2{background:#bde0ff}
 .pb-c.cen::after{content:"★";position:absolute;color:rgba(42,27,61,.4);font-size:1.1em}
 .pb-f{border-radius:6px;background:linear-gradient(160deg,#fffaf0,#f0d9a6);box-shadow:inset 0 -3px 0 rgba(120,80,20,.28),0 2px 0 rgba(42,27,61,.4);display:flex;align-items:center;justify-content:center;position:relative;font-weight:800;color:#2a1b3d;width:100%;height:100%}
@@ -34,10 +34,11 @@
 .pb-atril .pb-fb .pb-f{font-size:1.5rem}
 .pb-atril .pb-fb.sel .pb-f{transform:translateY(-6px);outline:3px solid #ffc93c}
 .pb-atril .pb-fb.usada{opacity:.25}
-.pb-info{text-align:center;font-weight:800;font-size:.84rem;min-height:2.2em;line-height:1.15;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);max-width:100%}
+.pb-info{text-align:center;font-weight:800;font-size:.84rem;min-height:2.2em;line-height:1.15;color:var(--tinta);text-shadow:none;max-width:100%}
 .pb-info.bad{color:#fff4d6}
 .pb-acc{display:flex;gap:6px;width:100%}
 .pb-acc .btn{flex:1;min-height:42px;font-size:.88rem;padding:6px 8px}
+@media (max-height:700px){.pb-info{min-height:1.4em}.pb-atril{padding:4px;gap:4px}}
 `);
   const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
   const mezclar = (e, arr) => { const r = rng(e.seed); e.seed = Math.floor(r() * 4e9); for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
@@ -251,7 +252,7 @@
             for (let i = 0; i < N * N; i++) {
               const r = Math.floor(i / N), c = i % N, l = e.tab[i], pk = pend.get(i), pr = PREMIO[i];
               const ficha = (x, cls) => `<span class="pb-f ${cls || ""}" style="font-size:${fs}px">${x.toUpperCase()}<small>${VALOR[x]}</small></span>`;
-              celdas.push(`<button class="pb-c ${l || pk != null ? "" : pr || ""} ${i === CEN * N + CEN ? "cen" : ""}" data-i="${i}" style="width:${lado}px;height:${lado}px">${l ? ficha(l, e.ult && e.ult.celdas && e.ult.celdas.includes(i) ? "ult" : "") : pk != null ? ficha(at[pk], "nueva") : pr ? `<span class="q">${ETQ[pr]}</span>` : ""}</button>`);
+              celdas.push(`<button class="pb-c ${l || pk != null ? "" : pr || ""} ${i === CEN * N + CEN ? "cen" : ""}" data-i="${i}" aria-label="${l ? "Letra " + l : "Casilla vacía"}" style="width:${lado}px;height:${lado}px">${l ? ficha(l, e.ult && e.ult.celdas && e.ult.celdas.includes(i) ? "ult" : "") : pk != null ? ficha(at[pk], "nueva") : pr ? `<span class="q">${ETQ[pr]}</span>` : ""}</button>`);
             }
             el.innerHTML = `<div class="pb">
               <div class="pb-tab" style="grid-template-columns:repeat(${N},${lado}px)">${celdas.join("")}</div>

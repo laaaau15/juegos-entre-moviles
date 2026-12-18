@@ -10,13 +10,13 @@
   "use strict";
   const N = 8;
   App.util.css("damas", `
-.dm{background:#7a4fdb;border-radius:18px;padding:7px;box-shadow:0 6px 0 #5a35b0,0 14px 26px rgba(42,27,61,.25);display:grid;grid-template-columns:repeat(${N},1fr)}
+.dm{background:linear-gradient(160deg,#d6a566,#b98443);border-radius:18px;padding:7px;box-shadow:inset 0 0 0 2px #8f6428,0 6px 0 #7a5420,0 12px 22px rgba(42,29,21,.3);display:grid;grid-template-columns:repeat(${N},1fr)}
 .dm-c{aspect-ratio:1;border:0;padding:0;display:flex;align-items:center;justify-content:center;position:relative}
 .dm-c.cl{background:#fbefe0}
-.dm-c.os{background:#c9865a;cursor:pointer}
+.dm-c.os{background:#a9622f;cursor:pointer}
 .dm-c:first-child{border-top-left-radius:11px}
 .dm-f{width:80%;height:80%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.05rem;transition:transform .15s}
-.dm-f.j0{background:radial-gradient(circle at 35% 30%,#ff8a9d,#ff4f6d 60%);box-shadow:0 3px 0 #b02a45,inset 0 0 0 4px rgba(255,255,255,.25)}
+.dm-f.j0{background:radial-gradient(circle at 35% 30%,#e3614a,#b4321f 62%);box-shadow:0 3px 0 #b02a45,inset 0 0 0 4px rgba(255,255,255,.25)}
 .dm-f.j1{background:radial-gradient(circle at 35% 30%,#fff,#efe6f5 60%);box-shadow:0 3px 0 #b9a9c9,inset 0 0 0 4px rgba(0,0,0,.06)}
 .dm-f.sel{transform:scale(1.12) translateY(-3px);outline:3px solid var(--mostaza);outline-offset:2px}
 .dm-f.puede{animation:elige2 1.2s ease-in-out infinite}
@@ -135,7 +135,7 @@
     iniciar(ctx) {
       let sel = null;
       return App.turnos(ctx, {
-        fichas: ['<span style="width:22px;height:22px;border-radius:50%;background:#ff4f6d;display:inline-block"></span>',
+        fichas: ['<span style="width:22px;height:22px;border-radius:50%;background:#b4321f;display:inline-block"></span>',
                  '<span style="width:22px;height:22px;border-radius:50%;background:#fff;display:inline-block;box-shadow:inset 0 0 0 2px #ddd"></span>'],
         bot: (e, q) => botDamas(e.g, q),
         textoTurno: (e) => (legales(e.g, e.turno)[0] || { caps: [] }).caps.length ? "Te toca: ¡tienes que comer!" : "Te toca: mueve una ficha",
