@@ -11,7 +11,7 @@
   App.util.css("solitarios", `
 .so{position:relative;width:100%;background:linear-gradient(160deg,#e8c999,#cf9f66);border-radius:18px;box-shadow:inset 0 -6px 0 rgba(90,50,10,.22),0 5px 0 rgba(42,27,61,.25);user-select:none;touch-action:manipulation}
 .so-c{position:absolute;border-radius:6px;background:linear-gradient(160deg,#fffdf6,#f3ead3);box-shadow:0 1.5px 0 rgba(42,27,61,.45),inset 0 -2px 0 rgba(120,80,20,.12);font-weight:800;overflow:hidden;transition:left .18s,top .18s}
-.so-c .a{position:absolute;left:3px;top:1px;line-height:1.05}
+.so-c .a{position:absolute;left:2px;top:1px;line-height:1.0;font-weight:800}
 .so-c .m{position:absolute;right:0;left:0;bottom:2px;text-align:center;line-height:1}
 .so-c.r{color:#d6293f}.so-c.n{color:#2a1b3d}
 .so-c.dorso{background:repeating-linear-gradient(45deg,#8a6a3e 0 4px,#6e5230 4px 8px);border:2px solid #fffdf6}
@@ -42,14 +42,14 @@
       if (!vivo) return;
       const el = ctx.el;
       const W = Math.max(280, el.clientWidth || 360), g = motor.sep;
-      const N = motor.cols, cw = Math.floor((W - 8 - (N - 1) * g) / N), ch = Math.floor(cw * 1.4);
+      const N = motor.cols, cw = Math.floor((W - 6 - (N - 1) * g) / N), ch = Math.floor(cw * 1.4);
       const top = el.getBoundingClientRect().top + window.scrollY;
       const H = Math.max(300, window.innerHeight - top - 116);
-      const fs = Math.max(9, Math.floor(cw * 0.34));
+      const peq = cw < 40, fs = Math.max(11, Math.floor(cw * (peq ? 0.5 : 0.44)));
       const cartas = []; // html
-      const pos = (i) => 4 + i * (cw + g);
+      const pos = (i) => 3 + i * (cw + g);
       const carta = (c, x, y, extra, z, idx) => c.u
-        ? `<div class="so-c ${ROJO(c.s) ? "r" : "n"} ${extra || ""}" data-z="${z}" data-i="${idx}" style="left:${x}px;top:${y}px;width:${cw}px;height:${ch}px;font-size:${fs}px"><span class="a">${RK(c.r)}${PALO[c.s]}</span><span class="m" style="font-size:${Math.floor(cw * 0.55)}px">${PALO[c.s]}</span></div>`
+        ? `<div class="so-c ${ROJO(c.s) ? "r" : "n"} ${extra || ""}" data-z="${z}" data-i="${idx}" style="left:${x}px;top:${y}px;width:${cw}px;height:${ch}px;font-size:${fs}px"><span class="a">${peq ? `${RK(c.r)}<br>${PALO[c.s]}` : `${RK(c.r)}${PALO[c.s]}`}</span>${peq ? "" : `<span class="m" style="font-size:${Math.floor(cw * 0.62)}px">${PALO[c.s]}</span>`}</div>`
         : `<div class="so-c dorso ${extra || ""}" data-z="${z}" data-i="${idx}" style="left:${x}px;top:${y}px;width:${cw}px;height:${ch}px"></div>`;
       const hueco = (x, y, z, txt, cls) => `<div class="so-h ${cls || ""}" data-z="${z}" data-i="-1" style="left:${x}px;top:${y}px;width:${cw}px;height:${ch}px;font-size:${fs}px">${txt || ""}</div>`;
       const alto = motor.pintarCartas(S, { cartas, pos, carta, hueco, cw, ch, H, sel, g });
@@ -182,7 +182,7 @@
 
   /* ======================= SPIDER ======================= */
   const SP = {
-    id: "spider", cols: 10, sep: 2,
+    id: "spider", cols: 10, sep: 1,
     nuevo(cfg) {
       const d = [], ps = cfg.palos;
       for (let k = 0; k < 8; k++) for (let r = 1; r <= 13; r++) d.push({ s: k % ps, r, u: false });
@@ -199,7 +199,7 @@
       let maxY = y0 + ch;
       S.tab.forEach((col, c) => {
         if (!col.length) { cartas.push(hueco(pos(c), y0, "t" + c, "")); return; }
-        const sd = ch * 0.12, su = ch * 0.42;
+        const sd = ch * 0.12, su = ch * 0.46;
         const dn = col.filter((x) => !x.u).length, up = col.length - dn;
         const necesario = dn * sd + Math.max(0, up - 1) * su + ch;
         const esc = Math.min(1, disp / necesario);

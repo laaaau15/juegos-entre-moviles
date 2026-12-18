@@ -6,16 +6,39 @@
    ============================================================ */
 (function () {
   "use strict";
-  const GLIFOS = ["\u25CF", "\u25A0", "\u25B2", "\u25C6", "\u2605", "\u271A"]; // ● ■ ▲ ◆ ★ ✚
-  const COLORES = ["#d6293f", "#2f6fe0", "#1f8f5b", "#c98f00"];
+  // Dibujos propios (SVG 40×50): redondas, cañas, letras, naturaleza y algunos extras
+  const AZ = "#1d4ea8", VE = "#1f8f5b", RO = "#d6293f", DO = "#c98f00";
+  const anillo = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="3"/><circle cx="${x}" cy="${y}" r="${Math.max(1.8, r * 0.38)}" fill="${c === RO ? AZ : RO}"/>`;
+  const PUNTOS = { 1: [[20, 25]], 2: [[20, 14], [20, 36]], 3: [[11, 11], [20, 25], [29, 39]], 4: [[12, 14], [28, 14], [12, 36], [28, 36]], 5: [[12, 12], [28, 12], [20, 25], [12, 38], [28, 38]] };
+  const caña = (x, y) => `<rect x="${x - 3}" y="${y - 9}" width="6" height="18" rx="3" fill="${VE}"/><rect x="${x - 3}" y="${y - 1}" width="6" height="2.4" fill="#0b5d36"/><rect x="${x - 1.2}" y="${y - 6}" width="2.4" height="4" rx="1" fill="${RO}"/>`;
+  const cañas = (n) => { const a = Math.ceil(n / 2), b = n - a; let o = ""; for (let i = 0; i < a; i++) o += caña(a === 1 ? 20 : 8 + (24 * i) / (a - 1), 14); for (let i = 0; i < b; i++) o += caña(b === 1 ? 20 : 8 + (24 * i) / (b - 1), 36); return o; };
+  const estrella = Array.from({ length: 16 }, (_, k) => { const an = (Math.PI * k) / 8 - Math.PI / 2, r = k % 2 ? 6 : 15; return (20 + r * Math.cos(an)).toFixed(1) + "," + (25 + r * Math.sin(an)).toFixed(1); }).join(" ");
+  const rayos = Array.from({ length: 8 }, (_, k) => { const an = (Math.PI * k) / 4; return `<line x1="${(20 + 11 * Math.cos(an)).toFixed(1)}" y1="${(25 + 11 * Math.sin(an)).toFixed(1)}" x2="${(20 + 16 * Math.cos(an)).toFixed(1)}" y2="${(25 + 16 * Math.sin(an)).toFixed(1)}" stroke="#e07a00" stroke-width="3" stroke-linecap="round"/>`; }).join("");
+  const petalos = Array.from({ length: 5 }, (_, k) => { const an = (2 * Math.PI * k) / 5 - Math.PI / 2; return `<circle cx="${(20 + 8.5 * Math.cos(an)).toFixed(1)}" cy="${(25 + 8.5 * Math.sin(an)).toFixed(1)}" r="6.5" fill="#ee5b86"/>`; }).join("");
+  const letra = (l, c) => `<text x="20" y="35" text-anchor="middle" font-size="31" font-weight="800" font-family="Georgia,serif" fill="${c}">${l}</text><rect x="4" y="4" width="32" height="42" rx="4" fill="none" stroke="${c}" stroke-width="1" opacity=".35"/>`;
+  const CARAS = [
+    ...[1, 2, 3, 4, 5].map((n) => () => PUNTOS[n].map(([x, y], k) => anillo(x, y, n === 1 ? 13 : 6.5, [AZ, VE, RO][(k + n) % 3])).join("")),
+    ...[2, 3, 4, 5, 6].map((n) => () => cañas(n)),
+    () => letra("N", "#1f6f3f"), () => letra("E", "#1d3f9a"), () => letra("S", "#a3342a"), () => letra("O", "#6b3fa0"),
+    () => petalos + `<circle cx="20" cy="25" r="5" fill="#ffd34d"/>`,
+    () => `<circle cx="20" cy="25" r="9" fill="#ffb21f" stroke="#e07a00" stroke-width="2"/>` + rayos,
+    () => `<defs><mask id="pgLuna"><rect width="40" height="50" fill="#fff"/><circle cx="28" cy="21" r="12.5" fill="#000"/></mask></defs><circle cx="19" cy="26" r="15" fill="#f0b92a" stroke="#a87400" stroke-width="1.5" mask="url(#pgLuna)"/>`,
+    () => `<path d="M9 42 C8 18 22 7 33 8 C35 24 27 39 9 42Z" fill="#35b36b" stroke="#0f7a47" stroke-width="2"/><path d="M11 40 C17 30 24 21 30 12" stroke="#0f7a47" stroke-width="2" fill="none"/>`,
+    () => `<path d="M20 7 C27 19 32 26 32 33 A12 12 0 0 1 8 33 C8 26 13 19 20 7Z" fill="#3b86ff" stroke="#1d4ea8" stroke-width="2"/><ellipse cx="15" cy="32" rx="2.6" ry="4.5" fill="#fff" opacity=".6"/>`,
+    () => `<circle cx="20" cy="25" r="14" fill="#ffe28a" stroke="${DO}" stroke-width="3"/><rect x="15.5" y="20.5" width="9" height="9" fill="#fff8de" stroke="${DO}" stroke-width="2"/>`,
+    () => `<rect x="8" y="7" width="24" height="36" rx="4" fill="none" stroke="#12806a" stroke-width="3"/><rect x="14" y="17" width="12" height="16" fill="${RO}" opacity=".85"/><circle cx="12" cy="11" r="1.8" fill="${RO}"/><circle cx="28" cy="11" r="1.8" fill="${RO}"/><circle cx="12" cy="39" r="1.8" fill="${RO}"/><circle cx="28" cy="39" r="1.8" fill="${RO}"/>`,
+    () => [[20, 12], [11, 25], [29, 25], [20, 38]].map(([x, y], k) => `<polygon points="${x},${y - 8} ${x + 7},${y} ${x},${y + 8} ${x - 7},${y}" fill="${["#7a4fdb", "#e0314b", "#2f6fe0", "#1f8f5b"][k]}"/>`).join(""),
+    () => `<polygon points="${estrella}" fill="#e0314b" stroke="#9c1730" stroke-width="1.5"/><circle cx="20" cy="25" r="3.2" fill="#ffd34d"/>`,
+  ];
+  const cara = (f) => `<svg viewBox="0 0 40 50" width="100%" height="100%" style="pointer-events:none">${CARAS[f]()}</svg>`;
   const NCARAS = 23;
   App.util.css("pagoda", `
 .pg{position:relative;width:100%;background:linear-gradient(160deg,#2f9e6e,#1f7a55);border-radius:18px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.2),0 5px 0 rgba(42,27,61,.25);user-select:none;touch-action:manipulation;overflow:hidden}
 .pg-t{position:absolute;border-radius:7px;background:linear-gradient(150deg,#fffdf4,#efe3c2);display:flex;align-items:center;justify-content:center;font-weight:800;cursor:pointer;transition:filter .15s,transform .15s,opacity .25s}
-.pg-t.bloq{filter:brightness(.8) saturate(.8)}
-.pg-t.sel{box-shadow:0 0 0 3px #ffc93c,3px 3px 0 #9a8452 !important;transform:translateY(-3px)}
+.pg-t.bloq{filter:brightness(.78) saturate(.85)}
+.pg-t.sel{outline:3px solid #ffc93c;transform:translate(-2px,-3px)}
 .pg-t.pista{animation:pgPista .5s ease-in-out infinite alternate}
-@keyframes pgPista{to{box-shadow:0 0 0 3px #ff4f6d,3px 3px 0 #9a8452;transform:translateY(-3px)}}
+@keyframes pgPista{to{outline:3px solid #ff4f6d;transform:translate(-2px,-3px)}}
 .pg-barra{display:flex;gap:6px;margin-top:8px}
 .pg-barra .btn{flex:1;min-height:40px;font-size:.84rem;padding:6px 8px}
 .pg-info{text-align:center;font-weight:800;font-size:.8rem;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);height:22px;line-height:22px;margin-top:6px}
@@ -93,7 +116,6 @@
       let sel = null, pista = null, vivo = true, aviso = "", tp = null;
       const guarda = () => ctx.guardar(S);
       guarda();
-      const cara = (f) => ({ g: GLIFOS[f % 6], c: COLORES[Math.floor(f / 6)] });
       const parejas = () => {
         const lib = libres(S.vivas), por = {};
         lib.forEach((i) => (por[S.cara[i]] = por[S.cara[i]] || []).push(i));
@@ -105,18 +127,20 @@
         if (!vivo) return;
         const el = ctx.el, W = Math.max(280, el.clientWidth || 360);
         const top = el.getBoundingClientRect().top + window.scrollY;
-        const u = Math.floor(Math.min((W - 16) / 19, (window.innerHeight - top - 130) / 13.5));
+        const u = Math.floor(Math.min((W - 24) / 19.5, (window.innerHeight - top - 130) / 13.5));
         const tw = 2 * u, th = Math.round(2.5 * u), uy = th / 2;
         const ancho = 19 * u + 12, alto = Math.round(13 * uy + 14);
         const lib = new Set(libres(S.vivas));
         const orden = S.vivas.slice().sort((a, b) => POS[a].z - POS[b].z || POS[a].y - POS[b].y || POS[a].x - POS[b].x);
         const hay = parejas().length;
         const ganado = !S.vivas.length;
-        const fs = Math.floor(tw * 0.62), ox = Math.floor((W - 18 * u) / 2);
+        const ox = Math.floor((W - 18 * u) / 2), grosor = Math.max(4, Math.round(tw * 0.15));
+        // grosor de la ficha: capas de borde de madera clara hacia abajo y a la derecha, y sombra
+        const lados = Array.from({ length: grosor }, (_, k) => `${k + 1}px ${k + 1}px 0 ${["#f1c98e", "#ecbc7c", "#e5ae6b", "#dca05c", "#d2924e", "#c8853f", "#bb7a37"][Math.min(6, k)]}`).join(",") + `,${grosor + 2}px ${grosor + 4}px 7px rgba(0,0,0,.4),inset 0 0 0 1.5px rgba(150,100,40,.45),inset 0 3px 3px rgba(255,255,255,.9)`;
         el.innerHTML = `<div class="pg" style="height:${alto}px">${orden.map((i) => {
           const p = POS[i], k = cara(S.cara[i]), l = lib.has(i);
-          const x = ox + p.x * u - p.z * 4, y = 8 + p.y * uy - p.z * 5;
-          return `<div class="pg-t ${l ? "" : "bloq"} ${sel === i ? "sel" : ""} ${pista && pista.includes(i) ? "pista" : ""}" data-i="${i}" style="left:${x}px;top:${y}px;width:${tw}px;height:${th}px;color:${k.c};font-size:${fs}px;box-shadow:${p.z ? "4px 5px 0 #8a7240," : "3px 3px 0 #9a8452,"}inset 0 0 0 1.5px rgba(120,90,30,.35)">${k.g}</div>`;
+          const x = ox + p.x * u - p.z * grosor, y = 8 + p.y * uy - p.z * grosor;
+          return `<div class="pg-t ${l ? "" : "bloq"} ${sel === i ? "sel" : ""} ${pista && pista.includes(i) ? "pista" : ""}" data-i="${i}" style="left:${x}px;top:${y}px;width:${tw}px;height:${th}px;padding:${Math.round(tw * 0.1)}px;box-shadow:${lados}">${cara(S.cara[i])}</div>`;
         }).join("")}</div>
         <div class="pg-info">${aviso || (ganado ? "" : hay ? `Quedan ${S.vivas.length / 2} parejas` : "Sin parejas posibles: pulsa Mezclar")}</div>
         <div class="pg-barra"><button class="btn" id="pg-und" ${hist.length ? "" : "disabled"}>Deshacer</button><button class="btn mostaza" id="pg-pis" ${hay ? "" : "disabled"}>Pista</button><button class="btn ${hay ? "" : "tomate"}" id="pg-mez" ${S.vivas.length > 2 ? "" : "disabled"}>Mezclar</button><button class="btn" id="pg-nueva">Nueva</button></div>
