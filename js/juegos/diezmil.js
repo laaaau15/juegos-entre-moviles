@@ -7,24 +7,29 @@
   "use strict";
   const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
   App.util.css("diezmil", `
-.dz{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
-.dz-info{display:flex;gap:10px;width:100%}
-.dz-info>div{flex:1;background:rgba(255,255,255,.85);border-radius:16px;padding:8px 12px;text-align:center;box-shadow:0 4px 0 rgba(42,29,21,.12)}
-.dz-info b{display:block;font-size:1.5rem;line-height:1.1}
-.dz-info small{font-size:.72rem;font-weight:800;opacity:.65;text-transform:uppercase;letter-spacing:.04em}
-.dz-mesa{width:100%;min-height:168px;background:radial-gradient(circle at 50% 40%,#2fd7b0,#0f9c7a);border-radius:26px;box-shadow:inset 0 6px 0 rgba(0,0,0,.14),0 6px 0 rgba(42,29,21,.18);padding:16px 10px;display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-content:center}
-.dz-d{width:calc((100% - 28px) / 3);max-width:84px;aspect-ratio:1;background:#fff;border-radius:18%;border:0;padding:8%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);box-shadow:0 5px 0 #c9bfd6;cursor:pointer;transition:transform .12s}
-.dz-d i{border-radius:50%;margin:14%}
-.dz-d i.on{background:#2a1d15}
-.dz-d.uno i.on{background:#ff4f6d}
-.dz-d.sel{transform:translateY(-8px);box-shadow:0 5px 0 #c9bfd6,0 0 0 4px #ffc93c;background:#fff6d6}
+.dz{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
+.dz-info{display:flex;gap:8px;width:100%}
+.dz-info>div{flex:1;background:var(--marfil);border-radius:14px;padding:6px 10px;display:flex;align-items:baseline;justify-content:space-between;gap:6px;box-shadow:inset 0 0 0 1.5px var(--marco),0 3px 0 var(--canto)}
+.dz-info b{font-size:1.35rem;line-height:1.1;font-family:var(--titulo)}
+.dz-info small{font-size:.72rem;font-weight:800;color:#5c4a3d;text-transform:uppercase;letter-spacing:.03em}
+.dz-mesa{width:100%;padding:14px 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;justify-items:center}
+.dz-d{width:100%;max-width:92px;aspect-ratio:1;background:linear-gradient(150deg,#fffdf8,var(--marfil) 55%,#ece2d2);border-radius:18%;border:0;padding:9%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);box-shadow:inset 0 0 0 1.5px #d9ccb8,0 5px 0 #b8a78f,0 8px 10px rgba(0,0,0,.3);cursor:pointer;transition:transform .12s;position:relative;touch-action:manipulation}
+.dz-d i{border-radius:50%;margin:9%}
+.dz-d i.on{background:radial-gradient(circle at 35% 30%,#4a3a30,#111 70%);box-shadow:inset 0 1px 1px rgba(255,255,255,.15)}
+.dz-d.uno i.on{background:radial-gradient(circle at 35% 30%,#d06a40,var(--terracota) 55%,#7f3418);margin:2%}
+.dz-d.sel{transform:translateY(-6px);box-shadow:inset 0 0 0 1.5px #d9ccb8,0 0 0 5px #e7b53c,0 0 0 7px #7a5a12,0 8px 12px rgba(0,0,0,.35)}
+.dz-d.ap{cursor:default;box-shadow:inset 0 0 0 1.5px #d9ccb8,0 0 0 5px #e7b53c,0 0 0 7px #7a5a12;filter:saturate(.85)}
+.dz-d.ap::after{content:"";position:absolute;right:-9px;top:-9px;width:22px;height:22px;border-radius:50%;background:#e7b53c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232a1d15' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E") center/13px no-repeat;box-shadow:0 0 0 2px #7a5a12}
+.dz-d.vacio{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);cursor:default;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:1.6rem}
 .dz-d.rueda{animation:rueda .45s ease-out}
 @keyframes rueda{0%{transform:translateY(-40px) rotate(-200deg);opacity:0}70%{transform:rotate(12deg)}100%{transform:none;opacity:1}}
 .dz.bloq .dz-d{cursor:default}
-.dz-msg{font-weight:800;text-align:center;color:var(--tinta);text-shadow:none;min-height:1.4em}
-.dz-msg.mal{color:#fff;background:var(--tomate);border-radius:999px;padding:4px 16px;text-shadow:none}
+.dz-msg{font-weight:800;text-align:center;color:var(--tinta);min-height:1.4em;margin:-2px 0}
+.dz-msg.mal{color:#fff;background:var(--terracota);border-radius:999px;padding:4px 16px}
 .dz-acc{width:100%;display:flex;flex-direction:column;gap:6px}
-.dz-acc .fila .btn{flex:1}
+.dz-acc .fila .btn{flex:1;min-height:56px}
+.dz-acc .lema{text-align:center;margin:0;font-size:1rem}
+@media (max-height:700px){.dz-mesa{padding:10px 12px;gap:10px}.dz-d{max-width:78px}}
 `);
 
   function contar(v) { const c = Array(7).fill(0); v.forEach((x) => c[x]++); return c; }
@@ -50,7 +55,8 @@
     if (c.some((n) => n >= 3)) return true;
     return v.length === 6 && ([1, 2, 3, 4, 5, 6].every((k) => c[k] === 1) || c.filter((x) => x === 2).length === 3);
   }
-  const dado = (v, cls, i) => `<button class="dz-d ${v === 1 ? "uno" : ""} ${cls || ""}" data-i="${i}" aria-label="Dado ${v}">${Array.from({ length: 9 }, (_, k) => `<i class="${PIPS[v].includes(k) ? "on" : ""}"></i>`).join("")}</button>`;
+  const dado = (v, cls, i, etq) => `<button class="dz-d ${v === 1 ? "uno" : ""} ${cls || ""}" ${i == null ? 'tabindex="-1" aria-disabled="true"' : `data-i="${i}"`} aria-label="${etq || "Dado " + v}" ${cls && cls.includes("sel") ? 'aria-pressed="true"' : i != null ? 'aria-pressed="false"' : ""}>${Array.from({ length: 9 }, (_, k) => `<i class="${PIPS[v].includes(k) ? "on" : ""}"></i>`).join("")}</button>`;
+  const vacio = () => `<span class="dz-d vacio" aria-hidden="true">?</span>`;
   const fmt = (n) => n.toLocaleString("es-ES");
 
   /** Máquina: aparta lo que más rinde y se planta según los dados que le quedan */
@@ -87,7 +93,7 @@
       "Tras apartar, puedes <b>plantarte</b> (te apuntas lo acumulado en el turno) o <b>tirar los dados que quedan</b> para sumar más.",
       "Si en una tirada <b>no sale ningún dado que puntúe</b>, es un <b>«Farkle»</b>: pierdes todo lo acumulado en ese turno y pasa el turno.",
       "Si puntúan los 6 dados, ¡vuelves a tirar los 6!",
-      "Toca los dados que quieras apartar: se pintan de amarillo. Tienen que puntuar todos.",
+      "Toca los dados que quieras apartar: se rodean de dorado y quedan bloqueados con un candado. Tienen que puntuar todos.",
     ],
     opciones: [{ id: "m", nombre: "Meta", valores: [[10000, "10.000 puntos"], [5000, "5.000 (más corta)"], [2500, "2.500 (rápida)"]] }],
     preparar(op) { return { m: +op.m || 10000 }; },
@@ -100,7 +106,7 @@
         bot: (e, q) => botDiezmil(e, q, meta),
         textoTurno: (e) => (e.fase === "tirar" ? "Te toca tirar" : "Aparta los dados que puntúan"),
         puntos: (e) => e.tot,
-        inicial: () => ({ turno: 0, np: ctx.jugadores.length, q: 0, tot: Array(ctx.jugadores.length).fill(0), dados: [], pts: 0, n: 6, fase: "tirar", farkle: false, nt: 0 }),
+        inicial: () => ({ turno: 0, np: ctx.jugadores.length, q: 0, tot: Array(ctx.jugadores.length).fill(0), dados: [], pts: 0, n: 6, fase: "tirar", farkle: false, nt: 0, ap: [] }),
         aplicar(e, mov, quien) {
           if (e.turno !== quien) return;
           e.q = quien;
@@ -108,7 +114,7 @@
             if (!Array.isArray(mov.d) || mov.d.length !== e.n) return;
             e.dados = mov.d.map((x) => Math.min(6, Math.max(1, x | 0))); e.nt++;
             e.farkle = false; e.banco = null;
-            if (!hayPuntos(e.dados)) { e.farkle = true; e.perdido = e.pts; e.pts = 0; e.n = 6; e.fase = "tirar"; e.turno = (quien + 1) % e.np; }
+            if (!hayPuntos(e.dados)) { e.farkle = true; e.perdido = e.pts; e.pts = 0; e.n = 6; e.apF = e.ap || []; e.ap = []; e.fase = "tirar"; e.turno = (quien + 1) % e.np; }
             else e.fase = "elegir";
           } else if (mov.a === "guarda" && e.fase === "elegir") {
             const idx = [...new Set(mov.i)].filter((i) => i >= 0 && i < e.dados.length);
@@ -116,8 +122,9 @@
             const p = puntuar(idx.map((i) => e.dados[i]));
             if (!p) return;
             e.pts += p; e.n -= idx.length;
-            if (e.n === 0) { e.n = 6; e.cal = true; } else e.cal = false;
-            if (mov.banca) { e.tot[quien] += e.pts; e.banco = e.pts; e.pts = 0; e.n = 6; e.dados = []; e.fase = "tirar"; e.turno = (quien + 1) % e.np; }
+            e.ap = (e.ap || []).concat(idx.map((i) => e.dados[i]));
+            if (e.n === 0) { e.n = 6; e.cal = true; e.ap = []; } else e.cal = false;
+            if (mov.banca) { e.tot[quien] += e.pts; e.banco = e.pts; e.pts = 0; e.n = 6; e.dados = []; e.ap = []; e.fase = "tirar"; e.turno = (quien + 1) % e.np; }
             else { e.dados = []; e.fase = "tirar"; }
           }
         },
@@ -126,45 +133,52 @@
           return null;
         },
         pintar(el, e, api) {
+          const mesaHTML = (e, nueva) => {
+            const fijos = (e.farkle ? e.apF : e.ap) || [];
+            const h = fijos.map((x) => dado(x, "ap", null, `Dado ${x}, apartado`));
+            if (e.dados.length && (e.fase === "elegir" || e.farkle)) h.push(...e.dados.map((x, i) => dado(x, nueva ? "rueda" : "", e.farkle ? null : i)));
+            while (h.length < 6) h.push(vacio());
+            return h.join("");
+          };
           const eligiendo = api.miTurno && e.fase === "elegir";
           if (!eligiendo) sel = new Set();
           const nueva = e.nt !== ultVisto; ultVisto = e.nt;
           const v = e.dados;
           const msg = e.farkle ? `💥 ¡Farkle! ${api.esc(api.nombre(e.q))} pierde ${fmt(e.perdido || 0)} puntos` : e.banco ? `✅ ${api.esc(api.nombre(e.q))} se apunta ${fmt(e.banco)}` : e.cal && !v.length ? "🔥 ¡Los 6 dados puntúan! Tira otra vez los 6" : "";
           el.innerHTML = `<div class="dz ${api.miTurno ? "" : "bloq"}">
-            <div class="dz-info"><div><small>Acumulado en el turno</small><b id="dz-pts">${fmt(e.pts)}</b></div><div><small>Meta</small><b>${fmt(meta)}</b></div></div>
-            <div class="dz-msg ${e.farkle ? "mal" : ""}">${msg}</div>
-            <div class="dz-mesa" id="dz-mesa">${v.length ? v.map((x, i) => dado(x, nueva ? "rueda" : "", i)).join("") : `<span class="lema">${e.fase === "tirar" ? `Quedan ${e.n} dados` : ""}</span>`}</div>
+            <div class="dz-info"><div><small>En el turno</small><b id="dz-pts">${fmt(e.pts)}</b></div><div><small>Meta</small><b>${fmt(meta)}</b></div></div>
+            <div class="dz-msg ${e.farkle ? "mal" : ""}" role="status">${msg}</div>
+            <div class="dz-mesa marco-madera tapete" id="dz-mesa" role="group" aria-label="Dados">${mesaHTML(e, nueva)}</div>
             <div class="dz-acc" id="dz-acc"></div></div>`;
           const acc = el.querySelector("#dz-acc");
           const mesa = el.querySelector("#dz-mesa");
           if (api.miTurno && e.fase === "tirar") {
-            acc.innerHTML = `<button class="btn grande tomate" id="dz-tira">🎲 Tirar ${e.n} dado${e.n > 1 ? "s" : ""}</button>${e.pts ? `<p class="lema" style="text-align:center;margin:0">Llevas ${fmt(e.pts)} sin apuntar</p>` : ""}`;
+            acc.innerHTML = `<button class="btn grande tomate" id="dz-tira">🎲 Tirar ${e.n} dado${e.n > 1 ? "s" : ""}</button>${e.pts ? `<p class="lema">Llevas ${fmt(e.pts)} sin apuntar</p>` : ""}`;
             acc.querySelector("#dz-tira").onclick = () => {
               api.sonido.toc(); api.vibrar(25);
               api.jugar({ a: "tira", d: Array.from({ length: e.n }, () => 1 + Math.floor(Math.random() * 6)) });
             };
           } else if (eligiendo) {
-            acc.innerHTML = `<div class="fila"><button class="btn" id="dz-sigue" disabled>🎲 Guardar y tirar</button><button class="btn mostaza" id="dz-planta" disabled>✋ Plantarme</button></div><p class="lema" id="dz-sel" style="text-align:center;margin:0">Toca los dados que puntúan</p>`;
+            acc.innerHTML = `<div class="fila"><button class="btn" id="dz-sigue" disabled>🎲 Apartar y tirar</button><button class="btn mostaza" id="dz-planta" disabled>✋ Plantarme</button></div><p class="lema" id="dz-sel" role="status">Toca los dados que puntúan</p>`;
             const sg = acc.querySelector("#dz-sigue"), pl = acc.querySelector("#dz-planta"), tx = acc.querySelector("#dz-sel");
             const act = () => {
               const p = sel.size ? puntuar([...sel].map((i) => v[i])) : 0;
               sg.disabled = pl.disabled = !p;
               tx.textContent = !sel.size ? "Toca los dados que puntúan" : p ? `Apartas +${fmt(p)}` : "Tienen que puntuar todos los dados que marques";
-              if (p) { pl.textContent = `✋ Plantarme y apuntar ${fmt(e.pts + p)}`; }
+              if (p) { pl.textContent = `✋ Plantarme: +${fmt(e.pts + p)}`; }
               else pl.textContent = "✋ Plantarme";
-              if (p && sel.size === v.length) sg.textContent = "🔥 Guardar y tirar los 6";
-              else sg.textContent = "🎲 Guardar y tirar";
+              if (p && sel.size === v.length) sg.textContent = "🔥 Apartar y tirar los 6";
+              else sg.textContent = p ? `🎲 Apartar y tirar ${v.length - sel.size}` : "🎲 Apartar y tirar";
             };
-            mesa.querySelectorAll(".dz-d").forEach((b) => (b.onclick = () => {
+            mesa.querySelectorAll(".dz-d[data-i]").forEach((b) => (b.onclick = () => {
               const i = +b.dataset.i;
               if (sel.has(i)) sel.delete(i); else sel.add(i);
-              b.classList.toggle("sel", sel.has(i)); api.sonido.toc(); act();
+              b.classList.toggle("sel", sel.has(i)); b.setAttribute("aria-pressed", sel.has(i)); api.sonido.toc(); act();
             }));
             sg.onclick = () => { const i = [...sel]; sel = new Set(); api.sonido.bien(); api.jugar({ a: "guarda", i, banca: false }); };
             pl.onclick = () => { const i = [...sel]; sel = new Set(); api.sonido.bien(); api.vibrar(30); api.jugar({ a: "guarda", i, banca: true }); };
           } else {
-            acc.innerHTML = `<p class="lema" style="text-align:center;margin:0">${e.fase === "elegir" ? "Está eligiendo qué dados aparta…" : `${api.esc(api.nombre(e.turno))} va a tirar…`}</p>`;
+            acc.innerHTML = `<p class="lema">${e.fase === "elegir" ? "Está eligiendo qué dados aparta…" : `${api.esc(api.nombre(e.turno))} va a tirar…`}</p>`;
           }
         },
       });
