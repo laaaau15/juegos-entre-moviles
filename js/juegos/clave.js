@@ -49,6 +49,7 @@
   App.registrar({
     id: "clave",
     solo: true,
+    sinRival: true,
     jugadores: [1, 4],
     nombre: "Palabra en clave",
     icono: "\u2756",

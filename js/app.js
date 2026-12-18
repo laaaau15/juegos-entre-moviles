@@ -100,7 +100,7 @@
       <span class="sala" title="Código de la sala">${sala && sala.solo ? "SOLO" : esc(sala ? sala.codigo : "")}</span>
       <span class="vs">${ficha(y)}<b>${esc(y.nombre)}</b>${sala && sala.rivales && sala.rivales.length > 1
         ? sala.rivales.map((o) => `<span class="ficha-p ${sala.presente(o.id) ? "" : "ausente"}" title="${esc(o.nombre)}">${ficha(o)}</span>`).join("")
-        : `<span>vs</span>${r ? ficha(r) + `<b>${esc(r.nombre)}</b>` : "<b>…</b>"}`}
+        : sala && sala.solo && ayudaDe && ayudaDe.sinRival ? "" : `<span>vs</span>${r ? ficha(r) + `<b>${esc(r.nombre)}</b>` : "<b>…</b>"}`}
         ${sala && sala.solo ? "" : `<span class="punto ${r ? (pres ? "si" : "no") : ""}" title="${pres ? "Conectado" : "Sin conexión"}"></span>`}</span>
       ${ayudaDe ? `<button class="btn mini" id="b-ayuda" aria-label="Cómo se juega">❓</button>` : ""}
       <button class="btn mini" id="b-menu" aria-label="Opciones">☰</button></div>`;
@@ -296,7 +296,7 @@
     const rango = (j) => { const [a, b] = j.jugadores || [2, 2]; return a === b ? `Para ${a}` : `De ${a} a ${b}`; };
     const CATS = { tablero: ["🧩", "Tablero", ["cuatro", "cajas", "reversi", "damas", "ajedrez", "hex", "laberinto", "flota", "oca", "parchis", "palillos", "gemas"]], cartas: ["🃏", "Cartas y dados", ["diezmil", "mentiroso", "colorines", "brisca", "cinquillo", "escoba", "klondike", "spider"]], fiesta: ["🎉", "Fiesta y palabras", ["quien", "colores", "termometro", "espia", "coco", "palabreo", "mosaico", "clave", "pagoda"]] };
     const catDe = (j) => Object.keys(CATS).find((k) => CATS[k][2].includes(j.id)) || "fiesta";
-    const tile = (j) => `<button class="juego" style="--c:${j.color}" data-j="${j.id}"><span class="ico">${j.icono}</span><b>${esc(j.nombre)}</b><small>${esc(j.desc)}</small><span class="ins">${sala.solo ? "🤖 solo" : "👥 " + (rango(j).replace("Para ", "").replace("De ", "").replace(" a ", "–"))}${j.solo && !sala.solo ? " · 🤖" : ""}</span></button>`;
+    const tile = (j) => `<button class="juego" style="--c:${j.color}" data-j="${j.id}"><span class="ico">${j.icono}</span><b>${esc(j.nombre)}</b><small>${esc(j.desc)}</small><span class="ins">${sala.solo ? (j.sinRival ? "1 jugador" : "🤖 solo") : "👥 " + (rango(j).replace("Para ", "").replace("De ", "").replace(" a ", "–"))}${j.solo && !sala.solo ? " · 🤖" : ""}</span></button>`;
     const bloques = Object.keys(CATS).map((k) => { const l = JUEGOS.filter(cabe).filter((j) => catDe(j) === k); return l.length ? `<div class="sub-menu">${CATS[k][0]} ${CATS[k][1]}</div><div class="juegos">${l.map(tile).join("")}</div>` : ""; }).join("");
     pintar("menu", `${barra()}
       <h2 class="titulo-menu">¿A qué jugamos?</h2>

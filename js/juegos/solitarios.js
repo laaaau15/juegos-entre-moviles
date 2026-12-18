@@ -250,7 +250,7 @@
     },
   };
   App.registrar({
-    id: "klondike", solo: true, jugadores: [1, 1],
+    id: "klondike", solo: true, sinRival: true, jugadores: [1, 1],
     nombre: "Solitario", icono: "\u2660\uFE0E", color: "linear-gradient(140deg,#6e5230,#c98f00)",
     desc: "El solitario de siempre: ordena las cartas en cuatro montones.",
     reglas: [
@@ -267,7 +267,7 @@
   });
 
   App.registrar({
-    id: "spider", solo: true, jugadores: [1, 1],
+    id: "spider", solo: true, sinRival: true, jugadores: [1, 1],
     nombre: "Spider", icono: "\u2663\uFE0E", color: "linear-gradient(140deg,#2a1b3d,#7a4fdb)",
     desc: "Solitario de 10 columnas: forma escaleras completas de K a A.",
     reglas: [

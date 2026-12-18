@@ -65,6 +65,7 @@
   App.registrar({
     id: "pagoda",
     solo: true,
+    sinRival: true,
     jugadores: [1, 1],
     nombre: "Pagoda",
     icono: "\u25A4",
