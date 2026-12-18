@@ -16,6 +16,10 @@
 .cl-tab{display:flex;flex-direction:column;gap:4px;background:rgba(255,255,255,.35);border-radius:16px;padding:8px}
 .cl-f{display:flex;gap:4px;align-items:center}
 .cl-l{width:40px;height:40px;border-radius:9px;background:linear-gradient(160deg,#fffaf0,#f0d9a6);box-shadow:inset 0 -3px 0 rgba(120,80,20,.25),0 2px 0 rgba(42,27,61,.35);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.4rem;color:#2a1b3d}
+.cl-l.m1{background:linear-gradient(160deg,#3fe0a0,#0f9c7a);color:#fff}
+.cl-l.m2{background:linear-gradient(160deg,#ffd966,#e09a00);color:#2a1b3d}
+.cl-l.m3{background:linear-gradient(160deg,#ff6b81,#d6293f);color:#fff}
+.cl-l.t{cursor:pointer}
 .cl-l.v{background:rgba(255,255,255,.35);box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
 .cl-l.esc{background:#fff;box-shadow:0 0 0 3px #ffc93c}
 .cl-c{display:flex;gap:3px;margin-left:6px}
@@ -49,6 +53,7 @@
   App.registrar({
     id: "clave",
     solo: true,
+    sinRival: true,
     jugadores: [1, 4],
     nombre: "Palabra en clave",
     icono: "\u2756",
@@ -58,14 +63,15 @@
       "Hay una <b>palabra secreta de 5 letras</b>. Tienes <b>7 intentos</b> para adivinarla.",
       "Escribe una palabra de 5 letras (sin acentos, la Ñ vale) y pulsa «Enviar». Tiene que existir en el diccionario.",
       "Cada intento te da tres números: <b>verde</b> = letras bien colocadas, <b>amarillo</b> («cerca») = letras que están en la palabra pero en otro sitio, <b>gris</b> = letras que no están.",
-      "Ojo: <b>no te dice cuáles</b> son. Tienes que deducirlo comparando los intentos. Ve apuntando lo que vas descubriendo.",
+      "Ojo: <b>no te dice cuáles</b> son. Tienes que deducirlo comparando los intentos. <b>Toca las letras de tus intentos</b> para marcarlas: verde (creo que está bien), amarillo (dudosa) o rojo (descartada); otro toque las limpia. Es solo para ti.",
       "Con varios jugadores, todos buscáis <b>la misma palabra a la vez</b> y gana quien la acierte antes. Si nadie la acierta, empate.",
     ],
     preparar() { return { seed: 1 + Math.floor(Math.random() * 1e9) }; },
     iniciar(ctx) {
       const yoId = ctx.yo.id, jug = ctx.jugadores, solo = jug.length < 2 || ctx.solo;
       const secreta = PALABRAS[Math.floor(rng(ctx.config.seed)() * PALABRAS.length)];
-      let S = ctx.estado && ctx.estado.seed === ctx.config.seed ? ctx.estado : { seed: ctx.config.seed, ints: [], fin: null, prog: {}, fuera: {} };
+      let S = ctx.estado && ctx.estado.seed === ctx.config.seed ? ctx.estado : { seed: ctx.config.seed, ints: [], fin: null, prog: {}, fuera: {}, marks: {} };
+      if (!S.marks) S.marks = {};
       let esc = "", vivo = true, dic5 = null, aviso = "";
       const rivales = jug.filter((p) => p.id !== yoId);
       const guarda = () => ctx.guardar(S);
@@ -112,7 +118,7 @@
           const it = S.ints[i];
           const w = it ? it.w : i === S.ints.length && !fuera && !acabado ? esc : "";
           const act = !it && i === S.ints.length && !acabado && !fuera;
-          filas.push(`<div class="cl-f">${[0, 1, 2, 3, 4].map((k) => `<span class="cl-l ${it ? "" : act ? (k === w.length ? "esc" : "") : "v"}">${(w[k] || "").toUpperCase()}</span>`).join("")}<span class="cl-c">${it ? `<span class="a">${it.p[0]}<small>bien</small></span><span class="m">${it.p[1]}<small>cerca</small></span><span class="x">${it.p[2]}<small>no</small></span>` : ""}</span></div>`);
+          filas.push(`<div class="cl-f">${[0, 1, 2, 3, 4].map((k) => `<span class="cl-l ${it ? "t m" + (S.marks[i * 5 + k] || 0) : act ? (k === w.length ? "esc" : "") : "v"}" ${it ? `data-m="${i * 5 + k}"` : ""}>${(w[k] || "").toUpperCase()}</span>`).join("")}<span class="cl-c">${it ? `<span class="a">${it.p[0]}<small>bien</small></span><span class="m">${it.p[1]}<small>cerca</small></span><span class="x">${it.p[2]}<small>no</small></span>` : ""}</span></div>`);
         }
         el.innerHTML = `<div class="cl">
           ${!solo ? `<div class="cl-prog">${rivales.map((p) => `<span class="cl-p">${ctx.esc(p.nombre)}: ${S.fuera[p.id] && S.fin && S.fin.ganador !== p.id ? "sin intentos" : (S.prog[p.id] || 0) + "/" + INT}</span>`).join("")}</div>` : ""}
@@ -132,6 +138,9 @@
           if (k === "enter") return envia();
           if (k === "del") esc = esc.slice(0, -1); else if (esc.length < 5) esc += k;
           aviso = ""; ctx.sonido.toc(); pintar();
+        }));
+        el.querySelectorAll(".cl-l[data-m]").forEach((c) => (c.onclick = () => {
+          const k = c.dataset.m; S.marks[k] = ((S.marks[k] || 0) + 1) % 4; ctx.sonido.toc(); guarda(); pintar();
         }));
         const m = el.querySelector("#cl-menu"); if (m) m.onclick = () => ctx.menu();
         const o = el.querySelector("#cl-otra"); if (o) o.onclick = () => ctx.otraVez();

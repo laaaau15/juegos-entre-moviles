@@ -1,19 +1,20 @@
 /* ============================================================
-   Palabreo — fichas de letras sobre un tablero de 9×9. Diseño
+   Palabreo — fichas de letras sobre un tablero de 11×11. Diseño
    propio. 2 a 4 jugadores o solo contra la máquina.
    Diccionario: lista libre de palabras en español (datos/palabras.txt).
    ============================================================ */
 (function () {
   "use strict";
-  const N = 9, C = 4, MANO = 7;
+  const N = 11, CEN = 5, MANO = 7;
   const VALOR = { a: 1, e: 1, i: 1, o: 1, s: 1, n: 1, r: 1, l: 1, u: 1, t: 1, d: 2, g: 2, c: 3, b: 3, m: 3, p: 3, h: 4, f: 4, v: 4, y: 4, q: 5, j: 8, x: 8, "ñ": 8, z: 10 };
-  const CANT = { a: 12, e: 12, o: 9, i: 6, s: 6, n: 5, r: 5, d: 5, u: 5, l: 4, c: 4, t: 4, g: 2, b: 2, m: 2, p: 2, h: 2, f: 1, v: 1, y: 1, q: 1, j: 1, x: 1, "ñ": 1, z: 1 };
+  const CANT = { a: 14, e: 14, o: 10, i: 7, s: 7, n: 6, r: 6, d: 6, u: 6, l: 5, c: 5, t: 5, g: 3, b: 3, m: 3, p: 3, h: 2, f: 2, v: 2, y: 2, q: 1, j: 1, x: 1, "ñ": 1, z: 1 };
   // casillas de premio: P3 / P2 palabra x3 / x2, L3 / L2 letra x3 / x2
   const PREMIO = {};
-  [[0, 0], [0, 8], [8, 0], [8, 8]].forEach(([r, c]) => (PREMIO[r * N + c] = "P3"));
-  [[1, 1], [1, 7], [7, 1], [7, 7], [4, 4]].forEach(([r, c]) => (PREMIO[r * N + c] = "P2"));
-  [[0, 4], [4, 0], [4, 8], [8, 4], [2, 2], [2, 6], [6, 2], [6, 6]].forEach(([r, c]) => (PREMIO[r * N + c] = "L3"));
-  [[1, 4], [4, 1], [4, 7], [7, 4], [0, 2], [0, 6], [2, 0], [6, 0], [2, 8], [6, 8], [8, 2], [8, 6], [3, 3], [3, 5], [5, 3], [5, 5]].forEach(([r, c]) => (PREMIO[r * N + c] = "L2"));
+  const pon = (t, l) => l.forEach(([r, c]) => (PREMIO[r * N + c] = t));
+  pon("P3", [[0, 0], [0, 10], [10, 0], [10, 10], [0, 5], [5, 0], [5, 10], [10, 5]]);
+  pon("P2", [[1, 1], [1, 9], [9, 1], [9, 9], [2, 2], [2, 8], [8, 2], [8, 8], [5, 5]]);
+  pon("L3", [[1, 5], [5, 1], [5, 9], [9, 5], [3, 3], [3, 7], [7, 3], [7, 7]]);
+  pon("L2", [[0, 3], [0, 7], [3, 0], [7, 0], [3, 10], [7, 10], [10, 3], [10, 7], [2, 5], [5, 2], [5, 8], [8, 5], [4, 4], [4, 6], [6, 4], [6, 6]]);
   const ETQ = { P3: "P×3", P2: "P×2", L3: "L×3", L2: "L×2" };
 
   App.util.css("palabreo", `
@@ -90,7 +91,7 @@
       palabras.push({ txt: cel.map((i) => T[i]).join(""), pts: suma * mult });
     }
     if (!palabras.length) return { ok: false, motivo: "Tienes que formar una palabra de 2 letras o más" };
-    if (primera) { if (!nuevas.has(4 * N + 4)) return { ok: false, motivo: "La primera palabra pasa por la estrella ★ del centro" }; }
+    if (primera) { if (!nuevas.has(CEN * N + CEN)) return { ok: false, motivo: "La primera palabra pasa por la estrella ★ del centro" }; }
     else {
       const unida = puestas.some((p) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dr, dc]) => { const r = p.r + dr, c = p.c + dc; return r >= 0 && c >= 0 && r < N && c < N && tab[r * N + c]; }));
       if (!unida) return { ok: false, motivo: "Tiene que tocar alguna letra que ya esté en el tablero" };
@@ -145,7 +146,7 @@
       for (const ln of lineas) {
         let f = 0; for (const l in pc) f += Math.max(0, pc[l] - (cnt[l] || 0) - (ln.cs[l] || 0));
         if (f > 0) continue;
-        if (!hayFichas && primera && ln.k !== 4) continue;
+        if (!hayFichas && primera && ln.k !== CEN) continue;
         for (let s = 0; s + L <= N; s++) {
           if (ln.dr) probar(s, ln.k, 1, 0, w); else probar(ln.k, s, 0, 1, w);
         }
@@ -233,7 +234,7 @@
             if (!api.miTurno) { sel = null; pend = new Map(); }
             const yo = api.yo, at = e.atriles[yo];
             const arriba = el.getBoundingClientRect().top;
-            const lado = Math.floor(Math.max(230, Math.min(el.clientWidth || 360, window.innerHeight - arriba - 235)) / N) - 1;
+            const lado = Math.floor(Math.max(230, Math.min(el.clientWidth || 360, window.innerHeight - arriba - 262)) / N) - 1;
             const fs = Math.max(11, Math.floor(lado * 0.5));
             const puestas = [...pend].map(([i, k]) => ({ r: Math.floor(i / N), c: i % N, l: at[k] }));
             let ev = null, msg = "";
@@ -251,7 +252,7 @@
             for (let i = 0; i < N * N; i++) {
               const r = Math.floor(i / N), c = i % N, l = e.tab[i], pk = pend.get(i), pr = PREMIO[i];
               const ficha = (x, cls) => `<span class="pb-f ${cls || ""}" style="font-size:${fs}px">${x.toUpperCase()}<small>${VALOR[x]}</small></span>`;
-              celdas.push(`<button class="pb-c ${l || pk != null ? "" : pr || ""} ${i === 40 ? "cen" : ""}" data-i="${i}" aria-label="${l ? "Letra " + l : "Casilla vacía"}" style="width:${lado}px;height:${lado}px">${l ? ficha(l, e.ult && e.ult.celdas && e.ult.celdas.includes(i) ? "ult" : "") : pk != null ? ficha(at[pk], "nueva") : pr ? `<span class="q">${ETQ[pr]}</span>` : ""}</button>`);
+              celdas.push(`<button class="pb-c ${l || pk != null ? "" : pr || ""} ${i === CEN * N + CEN ? "cen" : ""}" data-i="${i}" aria-label="${l ? "Letra " + l : "Casilla vacía"}" style="width:${lado}px;height:${lado}px">${l ? ficha(l, e.ult && e.ult.celdas && e.ult.celdas.includes(i) ? "ult" : "") : pk != null ? ficha(at[pk], "nueva") : pr ? `<span class="q">${ETQ[pr]}</span>` : ""}</button>`);
             }
             el.innerHTML = `<div class="pb">
               <div class="pb-tab" style="grid-template-columns:repeat(${N},${lado}px)">${celdas.join("")}</div>
