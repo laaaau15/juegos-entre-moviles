@@ -56,7 +56,39 @@ Dani Carvajal|Futbolista español
 Álvaro Morata|Futbolista español
 Joaquín Sánchez|Futbolista español|Joaquín Sánchez Rodríguez
 Kaká|Futbolista brasileño
-Paolo Maldini|Futbolista italiano`,
+Paolo Maldini|Futbolista italiano
+Gavi|Futbolista español
+Dani Olmo|Futbolista español
+Rodri|Futbolista español|Rodri (futbolista)
+Unai Simón|Portero español
+Marc Cucurella|Futbolista español
+Rodrygo|Futbolista brasileño
+Federico Valverde|Futbolista uruguayo
+Marc-André ter Stegen|Portero alemán
+Raphinha|Futbolista brasileño
+Ansu Fati|Futbolista español
+Son Heung-min|Futbolista surcoreano
+Bukayo Saka|Futbolista inglés
+Phil Foden|Futbolista inglés
+Declan Rice|Futbolista inglés
+Lautaro Martínez|Futbolista argentino
+Julián Álvarez|Futbolista argentino
+Emiliano Martínez|Portero argentino|Emiliano Martínez
+Enzo Fernández|Futbolista argentino
+Marcus Rashford|Futbolista inglés
+Bruno Fernandes|Futbolista portugués
+Jamal Musiala|Futbolista alemán
+Florian Wirtz|Futbolista alemán
+Toni Kroos|Futbolista alemán
+Joao Félix|Futbolista portugués|João Félix
+Rafael Leão|Futbolista portugués|Rafael Leão
+Victor Osimhen|Futbolista nigeriano|Victor Osimhen
+Gianluigi Donnarumma|Portero italiano
+Ousmane Dembélé|Futbolista francés
+Aurélien Tchouaméni|Futbolista francés
+Eduardo Camavinga|Futbolista francés
+Trent Alexander-Arnold|Futbolista inglés
+Virgil van Dijk|Futbolista neerlandés`,
   },
   musica: {
     nombre: "Música", icono: "🎤", color: "#ff8fb8",
@@ -113,7 +145,36 @@ Bob Marley|Músico jamaicano
 Mozart|Compositor austriaco
 Beethoven|Compositor alemán
 Eminem|Rapero estadounidense
-Chris Martin|Cantante británico (Coldplay)`,
+Chris Martin|Cantante británico (Coldplay)
+Rauw Alejandro|Cantante puertorriqueño
+Feid|Cantante colombiano
+Anuel AA|Cantante puertorriqueño
+Maluma|Cantante colombiano
+Ariana Grande|Cantante estadounidense
+Olivia Rodrigo|Cantante estadounidense
+The Weeknd|Cantante canadiense
+Justin Bieber|Cantante canadiense
+Selena Gomez|Cantante estadounidense
+Miley Cyrus|Cantante estadounidense
+Drake|Cantante canadiense|Drake (cantante)
+Nathy Peluso|Cantante argentina
+Mora|Cantante puertorriqueño|Mora (cantante)
+Chanel|Cantante española|Chanel (cantante)
+Abraham Mateo|Cantante español
+Dani Martín|Cantante español
+Manuel Carrasco|Cantante español
+Alfred García|Cantante español
+Estopa|Dúo musical español
+Peso Pluma|Cantante mexicano
+Natanael Cano|Cantante mexicano
+Duki|Cantante argentino
+Nicki Nicole|Cantante argentina
+Becky G|Cantante estadounidense
+Camila Cabello|Cantante cubano-estadounidense
+Sebastián Yatra|Cantante colombiano
+Coldplay|Grupo británico
+Imagine Dragons|Grupo estadounidense
+Maroon 5|Grupo estadounidense`,
   },
   cine: {
     nombre: "Cine y tele", icono: "🎬", color: "#b38cff",
@@ -217,7 +278,16 @@ Ana Peleteiro|Atleta española
 Sandra Sánchez|Karateca española
 Lindsey Vonn|Esquiadora estadounidense
 Magnus Carlsen|Ajedrecista noruego
-Garri Kaspárov|Ajedrecista ruso`,
+Garri Kaspárov|Ajedrecista ruso
+Lando Norris|Piloto británico
+Iga Świątek|Tenista polaca
+Jonathan Vingegaard|Ciclista danés
+Jorge Martín|Piloto español|Jorge Martín (piloto)
+Pedro Acosta|Piloto español
+Mikaela Shiffrin|Esquiadora estadounidense
+Lionel Scaloni|Entrenador argentino
+Diego Simeone|Entrenador argentino
+Xabi Alonso|Entrenador español`,
   },
   historia: {
     nombre: "Historia y ciencia", icono: "📜", color: "#3d6bff",
@@ -267,5 +337,91 @@ Bill Gates|Empresario estadounidense
 Walt Disney|Productor estadounidense
 Coco Chanel|Diseñadora francesa
 Amelia Earhart|Aviadora estadounidense`,
+  },
+  influencers: {
+    nombre: "Influencers y streamers", icono: "📱", color: "#8f6bff",
+    lista: `AuronPlay|Streamer español|Auronplay
+TheGrefg|Streamer español
+Vegetta777|Youtuber español
+Willyrex|Youtuber español
+Mikecrack|Youtuber español
+Xokas|Streamer español
+Luisito Comunica|Youtuber mexicano
+MrBeast|Youtuber estadounidense
+PewDiePie|Youtuber sueco
+Khaby Lame|Tiktoker italiano
+Charli D'Amelio|Tiktoker estadounidense
+Addison Rae|Tiktoker estadounidense
+Kylie Jenner|Empresaria y celebridad
+Kim Kardashian|Empresaria y celebridad
+Chiara Ferragni|Influencer italiana
+Dulceida|Influencer española
+Laura Escanes|Influencer española
+María Pombo|Influencer española
+Paula Gonu|Influencer española
+Violeta Mangriñán|Influencer española
+Kimberly Loaiza|Youtuber mexicana
+Ana Pastor|Periodista española
+Jordi Wild|Youtuber y empresario español
+DjMaRiiO|Youtuber español`,
+  },
+  tele: {
+    nombre: "Televisión y humor", icono: "📺", color: "#3dc6a4",
+    lista: `Jorge Javier Vázquez|Presentador español
+Ana Rosa Quintana|Presentadora española
+Susanna Griso|Presentadora española
+Risto Mejide|Presentador español
+Mercedes Milá|Presentadora española
+Roberto Leal|Presentador español
+Anne Igartiburu|Presentadora española
+Jesús Calleja|Aventurero y presentador español
+Carlos Sobera|Presentador español
+Paz Padilla|Humorista española
+Eva Hache|Humorista española
+Berto Romero|Humorista español
+Dani Mateo|Humorista español
+Florentino Fernández|Presentador español
+Raquel Sánchez Silva|Presentadora española
+Manu Carreño|Periodista deportivo español
+Iker Jiménez|Periodista español
+Cristina Pedroche|Presentadora española
+Dabiz Muñoz|Cocinero español
+Jordi Cruz|Cocinero español
+Pepe Rodríguez|Cocinero español|Pepe Rodríguez Rey
+Jimmy Fallon|Presentador estadounidense
+Ellen DeGeneres|Presentadora estadounidense
+Oprah Winfrey|Presentadora estadounidense
+Gordon Ramsay|Cocinero británico
+Jeff Bezos|Empresario estadounidense
+Elon Musk|Empresario sudafricano
+Mark Zuckerberg|Empresario estadounidense
+Amancio Ortega|Empresario español
+Ana Patricia Botín|Banquera española`,
+  },
+  actuales: {
+    nombre: "Cine y series de ahora", icono: "🎞️", color: "#ff9a5c",
+    lista: `Miguel Ángel Silvestre|Actor español
+Jaime Lorente|Actor español
+Pedro Alonso|Actor español
+Belén Cuesta|Actriz española
+Macarena García|Actriz española
+Ana de Armas|Actriz cubana
+Jenna Ortega|Actriz estadounidense
+Timothée Chalamet|Actor estadounidense
+Tom Holland|Actor británico
+Ryan Gosling|Actor canadiense
+Emma Stone|Actriz estadounidense
+Florence Pugh|Actriz británica
+Millie Bobby Brown|Actriz británica
+Sydney Sweeney|Actriz estadounidense
+Chris Hemsworth|Actor australiano
+Anya Taylor-Joy|Actriz argentino-británica
+Austin Butler|Actor estadounidense
+Cillian Murphy|Actor irlandés
+Jason Momoa|Actor estadounidense
+Jared Leto|Actor y cantante estadounidense
+Lupita Nyong'o|Actriz keniata
+Gal Gadot|Actriz israelí
+Elsa Pataky|Actriz española`,
   },
 };

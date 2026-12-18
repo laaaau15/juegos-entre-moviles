@@ -159,10 +159,13 @@
             if (!cs.length || cs.length > 3 || cs.some((c) => c < 0 || c > 4)) return;
             if (cs.length === 2 && cs[0] === cs[1]) { if (e.banco[cs[0]] < 4) return; }
             else if (new Set(cs).size !== cs.length || cs.some((c) => e.banco[c] < 1)) return;
-            else if (cs.length < 3 && [0, 1, 2, 3, 4].filter((c) => e.banco[c] > 0 && !cs.includes(c)).length) return;
+            else if (cs.length < 3 && cs.length < MAXG - total(P) && [0, 1, 2, 3, 4].filter((c) => e.banco[c] > 0 && !cs.includes(c)).length) return;
             if (total(P) + cs.length > MAXG) return;
             cs.forEach((c) => { P.gem[c]++; e.banco[c]--; });
             e.ult = { q: quien, t: "g", c: cs };
+          } else if (mov.t === "p") {
+            if (total(P) < MAXG) return;
+            e.ult = { q: quien, t: "p" };
           } else if (mov.t === "r") {
             const c = (e.mesa[mov.l] || [])[mov.i];
             if (!c || P.res.length >= 3) return;
@@ -223,6 +226,7 @@
             ${P.res.length ? `<div class="mg-res">${P.res.map((c, i) => tarjeta(c, 0, i, "cr", Math.min(cw, 62), 56)).join("")}</div>` : ""}</div>`;
           el.innerHTML = `<div class="mg"><div class="mg-vip">${vip}</div>${filas}${banco}
             <div class="mg-info">${sel.length ? (valido === true ? `Coger: ${sel.map((k) => NOM[k]).join(", ")}` : valido) : e.ultima ? "¡Última ronda! Alguien ha llegado a 15" : ""}</div>
+            ${miTurno && total(P) >= MAXG && !sel.length ? `<div class="mg-acc"><button class="btn mostaza crece" id="mg-pasa">Tienes 10 gemas: pasar turno</button></div>` : ""}
             ${sel.length && miTurno ? `<div class="mg-acc"><button class="btn crece" id="mg-no">Cancelar</button><button class="btn tomate crece" id="mg-si" ${valido === true ? "" : "disabled"}>Coger gemas</button></div>` : ""}
             ${mio}${rivales}</div>`;
           el.querySelectorAll(".mg-g[data-g]").forEach((b) => (b.onclick = () => {
@@ -249,6 +253,7 @@
           }));
           const si = el.querySelector("#mg-si"), no = el.querySelector("#mg-no");
           if (si) si.onclick = () => { const c = sel.slice(); sel = []; api.sonido.bien(); api.vibrar(20); api.jugar({ t: "g", c }); };
+          const pa = el.querySelector("#mg-pasa"); if (pa) pa.onclick = () => { api.sonido.toc(); api.jugar({ t: "p" }); };
           if (no) no.onclick = () => { sel = []; api.refrescar(); };
         },
       });
@@ -257,6 +262,8 @@
         if (!s.length) return "";
         const P = e.pj[e.turno];
         if (total(P) + s.length > MAXG) return "Máximo 10 gemas en la mano";
+        if (s.length === 2 && s[0] === s[1]) return true;
+        if (s.length < 3 && s.length >= MAXG - total(P)) return true;
         if (s.length === 2 && s[0] === s[1]) return true;
         if (s.length === 3) return true;
         const quedan = [0, 1, 2, 3, 4].filter((c) => e.banco[c] > 0 && !s.includes(c)).length;
@@ -283,12 +290,12 @@
       const lista = necesita.concat([0, 1, 2, 3, 4].filter((k) => e.banco[k] > 0 && !necesita.includes(k)).sort(() => Math.random() - 0.5));
       const dist = lista.slice(0, Math.min(3, hueco));
       const libres = [0, 1, 2, 3, 4].filter((k) => e.banco[k] > 0);
-      if (dist.length === Math.min(3, libres.length) && dist.length) return { t: "g", c: dist };
+      if (dist.length === Math.min(3, libres.length, hueco) && dist.length) return { t: "g", c: dist };
       if (necesita.length === 1 && e.banco[necesita[0]] >= 4 && hueco >= 2) return { t: "g", c: [necesita[0], necesita[0]] };
     }
     // sin hueco: reservar o comprar algo; si nada, intenta devolver turno reservando
     const reservable = e.mesa.flatMap((f, l) => f.map((c, i) => (c ? { l, i, c } : null)).filter(Boolean));
     if (P.res.length < 3 && reservable.length) { const r = App.ia.mejor(reservable, (x) => x.c.pt + Math.random()); return { t: "r", l: r.l, i: r.i }; }
-    return null;
+    return total(P) >= MAXG ? { t: "p" } : null;
   }
 })();
