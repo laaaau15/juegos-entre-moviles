@@ -15,18 +15,19 @@
   pon("P2", [[1, 1], [1, 9], [9, 1], [9, 9], [2, 2], [2, 8], [8, 2], [8, 8], [5, 5]]);
   pon("L3", [[1, 5], [5, 1], [5, 9], [9, 5], [3, 3], [3, 7], [7, 3], [7, 7]]);
   pon("L2", [[0, 3], [0, 7], [3, 0], [7, 0], [3, 10], [7, 10], [10, 3], [10, 7], [2, 5], [5, 2], [5, 8], [8, 5], [4, 4], [4, 6], [6, 4], [6, 6]]);
-  const ETQ = { P3: "P×3", P2: "P×2", L3: "L×3", L2: "L×2" };
+  const ETQ = { P3: "×3<i>PAL</i>", P2: "×2<i>PAL</i>", L3: "×3<i>LET</i>", L2: "×2<i>LET</i>" };
 
   App.util.css("palabreo", `
 .pb{display:flex;flex-direction:column;gap:6px;width:100%;align-items:center}
 .pb-tab{display:grid;gap:2px;background:var(--nogal);padding:4px;border-radius:12px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),var(--relieve);margin:0 -6px}
-.pb-c{border-radius:5px;background:#f6dcae;position:relative;display:flex;align-items:center;justify-content:center;font-family:inherit;font-weight:800;padding:0;border:0;cursor:pointer;color:var(--tinta)}
-.pb-c .q{position:absolute;font-size:.62rem;color:#2a1d15;font-weight:800;letter-spacing:-.04em}
-.pb-c.P3{background:#ff8b8b}.pb-c.P2{background:#ffb8d0}.pb-c.L3{background:#7fb6ff}.pb-c.L2{background:#bde0ff}
-.pb-c.cen{background:#ffb8d0}.pb-c.cen::after{content:"★";position:absolute;color:var(--terracota);font-size:1.35em;line-height:1;text-shadow:0 1px 0 #fff}
+.pb-c{border-radius:5px;background:#e2c08c;box-shadow:inset 0 0 0 1px rgba(90,60,20,.35);position:relative;display:flex;align-items:center;justify-content:center;font-family:inherit;font-weight:800;padding:0;border:0;cursor:pointer;color:var(--tinta)}
+.pb-c .q{position:absolute;display:flex;flex-direction:column;align-items:center;line-height:1;font-size:14px;color:#fff;font-weight:800;text-shadow:0 1px 0 rgba(0,0,0,.35)}
+.pb-c .q i{font-style:normal;font-size:7.5px;letter-spacing:.04em;margin-top:1px}
+.pb-c.P3{background:#b5281f}.pb-c.P2{background:#c2185b}.pb-c.L3{background:#1d4ea8}.pb-c.L2{background:#2b6cb0}
+.pb-c.cen{background:#c2185b}.pb-c.cen::after{content:"★";position:absolute;color:#fff;font-size:1.35em;line-height:1;text-shadow:0 1px 0 rgba(0,0,0,.35)}
 .pb-c.cen.lleno::after{content:none}
-.pb-f{border-radius:6px;background:linear-gradient(160deg,#fffaf0,#f0d9a6);box-shadow:inset 0 -3px 0 rgba(120,80,20,.28),0 2px 0 rgba(42,29,21,.4);display:flex;align-items:center;justify-content:center;position:relative;font-weight:800;color:var(--tinta);width:100%;height:100%}
-.pb-f small{position:absolute;right:2px;bottom:0;font-size:max(9px,.42em);font-weight:800;opacity:.9}
+.pb-f{border-radius:6px;background:linear-gradient(160deg,#fffdf6,#f4e3b8);box-shadow:inset 0 0 0 1.5px #6b4a1e,inset 0 -3px 0 rgba(120,80,20,.3),0 2px 0 rgba(42,29,21,.55);display:flex;align-items:center;justify-content:center;position:relative;font-weight:800;color:#1a0f08;width:100%;height:100%}
+.pb-f small{position:absolute;right:2px;bottom:0;font-size:max(10px,.46em);font-weight:800;color:#4a2f0c}
 .pb-f.nueva{outline:3px solid #ff4f6d;animation:pbPon .3s cubic-bezier(.2,1.4,.5,1)}
 .pb-f.ult{outline:3px solid #ffc93c}
 @keyframes pbPon{from{transform:scale(.5)}}
