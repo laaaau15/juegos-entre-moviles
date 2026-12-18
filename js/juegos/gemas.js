@@ -54,7 +54,7 @@
 
   App.util.css("gemas", `
 .mg{display:flex;flex-direction:column;gap:4px;width:100%}
-.mg-vip{display:flex;gap:6px;justify-content:center}
+.mg-vip{display:flex;gap:4px;justify-content:center}
 .mg-v{display:flex;gap:3px;align-items:center;padding:3px 7px 3px 4px;border-radius:9px;font-weight:800;font-size:.85rem;color:var(--tinta);
   background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.5),transparent 40%),radial-gradient(circle at 80% 80%,rgba(140,110,70,.18),transparent 45%),linear-gradient(160deg,#f5ead2,#e2d0a8);
   box-shadow:inset 0 0 0 1.5px #b8902f,inset 0 0 0 3px #f8efd9,inset 0 0 0 4px #c9a24a,0 3px 0 #9c7f5c,0 5px 6px rgba(42,29,21,.2)}
@@ -246,7 +246,7 @@
               <span class="cab"><span class="p">${c.pt || ""}</span><span class="gm">${gemaSVG(c.b)}</span></span>
               <span class="art"><svg viewBox="0 0 100 64" preserveAspectRatio="xMidYMid slice">${escena(c)}</svg><span class="cost">${costes(c)}</span></span></button>`;
           };
-          const vip = e.nobles.map((rq, i) => `<div class="mg-v" role="img" aria-label="Cliente VIP: 3 puntos si tienes ${rq.map((n, k) => (n ? n + " de " + NOM[k] : "")).filter(Boolean).join(", ")}"><span class="av"><svg viewBox="0 0 24 24" aria-hidden="true">${EMBLEMA[(rq.indexOf(Math.max(...rq)) + i) % EMBLEMA.length]}</svg></span><span class="tr">3</span>${rq.map((n, k) => (n ? `<span class="r" style="background:${COL[k]};color:${TXT(k)}">${n}</span>` : "")).join("")}</div>`).join("");
+          const vip = e.nobles.map((rq, i) => `<div class="mg-v" role="img" aria-label="Cliente VIP: 3 puntos si tienes ${rq.map((n, k) => (n ? n + " de " + NOM[k] : "")).filter(Boolean).join(", ")}"><span class="av"><svg viewBox="0 0 24 24" aria-hidden="true">${EMBLEMA[i % EMBLEMA.length]}</svg></span><span class="tr">3</span>${rq.map((n, k) => (n ? `<span class="r" style="background:${COL[k]};color:${TXT(k)}">${n}</span>` : "")).join("")}</div>`).join("");
           const filas = [2, 1, 0].map((l) => `<div class="mg-fila"><div class="mg-mazo l${l} ${e.mazos[l].length ? "" : "vacio"}" style="width:${dw}px;height:${ch}px;--n1:${NIVEL[l][0]};--n2:${NIVEL[l][1]}" role="img" aria-label="Mazo de nivel ${l + 1}: quedan ${e.mazos[l].length}"><b aria-hidden="true">${"I".repeat(l + 1)}</b><small aria-hidden="true">${e.mazos[l].length}</small></div>${e.mesa[l].map((c, i) => tarjeta(c, l, i, "c", cw, ch)).join("")}</div>`).join("");
           const cuantosSel = (k) => sel.filter((x) => x === k).length;
           const banco = `<div class="mg-banco">${[0, 1, 2, 3, 4].map((k) => `<button class="mg-g ${cuantosSel(k) ? "sel" : ""}" data-g="${k}" aria-label="${NOM[k]}">${cuantosSel(k) ? `<span class="mas">+${cuantosSel(k)}</span>` : ""}${chip(k)}<small>${e.banco[k]}</small></button>`).join("")}
