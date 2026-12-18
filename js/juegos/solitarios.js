@@ -17,6 +17,8 @@
 .so-c.dorso{background:repeating-linear-gradient(45deg,#8a6a3e 0 4px,#6e5230 4px 8px);border:2px solid #fffdf6}
 .so-c.sel{box-shadow:0 0 0 3px #ffc93c,0 1.5px 0 rgba(42,27,61,.45);z-index:50}
 .so-h{position:absolute;border-radius:6px;border:2px dashed rgba(90,50,10,.35);display:flex;align-items:center;justify-content:center;color:rgba(90,50,10,.4);font-weight:800}
+.so-c.pista,.so-h.pista{outline:4px solid #ff4f6d;z-index:60;animation:soPista .6s ease-in-out infinite alternate}
+@keyframes soPista{to{outline-color:#ffc93c}}
 .so-h.p{border-color:rgba(255,201,60,.95)}
 .so-barra{display:flex;gap:6px;margin-top:8px;align-items:center}
 .so-barra .btn{flex:1;min-height:40px;font-size:.86rem;padding:6px 8px}
@@ -32,7 +34,7 @@
   /** Motor común: pintado por posiciones absolutas y gestión de toques. */
   function montar(ctx, motor) {
     let S = ctx.estado && ctx.estado.juego === motor.id ? ctx.estado : motor.nuevo(ctx.config);
-    let sel = null, vivo = true, aviso = "";
+    let sel = null, vivo = true, aviso = "", hint = null, th = null;
     const guarda = () => ctx.guardar(S);
     const hist = [];
     const push = () => { hist.push(JSON.stringify(S)); if (hist.length > 300) hist.shift(); };
@@ -41,38 +43,40 @@
     function pintar() {
       if (!vivo) return;
       const el = ctx.el;
-      const W = Math.max(280, el.clientWidth || 360), g = motor.sep;
-      const N = motor.cols, cw = Math.floor((W - 6 - (N - 1) * g) / N), ch = Math.floor(cw * 1.4);
+      const W = Math.min(window.innerWidth, Math.max(280, (el.clientWidth || 360) + 16)), g = motor.sep;
+      const N = motor.cols, cw = Math.floor((W - 6 - (N - 1) * g) / N), ch = Math.floor(cw * 1.5);
       const top = el.getBoundingClientRect().top + window.scrollY;
       const H = Math.max(300, window.innerHeight - top - 116);
-      const peq = cw < 40, fs = Math.max(11, Math.floor(cw * (peq ? 0.5 : 0.44)));
+      const peq = cw < 40, fs = Math.max(12, Math.floor(cw * (peq ? 0.58 : 0.5)));
       const cartas = []; // html
       const pos = (i) => 3 + i * (cw + g);
-      const carta = (c, x, y, extra, z, idx) => c.u
-        ? `<div class="so-c ${ROJO(c.s) ? "r" : "n"} ${extra || ""}" data-z="${z}" data-i="${idx}" style="left:${x}px;top:${y}px;width:${cw}px;height:${ch}px;font-size:${fs}px"><span class="a">${peq ? `${RK(c.r)}<br>${PALO[c.s]}` : `${RK(c.r)}${PALO[c.s]}`}</span>${peq ? "" : `<span class="m" style="font-size:${Math.floor(cw * 0.62)}px">${PALO[c.s]}</span>`}</div>`
-        : `<div class="so-c dorso ${extra || ""}" data-z="${z}" data-i="${idx}" style="left:${x}px;top:${y}px;width:${cw}px;height:${ch}px"></div>`;
-      const hueco = (x, y, z, txt, cls) => `<div class="so-h ${cls || ""}" data-z="${z}" data-i="-1" style="left:${x}px;top:${y}px;width:${cw}px;height:${ch}px;font-size:${fs}px">${txt || ""}</div>`;
+      const ph = (z, idx) => (hint && hint.marks.some((m) => m[0] === z && m[1] === idx) ? " pista" : "");
+      const carta = (c, x, y, extra0, z, idx) => (extra0 = (extra0 || "") + ph(z, idx), c.u ? 0 : 0, true) && c.u
+        ? `<div class="so-c ${ROJO(c.s) ? "r" : "n"} ${extra0 || ""}" data-z="${z}" data-i="${idx}" style="left:${x}px;top:${y}px;width:${cw}px;height:${ch}px;font-size:${fs}px"><span class="a">${peq ? `${RK(c.r)}<br>${PALO[c.s]}` : `${RK(c.r)}${PALO[c.s]}`}</span>${peq ? "" : `<span class="m" style="font-size:${Math.floor(cw * 0.62)}px">${PALO[c.s]}</span>`}</div>`
+        : `<div class="so-c dorso ${extra0 || ""}" data-z="${z}" data-i="${idx}" style="left:${x}px;top:${y}px;width:${cw}px;height:${ch}px"></div>`;
+      const hueco = (x, y, z, txt, cls) => `<div class="so-h ${cls || ""}${ph(z, -1)}" data-z="${z}" data-i="-1" style="left:${x}px;top:${y}px;width:${cw}px;height:${ch}px;font-size:${fs}px">${txt || ""}</div>`;
       const alto = motor.pintarCartas(S, { cartas, pos, carta, hueco, cw, ch, H, sel, g });
       const hTot = H;
       const hayDeshacer = hist.length > 0;
-      el.innerHTML = `<div class="so" id="so-m" style="height:${hTot}px">${cartas.join("")}</div>
-        <div class="so-info">${aviso || motor.info(S)}</div><div class="so-barra" style="margin-top:0"><button class="btn" id="so-und" ${hayDeshacer ? "" : "disabled"}>Deshacer</button>${motor.auto ? `<button class="btn menta" id="so-auto">Subir</button>` : ""}${motor.reparte ? `<button class="btn mostaza" id="so-rep">Repartir</button>` : ""}<button class="btn" id="so-nueva">Nueva</button></div>
+      el.innerHTML = `<div class="so" id="so-m" style="height:${hTot}px;width:${W}px;margin-left:-8px">${cartas.join("")}</div>
+        <div class="so-info">${aviso || (hint && hint.txt) || motor.info(S)}</div><div class="so-barra" style="margin-top:0"><button class="btn" id="so-und" ${hayDeshacer ? "" : "disabled"}>Deshacer</button><button class="btn mostaza" id="so-pis">Pista</button>${motor.auto ? `<button class="btn menta" id="so-auto">Subir</button>` : ""}${motor.reparte ? `<button class="btn menta" id="so-rep">Repartir</button>` : ""}<button class="btn" id="so-nueva">Nueva</button></div>
         ${motor.gana(S) ? `<div class="so-fin"><div class="tarjeta col" style="gap:8px"><h2>¡Has ganado!</h2><p class="peq" style="margin:0">En ${S.movs} movimientos.</p><div class="fila"><button class="btn crece" id="so-menu">Otro juego</button><button class="btn tomate crece" id="so-otra">Otra partida</button></div></div></div>` : ""}`;
       el.querySelector("#so-m").onclick = (ev) => {
         const t = ev.target.closest("[data-z]"); if (!t) { sel = null; pintar(); return; }
         toca(t.dataset.z, +t.dataset.i);
       };
       const b = (id, f) => { const x = el.querySelector(id); if (x) x.onclick = f; };
-      b("#so-und", () => { if (hist.length) { S = JSON.parse(hist.pop()); sel = null; aviso = ""; guarda(); pintar(); } });
+      b("#so-pis", () => { sel = null; hint = motor.pista(S); clearTimeout(th); th = setTimeout(() => { hint = null; pintar(); }, 6000); ctx.sonido.toc(); pintar(); });
+      b("#so-und", () => { hint = null; if (hist.length) { S = JSON.parse(hist.pop()); sel = null; aviso = ""; guarda(); pintar(); } });
       b("#so-nueva", async () => { if (motor.gana(S) || (await ctx.confirmar("¿Empezar otra partida?", "Sí, otra", "No"))) ctx.otraVez(); });
       b("#so-otra", () => ctx.otraVez());
       b("#so-menu", () => ctx.menu());
-      b("#so-rep", () => { const h = { push, deshaz: () => hist.pop(), aviso: (t) => (aviso = t) }; if (motor.reparte(S, h)) { sel = null; ctx.sonido.toc(); } else ctx.sonido.mal(); guarda(); pintar(); });
-      b("#so-auto", () => { push(); const n = motor.auto(S); if (!n) { hist.pop(); aviso = "No hay cartas que subir"; } else { aviso = ""; ctx.sonido.bien(); } sel = null; guarda(); pintar(); });
+      b("#so-rep", () => { hint = null; const h = { push, deshaz: () => hist.pop(), aviso: (t) => (aviso = t) }; if (motor.reparte(S, h)) { sel = null; ctx.sonido.toc(); } else ctx.sonido.mal(); guarda(); pintar(); });
+      b("#so-auto", () => { hint = null; push(); const n = motor.auto(S); if (!n) { hist.pop(); aviso = "No hay cartas que subir"; } else { aviso = ""; ctx.sonido.bien(); } sel = null; guarda(); pintar(); });
     }
 
     function toca(z, i) {
-      aviso = "";
+      aviso = ""; hint = null;
       const r = motor.toque(S, sel, z, i, { push, deshaz: () => hist.pop(), aviso: (t) => (aviso = t) });
       if (r && r.movido) { sel = null; ctx.sonido.toc(); if (motor.gana(S)) { ctx.sonido.gana(); ctx.vibrar([60, 40, 60]); } }
       else if (r && r.sel !== undefined) { sel = r.sel; if (r.sel) ctx.sonido.toc(); }
@@ -83,7 +87,7 @@
     const rd = () => pintar();
     window.addEventListener("resize", rd);
     pintar();
-    return () => { vivo = false; window.removeEventListener("resize", rd); };
+    return () => { vivo = false; clearTimeout(th); window.removeEventListener("resize", rd); };
   }
 
   /* ======================= KLONDIKE ======================= */
@@ -166,6 +170,26 @@
       if (sel) { h.aviso("Ese movimiento no se puede"); return { mal: true, sel: null }; }
       return { sel: null };
     },
+    pista(S) {
+      const encaja = (c, d) => (!d ? c.r === 13 : d.u && ROJO(c.s) !== ROJO(d.s) && d.r === c.r + 1);
+      const tops = [{ z: "waste", i: S.waste.length - 1, c: S.waste[S.waste.length - 1] }, ...S.tab.map((col, k) => ({ z: "t" + k, i: col.length - 1, c: col[col.length - 1] }))];
+      for (const t of tops) if (t.c && t.c.u && t.c.r === S.found[t.c.s].length + 1) return { txt: "Sube esta carta a su montón", marks: [[t.z, t.i], ["f" + t.c.s, S.found[t.c.s].length - 1]] };
+      let mejor = null, ms = -1;
+      S.tab.forEach((col, k) => col.forEach((c, i) => {
+        if (!c.u) return;
+        S.tab.forEach((d, j) => {
+          if (j === k || !encaja(c, d[d.length - 1])) return;
+          if (!d.length && i === 0) return; // pasar un Rey de una columna vacía a otra no sirve
+          const sc = (i > 0 && !col[i - 1].u ? 3 : 0) + (i === 0 ? 1 : 0) + (!d.length ? 0.5 : 0);
+          if (sc > ms) { ms = sc; mejor = { txt: i > 0 && !col[i - 1].u ? "Mueve esta carta: destapas una nueva" : "Puedes mover esta carta aquí", marks: [["t" + k, i], ["t" + j, d.length ? d.length - 1 : -1]] }; }
+        });
+      }));
+      const w = S.waste[S.waste.length - 1];
+      if (w) S.tab.forEach((d, j) => { if (encaja(w, d[d.length - 1]) && ms < 3) { ms = 3; mejor = { txt: "Pon la carta del descarte aquí", marks: [["waste", S.waste.length - 1], ["t" + j, d.length ? d.length - 1 : -1]] }; } });
+      if (mejor) return mejor;
+      if (S.stock.length || S.waste.length) return { txt: "Roba una carta del mazo", marks: [["stock", S.stock.length ? S.stock.length - 1 : -1]] };
+      return { txt: "No veo más movimientos. Prueba Deshacer", marks: [] };
+    },
     auto(S) {
       let n = 0, hubo = true;
       while (hubo) {
@@ -237,6 +261,24 @@
       }
       if (sel) { if (z[0] === "t") h.aviso("Ahí no cabe: tiene que ser la carta justo mayor"); return { mal: true, sel: null }; }
       return { sel: null };
+    },
+    pista(S) {
+      const seq = (col, i) => { for (let k = i; k < col.length - 1; k++) if (!(col[k].u && col[k + 1].s === col[k].s && col[k + 1].r === col[k].r - 1)) return false; return col[i].u; };
+      let mejor = null, ms = -1;
+      S.tab.forEach((col, k) => col.forEach((c, i) => {
+        if (!seq(col, i)) return;
+        S.tab.forEach((d, j) => {
+          if (j === k) return;
+          const u = d[d.length - 1];
+          if (u ? !(u.u && u.r === c.r + 1) : i === 0) return;
+          if (i > 0 && col[i - 1].u && col[i - 1].s === c.s && col[i - 1].r === c.r + 1 && (!u || u.s !== c.s)) return; // rompería una escalera
+          const sc = (u && u.s === c.s ? 4 : 0) + (i > 0 && !col[i - 1].u ? 3 : 0) + (i === 0 ? 1 : 0) + (col.length - i) * 0.1;
+          if (sc > ms) { ms = sc; mejor = { txt: u && u.s === c.s ? "Mueve esta carta: sigue la escalera del mismo palo" : "Puedes mover esta carta aquí", marks: [["t" + k, i], ["t" + j, d.length ? d.length - 1 : -1]] }; }
+        });
+      }));
+      if (mejor) return mejor;
+      if (S.stock.length) return { txt: S.tab.some((c) => !c.length) ? "Llena las columnas vacías y reparte" : "Sin movimientos: pulsa Repartir", marks: [] };
+      return { txt: "No veo más movimientos. Prueba Deshacer", marks: [] };
     },
     reparte(S, h) {
       if (!S.stock.length) { h.aviso("Ya no quedan cartas por repartir"); return false; }
