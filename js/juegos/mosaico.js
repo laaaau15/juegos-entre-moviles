@@ -19,7 +19,7 @@
 .mo-p .b{flex:1;height:10px;background:rgba(42,27,61,.15);border-radius:6px;overflow:hidden}
 .mo-p .b i{display:block;height:100%;background:linear-gradient(90deg,#1fd1a5,#4d7cff);border-radius:6px;transition:width .3s}
 .mo-p b{flex:none;width:28px;text-align:right}
-.mo-tab{position:relative;background:#5a3a22;border-radius:16px;padding:5px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),0 5px 0 rgba(42,27,61,.28)}
+.mo-tab{touch-action:none;position:relative;background:#5a3a22;border-radius:16px;padding:5px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),0 5px 0 rgba(42,27,61,.28)}
 .mo-f{position:absolute;border-radius:22%;transition:left .14s ease-out,top .14s ease-out;box-shadow:inset 0 -4px 0 rgba(0,0,0,.22),inset 0 3px 0 rgba(255,255,255,.45),0 3px 0 rgba(0,0,0,.35);cursor:pointer}
 .mo-f::after{content:"";position:absolute;left:14%;top:12%;width:30%;height:22%;border-radius:50%;background:rgba(255,255,255,.55)}
 .mo-z{position:absolute;border:3px solid #fff;border-radius:12px;pointer-events:none;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
@@ -78,7 +78,7 @@
     reglas: [
       "Todos tenéis <b>el mismo tablero de 5×5</b> con 24 fichas de colores y un hueco.",
       "Arriba ves el <b>dibujo de muestra</b> (3×3). Tienes que conseguir ese dibujo <b>en el cuadrado central</b> del tablero (marcado con un borde blanco).",
-      "Toca una ficha que esté en la misma fila o columna que el hueco y se desliza hacia él (si hay varias en medio, se mueven todas).",
+      "Toca (o arrastra con el dedo) una ficha que esté en la misma fila o columna que el hueco y se desliza hacia él (si hay varias en medio, se mueven todas).",
       "Cada uno juega en su móvil a la vez: arriba ves cuántas fichas del dibujo lleva cada rival. <b>Gana quien lo complete primero.</b>",
       "Contra la máquina, ella también va avanzando: tienes que ser más rápido.",
     ],
@@ -89,7 +89,7 @@
       const base = generar(ctx.config.seed, ctx.config.nivel);
       let S = ctx.estado && ctx.estado.seed === ctx.config.seed ? ctx.estado : { seed: ctx.config.seed, tab: base.tab.slice(), movs: 0, t0: Date.now(), prog: {}, fin: null };
       const objetivo = base.objetivo;
-      let vivo = true, cuenta = ctx.estado ? 0 : 3, tc = null, tb = null;
+      let ultimoGesto = 0, vivo = true, cuenta = ctx.estado ? 0 : 3, tc = null, tb = null;
       const guarda = () => ctx.guardar(S);
       const rivales = ctx.solo ? [{ id: "bot", nombre: "Máquina" }] : jug.filter((p) => p.id !== yoId);
       const nombre = (id) => (id === yoId ? "Tú" : (rivales.find((p) => p.id === id) || {}).nombre || "Rival");
@@ -163,7 +163,22 @@
           <p class="peq" style="margin:0">${S.fin.ganador === yoId ? `En ${Math.round(S.fin.ms / 1000)} segundos y ${S.movs} movimientos.` : "¡La próxima será tuya!"}</p>
           ${S.fin.marcador ? `<p class="peq" style="margin:0">Marcador: ${jug.length === 2 ? `tú ${S.fin.marcador.yo} · ${ctx.esc(nombre(rivales[0].id))} ${S.fin.marcador.el}` : jug.map((p) => `${p.id === yoId ? "tú" : ctx.esc(p.nombre)} ${S.fin.marcador[p.id] || 0}`).join(" · ")}` : ""}
           <div class="fila"><button class="btn crece" id="mo-menu">Otro juego</button><button class="btn tomate crece" id="mo-otra">Revancha</button></div></div></div>` : ""}`;
-        el.querySelectorAll(".mo-f").forEach((f) => (f.onclick = () => mueve(+f.dataset.i)));
+        // tocar la ficha, o arrastrarla con el dedo hacia el hueco
+        el.querySelectorAll(".mo-f").forEach((f) => (f.onclick = () => { if (Date.now() - ultimoGesto < 350) return; mueve(+f.dataset.i); }));
+        const tab = el.querySelector(".mo-tab");
+        let ini = null;
+        tab.onpointerdown = (ev) => { const f = ev.target.closest(".mo-f"); ini = f ? { i: +f.dataset.i, x: ev.clientX, y: ev.clientY } : null; };
+        tab.onpointermove = (ev) => {
+          if (!ini || S.fin || cuenta > 0) return;
+          const dx = ev.clientX - ini.x, dy = ev.clientY - ini.y;
+          if (Math.max(Math.abs(dx), Math.abs(dy)) < cel * 0.3) return;
+          const h = S.tab.indexOf(-1), r = Math.floor(ini.i / N), c = ini.i % N, hr = Math.floor(h / N), hc = h % N;
+          const horiz = Math.abs(dx) > Math.abs(dy);
+          const bien = horiz ? r === hr && Math.sign(hc - c) === Math.sign(dx) : c === hc && Math.sign(hr - r) === Math.sign(dy);
+          const i = ini.i; ini = null; ultimoGesto = Date.now();
+          if (bien) mueve(i); else ctx.sonido.mal();
+        };
+        tab.onpointerup = tab.onpointercancel = () => { ini = null; };
         const m = el.querySelector("#mo-menu"); if (m) m.onclick = () => ctx.menu();
         const o = el.querySelector("#mo-otra"); if (o) o.onclick = () => ctx.otraVez();
       }
