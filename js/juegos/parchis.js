@@ -17,14 +17,22 @@
   const SLOT = [[1, 1], [2, 1], [1, 2], [2, 2]];
 
   App.util.css("parchis", `
-.pc{display:block;margin:0 auto;touch-action:manipulation;max-width:100%}
+.pc-marco{display:block;margin:0 auto;border-width:9px;border-radius:18px;--fondo-marco:linear-gradient(var(--marfil),var(--marfil));line-height:0;position:relative;left:50%;transform:translateX(-50%)}
+.pc{display:block;touch-action:manipulation}
 .pc .pz{transition:transform .5s cubic-bezier(.3,1.2,.5,1);cursor:default}
 .pc .pz.mov{cursor:pointer}
-.pc .aro{animation:late 1s infinite}
+.pc .aro{animation:pcBrilla .9s ease-in-out infinite alternate}
+@keyframes pcBrilla{from{opacity:.55}to{opacity:1}}
 .pc .fant{animation:late 1.2s infinite;cursor:pointer}
-.pc-pie{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:6px;width:100%}
-.pc-dado{font-size:2.6rem;line-height:1;color:var(--tinta);text-shadow:none;min-height:2.7rem}
-.pc-msg{font-weight:800;text-align:center;color:var(--tinta);text-shadow:none;min-height:2.3em;line-height:1.2;font-size:.95rem}
+.pc-pie{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:8px;width:100%}
+.pc-fila{display:flex;align-items:center;gap:12px;width:100%;justify-content:center}
+.pc-fila .btn{flex:1}
+.pc-dado{width:64px;height:64px;flex:none;background:linear-gradient(150deg,#fffdf8,var(--marfil) 55%,#ece2d2);border-radius:14px;padding:8px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);box-shadow:inset 0 0 0 1.5px #d9ccb8,0 5px 0 #b8a78f,0 8px 10px rgba(42,29,21,.25)}
+.pc-dado.vacio{opacity:.45}
+.pc-dado i{border-radius:50%;margin:10%}.pc-dado i.on{background:radial-gradient(circle at 35% 30%,#4a3a30,#111 70%)}
+.pc-dado.rueda{animation:pcRueda .45s ease-out}
+@keyframes pcRueda{0%{transform:rotate(-220deg) scale(.6)}70%{transform:rotate(10deg)}}
+.pc-msg{font-weight:800;text-align:center;color:var(--tinta);text-shadow:none;min-height:2.3em;line-height:1.2;font-size:.98rem;display:flex;align-items:center}
 `);
 
   const abs = (k, r) => (SAL[k] + r - 1) % N;
@@ -93,7 +101,7 @@
     preparar(op) { return { f: +op.f || 4 }; },
     iniciar(ctx) {
       const NP = ctx.jugadores.length, nf = ctx.config.f || 4, cols = POR_ASIENTO[NP];
-      let prev = {};
+      let prev = {}, ultDado = 0;
       const colorSeat = cols.map((k) => COLORES[k]);
       return App.turnos(ctx, {
         fichas: colorSeat.map((c) => `<span style="width:22px;height:22px;border-radius:50%;background:${c};display:inline-block;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)"></span>`),
@@ -145,11 +153,12 @@
         fin(e) { return e.ganador >= 0 ? { ganador: e.ganador, texto: "¡Ha llevado todas sus fichas a la meta!" } : null; },
         pintar(el, e, api) {
           const U = 30, V = 13 * U;
-          const lado = Math.floor(Math.min(App.ladoTablero(el, 1.5), 520));
+          const arriba = el.getBoundingClientRect().top + window.scrollY;
+          const lado = Math.floor(Math.max(220, Math.min(window.innerWidth * 0.95, window.innerHeight - arriba - 128, 560)));
           const rot = (2 - e.cols[api.yo] + 4) % 4;
           const vista = ([x, y]) => { for (let i = 0; i < rot; i++) { const nx = 12 - y, ny = x; x = nx; y = ny; } return [x, y]; };
           const px = (c) => { const [x, y] = vista(c); return [(x + 0.5) * U, (y + 0.5) * U]; };
-          let s = `<rect x="0" y="0" width="${V}" height="${V}" rx="22" fill="#fff4dc" stroke="#e6cf9c" stroke-width="3"/>`;
+          let s = `<rect x="0" y="0" width="${V}" height="${V}" rx="6" fill="#faf6f0"/>`;
           // casas
           for (let k = 0; k < 4; k++) {
             const jug = cols.includes(k);
@@ -185,11 +194,11 @@
             const off = g.length > 1 && o.r !== META && o.r !== 0 ? (i === 0 ? -U * 0.2 : U * 0.2) : 0;
             const X = bx + off, Y = by - U * 0.1;
             const key = o.sI + "-" + o.p; nuevas[key] = [X, Y];
-            const k = e.cols[o.sI], c = COLORES[k], d = OSC[k], q = U * 0.95;
+            const k = e.cols[o.sI], c = COLORES[k], d = OSC[k], q = U * 1.24;
             const mov = o.sI === api.yo && mias.includes(o.p);
             const ini = prev[key] || [X, Y];
             fich += `<g class="pz ${mov ? "mov" : ""}" data-s="${o.sI}" data-p="${o.p}" data-x="${X}" data-y="${Y}" style="transform:translate(${ini[0]}px,${ini[1]}px)">
-              ${mov ? `<circle class="aro" r="${q * 0.62}" cy="${q * 0.1}" fill="none" stroke="#fff" stroke-width="3"/>` : ""}
+              ${mov ? `<circle r="${q * 0.6}" cy="${q * 0.08}" fill="#ffe08a" opacity=".55"/><circle class="aro" r="${q * 0.6}" cy="${q * 0.08}" fill="none" stroke="#e7b53c" stroke-width="4.5"/><circle class="aro" r="${q * 0.6 + 3}" cy="${q * 0.08}" fill="none" stroke="#7a5a12" stroke-width="1.5"/>` : ""}
               <ellipse cy="${q * 0.38}" rx="${q * 0.36}" ry="${q * 0.13}" fill="rgba(42,29,21,.35)"/>
               <path d="M ${-q * 0.3} ${q * 0.36} Q ${-q * 0.3} ${q * 0.1} ${-q * 0.1} ${-q * 0.02} L ${q * 0.1} ${-q * 0.02} Q ${q * 0.3} ${q * 0.1} ${q * 0.3} ${q * 0.36} Z" fill="${c}" stroke="${d}" stroke-width="1.6"/>
               <circle cy="${-q * 0.17}" r="${q * 0.21}" fill="${c}" stroke="${d}" stroke-width="1.6"/>
@@ -203,9 +212,13 @@
             : e.fase === "mover" ? (api.miTurno ? `Ha salido ${e.dado}: toca una ficha que brille` : `${api.esc(api.nombre(e.turno))} ha sacado ${e.dado}`)
             : e.fase === "bonus" ? (api.miTurno ? `¡Premio de ${e.bonus}! Mueve una ficha` : `${api.esc(api.nombre(e.turno))} tiene un premio de ${e.bonus}`)
             : u && u.p != null ? `${api.esc(api.nombre(u.q))} movió ${u.d}${u.cap ? " y se comió una ficha 💥" : ""}${u.meta ? " ¡y llega a la meta! 🏁" : ""}` : "¡A jugar! Con un 5 sales de casa";
-          el.innerHTML = `<svg class="pc" viewBox="0 0 ${V} ${V}" style="width:${lado}px;height:${lado}px">${s}${fant}${fich}</svg>
-            <div class="pc-pie"><div class="pc-dado">${e.dado ? CARA[e.dado] : u && u.d && u.p == null ? CARA[u.d] : ""}</div><div class="pc-msg">${msg}</div>
-            ${api.miTurno && e.fase === "tirar" ? `<button class="btn grande tomate" id="pc-tira">🎲 Tirar el dado</button>` : ""}</div>`;
+          const dv = e.dado || (u && u.d && u.p == null ? u.d : 0);
+          const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+          const dadoH = `<div class="pc-dado ${dv ? "" : "vacio"} ${dv && dv !== ultDado ? "rueda" : ""}" role="img" aria-label="${dv ? "Dado: " + dv : "Dado sin tirar"}">${Array.from({ length: 9 }, (_, i) => `<i class="${dv && PIPS[dv].includes(i) ? "on" : ""}"></i>`).join("")}</div>`;
+          ultDado = dv;
+          el.innerHTML = `<div class="pc-marco marco-madera" style="width:${lado}px;height:${lado}px"><svg class="pc" viewBox="0 0 ${V} ${V}" style="width:${lado - 18}px;height:${lado - 18}px" role="img" aria-label="Tablero de parchís">${s}${fant}${fich}</svg></div>
+            <div class="pc-pie"><div class="pc-msg" role="status">${msg}</div>
+            <div class="pc-fila">${dadoH}${api.miTurno && e.fase === "tirar" ? `<button class="btn grande tomate" id="pc-tira">🎲 Tirar el dado</button>` : ""}</div></div>`;
           // las fichas se deslizan desde donde estaban
           requestAnimationFrame(() => requestAnimationFrame(() => el.querySelectorAll(".pz").forEach((g) => (g.style.transform = `translate(${g.dataset.x}px,${g.dataset.y}px)`))));
           prev = nuevas;
