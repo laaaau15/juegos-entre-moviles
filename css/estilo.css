@@ -308,3 +308,53 @@ html.grande .juego small{font-size:.95rem}
   .juego .ins{grid-area:n;justify-self:start;margin-top:2px}
   .juego.pronto{min-height:0}
 }
+
+/* ===== PORTADA: cartel de nogal, tarjeta única y fichas biseladas ===== */
+.portada{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:clamp(8px,2.2vh,20px)}
+.portada .cabecera{display:flex;flex-direction:column;align-items:center;gap:clamp(2px,1vh,8px)}
+.logo-cartel{margin:0;line-height:0}
+.logo-svg{display:block;width:min(330px,94vw);height:auto;max-height:clamp(96px,19vh,150px);filter:drop-shadow(0 6px 8px rgba(42,29,21,.22))}
+.portada .lema{margin:0;font-size:clamp(.92rem,2.4vh,1.08rem);line-height:1.3;font-weight:600;max-width:30ch}
+.tarjeta.perfil{gap:clamp(8px,1.4vh,12px);padding:clamp(14px,2.2vh,20px) 18px;
+  box-shadow:inset 0 0 0 5px var(--marfil),inset 0 0 0 6.5px #c9b79b,inset 0 0 0 8px var(--marfil),inset 0 0 0 8.8px #dccdb6,var(--relieve)}
+.perfil .t-nom{font-family:var(--titulo);font-weight:700;font-size:1.18rem;color:var(--carbon)}
+.perfil input.campo{padding:10px 14px;font-size:1.15rem;border-color:#9c8468;border-radius:12px}
+.perfil input.campo:focus{border-color:var(--terracota);box-shadow:0 0 0 2px var(--terracota)}
+.perfil .filete{border:0;height:1px;background:linear-gradient(90deg,transparent,#c9b79b 15%,#c9b79b 85%,transparent);margin:2px 0}
+.perfil .btn.grande{min-height:52px;padding:10px 14px;font-size:1.15rem;margin-bottom:5px}
+.perfil .o{font-size:.85rem;margin:-2px 0}
+.perfil .entra .campo{font-size:1.45rem;padding:6px}
+.perfil .entra .btn{min-height:48px;margin-bottom:5px}
+/* Fichas de color: disco con bisel, ranura interior y brillo */
+.colores{justify-content:space-between;gap:6px}
+.perfil .colores button{--c:#999;position:relative;width:44px;height:44px;border:0;border-radius:50%;padding:0;cursor:pointer;
+  background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.5),rgba(255,255,255,0) 42%),var(--c);
+  box-shadow:inset 0 2px 1px rgba(255,255,255,.45),inset 0 -3px 2px rgba(0,0,0,.32),0 3px 0 rgba(42,29,21,.45),0 5px 8px rgba(42,29,21,.22);
+  transition:transform .1s}
+.perfil .colores button::after{content:"";position:absolute;inset:8px;border-radius:50%;
+  box-shadow:inset 0 2px 2px rgba(0,0,0,.28),0 1px 0 rgba(255,255,255,.35)}
+.perfil .colores button:active{transform:translateY(2px)}
+.perfil .colores button[aria-pressed=true]{transform:translateY(-2px);outline:3px solid var(--tinta);outline-offset:3px}
+.perfil .colores button[aria-pressed=true]::before{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:#fffaf2;box-shadow:0 1px 1px rgba(0,0,0,.4);z-index:1}
+.pie-portada{gap:4px;align-items:stretch}
+.pie-portada .btn.grande{min-height:52px;padding:10px 14px;font-size:1.15rem}
+.pie-portada .nota{margin:4px 0 0;font-size:.88rem;font-weight:600;line-height:1.3;color:var(--tinta)}
+.pie-portada .instalar{align-self:center;min-height:40px;gap:6px}
+html.grande .perfil .colores{flex-wrap:wrap;justify-content:center}
+@media (max-height:700px){
+  .logo-svg{max-height:15.5vh}
+  .portada{gap:6px}
+  .portada .lema{font-size:.9rem}
+  .tarjeta.perfil{gap:7px;padding:13px 16px}
+  .perfil .t-nom{font-size:1.08rem}
+  .perfil input.campo{padding:7px 12px}
+  .perfil .colores button{width:40px;height:40px}
+  .perfil .colores button::after{inset:7px}
+  .perfil .btn.grande,.pie-portada .btn.grande{min-height:46px;padding:8px 14px}
+  .perfil .entra .btn{min-height:44px}
+  .perfil .entra .campo{padding:3px 6px;font-size:1.35rem}
+  .pie-portada .nota{font-size:.82rem;margin-top:2px}
+  .pie-portada .instalar{min-height:36px;padding:4px 10px}
+}
+.portada .lema,.pie-portada .nota{text-wrap:balance}
+.pie-portada #b-volver{min-height:36px;padding:4px 10px;align-self:center}
