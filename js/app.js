@@ -162,15 +162,18 @@
         <input id="nom" class="campo" maxlength="14" autocomplete="nickname" value="${esc(y.nombre)}" placeholder="Tu nombre">
         <div class="colores" role="group" aria-label="Tu color">${COLORES.map((c) => `<button style="background:${c}" data-c="${c}" aria-pressed="${c === y.color}" aria-label="Color"></button>`).join("")}</div>
       </div>
-      <div class="col" style="margin-top:22px">
-        <button class="btn grande tomate" id="b-crear">Crear sala</button>
-        <button class="btn grande" id="b-unir">Tengo un código</button>
-        <button class="btn grande menta" id="b-solo">Jugar yo solo</button>
+      <div class="tarjeta col cristal" style="margin-top:18px">
+        <button class="btn grande tomate" id="b-crear">✨ Crear sala</button>
+        <div class="o"><span>o entra con el código</span></div>
+        <div class="entra"><input id="cod" class="campo codigo" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="ABCD" aria-label="Código de la sala"><button class="btn mostaza" id="b-ir">Entrar</button></div>
+      </div>
+      <div class="col" style="margin-top:12px">
+        <button class="btn grande menta" id="b-solo">🤖 Jugar yo solo</button>
         <button class="btn plano blanco-txt" id="b-instalar" ${Instalar.posible() ? "" : "hidden"}>📲 Instalar como app</button>
         ${prev ? `<button class="btn plano blanco-txt" id="b-volver">Volver a la sala ${esc(prev.codigo)}</button>` : ""}
       </div>
       <div class="crece"></div>
-      <p class="centro lema" style="font-size:.9rem;font-weight:600">Uno crea la sala y el otro escribe el código. Sin instalar nada.</p>`,
+      <p class="centro lema" style="font-size:.9rem;font-weight:600">Uno crea la sala y los demás escriben el código. Sin invitaciones.</p>`,
       (el) => {
         const nom = el.querySelector("#nom");
         const guardarNombre = () => { const y = yo(); y.nombre = nom.value.trim().slice(0, 14); LS.set("jm_yo", y); return y.nombre; };
@@ -182,7 +185,10 @@
         el.querySelector("#b-crear").onclick = () => { if (pedirNombre()) entrar(Conexion.codigoNuevo(), true); };
         el.querySelector("#b-instalar").onclick = () => Instalar.instalar();
         el.querySelector("#b-solo").onclick = () => { if (pedirNombre()) entrarSolo(); };
-        el.querySelector("#b-unir").onclick = () => { if (pedirNombre()) pantallaCodigo(); };
+        const cod = el.querySelector("#cod");
+        const ir = () => { const k = Conexion.limpiarCodigo(cod.value); if (k.length !== 4) { cod.classList.add("sacude"); setTimeout(() => cod.classList.remove("sacude"), 400); cod.focus(); return; } if (pedirNombre()) entrar(k, false); };
+        cod.oninput = () => { cod.value = Conexion.limpiarCodigo(cod.value); if (cod.value.length === 4 && nom.value.trim()) ir(); };
+        el.querySelector("#b-ir").onclick = ir;
         const v = el.querySelector("#b-volver");
         if (v) v.onclick = () => { if (pedirNombre()) entrar(prev.codigo, prev.anfitrion); };
       });
@@ -289,18 +295,22 @@
     const nj = 1 + (sala.solo ? 1 : presentes.length);
     const cabe = (j) => { const [a, b] = j.jugadores || [2, 2]; return sala.solo ? !!j.solo : nj >= a && nj <= b; };
     const rango = (j) => { const [a, b] = j.jugadores || [2, 2]; return a === b ? `Para ${a}` : `De ${a} a ${b}`; };
+    const CATS = { tablero: ["🧩", "Tablero", ["cuatro", "cajas", "reversi", "damas", "ajedrez", "hex", "laberinto", "flota", "oca", "parchis", "palillos", "gemas"]], cartas: ["🃏", "Cartas y dados", ["diezmil", "mentiroso", "colorines", "brisca"]], fiesta: ["🎉", "Fiesta y palabras", ["quien", "colores", "termometro", "espia", "coco"]] };
+    const catDe = (j) => Object.keys(CATS).find((k) => CATS[k][2].includes(j.id)) || "fiesta";
+    const tile = (j) => `<button class="juego" style="--c:${j.color}" data-j="${j.id}"><span class="ico">${j.icono}</span><b>${esc(j.nombre)}</b><small>${esc(j.desc)}</small><span class="ins">${sala.solo ? "🤖 solo" : "👥 " + (rango(j).replace("Para ", "").replace("De ", "").replace(" a ", "–"))}${j.solo && !sala.solo ? " · 🤖" : ""}</span></button>`;
+    const bloques = Object.keys(CATS).map((k) => { const l = JUEGOS.filter(cabe).filter((j) => catDe(j) === k); return l.length ? `<div class="sub-menu">${CATS[k][0]} ${CATS[k][1]}</div><div class="juegos">${l.map(tile).join("")}</div>` : ""; }).join("");
     pintar("menu", `${barra()}
       <h2 class="titulo-menu">¿A qué jugamos?</h2>
-      <div class="juegos">
-        ${JUEGOS.filter(cabe).map((j) => `<button class="juego" style="background:${j.color}" data-j="${j.id}"><span class="ico">${j.icono}</span><b>${esc(j.nombre)}</b><small>${esc(j.desc)}</small></button>`).join("")}
-      </div>
+      ${sala.solo ? "" : `<button class="btn grande azul sorpresa" id="b-azar">🎲 ¡Sorpréndenos!</button>`}
+      ${bloques}
       ${JUEGOS.some((j) => !cabe(j)) ? `<div class="sub-menu">${sala.solo ? "Para jugar con alguien" : `Ahora sois ${nj}: estos piden otro número`}</div><div class="juegos">${JUEGOS.filter((j) => !cabe(j)).map((j) => `<div class="juego pronto"><span class="sello">${sala.solo ? "CON ALGUIEN" : rango(j).toUpperCase()}</span><span class="ico">${j.icono}</span><b>${esc(j.nombre)}</b></div>`).join("")}</div>` : ""}
       ${sala.solo ? "" : `<p class="centro lema" style="font-size:.9rem;margin-top:12px">Lo que elijas empieza también en ${presentes.length > 1 ? "los otros móviles" : "el móvil de " + esc(sala.rival.nombre)}.</p>`}
-      <div class="sub-menu">Muy pronto</div>
-      <div class="juegos">
-        ${PRONTO.map(([i, n]) => `<div class="juego pronto"><span class="sello">PRONTO</span><span class="ico">${i}</span><b>${esc(n)}</b></div>`).join("")}
-      </div>`,
-      (el) => el.querySelectorAll("[data-j]").forEach((b) => (b.onclick = () => elegir(b.dataset.j))));
+      ${PRONTO.length ? `<div class="sub-menu">Muy pronto</div><div class="juegos">${PRONTO.map(([i, n]) => `<div class="juego pronto"><span class="sello">PRONTO</span><span class="ico">${i}</span><b>${esc(n)}</b></div>`).join("")}</div>` : ""}`,
+      (el) => {
+        el.querySelectorAll("[data-j]").forEach((b) => (b.onclick = () => elegir(b.dataset.j)));
+        const z = el.querySelector("#b-azar");
+        if (z) z.onclick = () => { const l = JUEGOS.filter(cabe); if (l.length) elegir(l[Math.floor(Math.random() * l.length)].id); };
+      });
   }
 
   async function elegir(id, opcionesPrevias) {

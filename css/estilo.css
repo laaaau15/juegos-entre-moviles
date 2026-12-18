@@ -102,8 +102,8 @@ input.codigo{text-transform:uppercase;letter-spacing:.35em;text-align:center;fon
 /* ---------- menú de juegos ---------- */
 .titulo-menu{color:#fff;text-shadow:0 3px 0 rgba(42,27,61,.22);font-size:2rem}
 .juegos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.juego{font:inherit;color:#fff;text-align:left;border:0;border-radius:var(--r);box-shadow:0 6px 0 rgba(42,27,61,.22),0 14px 26px rgba(42,27,61,.18);padding:14px;cursor:pointer;
-  display:flex;flex-direction:column;gap:4px;min-height:150px;position:relative;overflow:hidden;transition:transform .1s}
+.juego{font:inherit;color:#fff;text-align:left;border:0;border-radius:26px;background:var(--c);box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -8px 0 rgba(0,0,0,.16),0 7px 0 rgba(42,27,61,.24),0 16px 28px rgba(42,27,61,.2);padding:14px;cursor:pointer;
+  display:flex;flex-direction:column;gap:4px;min-height:164px;position:relative;overflow:hidden;transition:transform .1s}
 .juego::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.18)}
 .juego:active{transform:translateY(4px) scale(.98)}
 .juego .ico{font-size:2.6rem;line-height:1;filter:drop-shadow(0 3px 0 rgba(0,0,0,.15));margin-bottom:auto}
@@ -145,3 +145,17 @@ input.codigo{text-transform:uppercase;letter-spacing:.35em;text-align:center;fon
 #pwab span{flex:1}
 #pwab .si{background:#ffc93c;color:#2a1b3d;border:0;border-radius:12px;padding:9px 14px;font:inherit;font-weight:800;cursor:pointer}
 #pwab .no{background:none;border:0;color:#fff;font-size:1.1rem;cursor:pointer;padding:4px 6px}
+
+/* ---------- estilo moderno: inicio y menú ---------- */
+.cristal{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:2px solid rgba(255,255,255,.7)}
+.o{display:flex;align-items:center;gap:10px;font-size:.85rem;font-weight:700;color:#7d6c93}
+.o::before,.o::after{content:"";flex:1;height:2px;background:#eadff1;border-radius:2px}
+.entra{display:flex;gap:10px;align-items:stretch}
+.entra .campo{flex:1;min-width:0;font-size:1.6rem;letter-spacing:.3em;padding:8px 6px}
+.entra .btn{margin:0;min-height:54px;padding:0 18px}
+.juego::before{content:"";position:absolute;left:-20%;bottom:-40%;width:90%;height:90%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.28),transparent 70%)}
+.juego .ico{font-size:3.1rem;filter:drop-shadow(0 5px 3px rgba(0,0,0,.28));transform:rotate(-6deg);width:max-content}
+.juego .ins{margin-top:6px;align-self:flex-start;background:rgba(255,255,255,.28);border-radius:999px;padding:2px 9px;font-size:.7rem;font-weight:800;letter-spacing:.02em}
+.sorpresa{margin:2px 0 4px}
+.sub-menu{font-size:1.15rem;margin:20px 0 10px}
+.juego.pronto::before{display:none}
