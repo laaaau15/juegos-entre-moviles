@@ -168,6 +168,6 @@
     const arriba = el.getBoundingClientRect().top + window.scrollY;
     const ancho = el.clientWidth || 360;
     const alto = window.innerHeight - arriba - 70;
-    return Math.max(220, Math.min(ancho, alto / (proporcion || 1)));
+    return Math.max(160, Math.min(ancho, alto / (proporcion || 1)));
   };
 })();

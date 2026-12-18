@@ -25,6 +25,7 @@
 .br-mesa .vacio{width:72px;height:104px;border-radius:12px;border:3px dashed rgba(255,255,255,.7)}
 .br-mesa .q{font-size:.7rem;font-weight:800;text-align:center;color:#2a1b3d;margin-top:3px}
 .br-mano{display:flex;gap:10px;justify-content:center}
+@media (max-height:700px){.br-k{width:58px;height:84px}.br-k.mano{width:68px;height:96px}.br-mesa{min-height:100px;padding:6px 0}.br-mesa .vacio{width:58px;height:84px}.br-k .n{font-size:1.5rem}.br-k .s{font-size:1.3rem}}
 .br-info{text-align:center;font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);font-size:.88rem;min-height:1.2em}
 .br-pts{font-weight:800;background:rgba(255,255,255,.75);border-radius:12px;padding:4px 10px;font-size:.82rem}
 `);

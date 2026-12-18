@@ -110,6 +110,8 @@
 .f-barco.hundido{opacity:.35;text-decoration:line-through}
 .f-barco.hundido i{background:var(--tomate)}
 .f-resumen{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.f-mar:not(.mini){max-width:max(220px,min(100%,calc(100dvh - 400px)));margin-left:auto;margin-right:auto}
+@media (max-height:700px){#juego h2{font-size:1.3rem;margin:.1em 0}#juego .peq{font-size:.8rem}}
 .f-otro{flex:none;width:96px;border:0;background:none;padding:0;cursor:pointer;font:inherit;color:#fff;display:flex;flex-direction:column;gap:3px;align-items:center}
 .f-otro .f-mar.mini{width:96px;pointer-events:none;box-shadow:0 3px 0 rgba(42,27,61,.25)}
 .f-otro span{font-size:.72rem;font-weight:800;text-shadow:0 1px 0 rgba(42,27,61,.3)}

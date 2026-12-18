@@ -29,13 +29,13 @@
   /* ---------- utilidades para los juegos ---------- */
   function aviso(txt, ms) {
     const a = document.getElementById("aviso");
-    a.textContent = txt; a.hidden = false;
+    a.textContent = txt; a.hidden = false; a.setAttribute("aria-live", "polite");
     clearTimeout(aviso._t); aviso._t = setTimeout(() => (a.hidden = true), ms || 2600);
   }
   function dialogo(html, botones) {
     return new Promise((res) => {
       const v = document.createElement("div");
-      v.className = "velo";
+      v.className = "velo"; v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true");
       v.innerHTML = `<div class="tarjeta col">${html}<div class="fila envuelve" style="justify-content:flex-end">${botones
         .map((b, i) => `<button class="btn ${b.clase || ""}" data-i="${i}">${esc(b.txt)}</button>`).join("")}</div></div>`;
       v.addEventListener("click", (e) => {
@@ -43,13 +43,16 @@
         if (b) { v.remove(); res(botones[+b.dataset.i].valor); }
       });
       document.body.appendChild(v);
+      const f = v.querySelector("button"); if (f) f.focus();
     });
   }
   const confirmar = (txt, si = "Sí", no = "No") => dialogo(`<h3>${esc(txt)}</h3>`, [{ txt: no, valor: false }, { txt: si, valor: true, clase: "tomate" }]);
 
   const SONIDO = (() => {
     let ctx = null;
+    const mudo = () => LS.get("jm_mudo", 0) === 1;
     const tono = (f, d, tipo = "triangle", vol = 0.18, cuando = 0, f2) => {
+      if (mudo()) return;
       try {
         ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
         const t = ctx.currentTime + cuando, o = ctx.createOscillator(), g = ctx.createGain();
@@ -60,6 +63,7 @@
       } catch (e) {}
     };
     const ruido = (d, vol = 0.3) => {
+      if (mudo()) return;
       try {
         ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
         const n = ctx.sampleRate * d, b = ctx.createBuffer(1, n, ctx.sampleRate), x = b.getChannelData(0);
@@ -80,7 +84,7 @@
       pierde: () => [392, 330, 262].forEach((f, i) => tono(f, 0.3, "triangle", 0.15, i * 0.18)),
     };
   })();
-  const vibrar = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+  const vibrar = (p) => { if (LS.get("jm_mudo", 0) === 1) return; try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
   function despierto() { try { navigator.wakeLock && navigator.wakeLock.request("screen").catch(() => {}); } catch (e) {} }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") despierto(); });
 
@@ -123,12 +127,13 @@
     const b = document.getElementById("b-menu");
     if (!b) return;
     b.onclick = async () => {
-      const ops = [{ txt: "Seguir", valor: 0 }];
+      const ops = [{ txt: "Seguir", valor: 0 }, { txt: LS.get("jm_mudo", 0) ? "🔊 Activar sonido" : "🔇 Silenciar", valor: 3 }];
       if (actual) ops.unshift({ txt: "Volver al menú", valor: 1, clase: "mostaza" });
       ops.unshift({ txt: sala.solo ? "Salir" : "Salir de la sala", valor: 2, clase: "tomate" });
       const v = await dialogo(sala.solo ? `<h3>Jugando solo</h3><p class="peq">Para jugar con otras personas, sal y crea una sala.</p>` : `<h3>Sala ${esc(sala.codigo)}</h3><p class="peq">Para jugar con otra persona, sal de la sala y crea una nueva.</p>`, ops);
       if (v === 1) { if (await confirmar(sala.solo ? "¿Dejar la partida y volver al menú?" : "¿Dejar la partida y volver al menú? Tu rival también vuelve.")) { sala.enviar("menu", {}); irMenu(); } }
       if (v === 2) { if (await confirmar(sala.solo ? "¿Salir?" : "¿Salir de la sala?")) salir(); }
+      if (v === 3) { const m = LS.get("jm_mudo", 0) ? 0 : 1; LS.set("jm_mudo", m); aviso(m ? "Sonido y vibración desactivados" : "Sonido activado"); }
     };
   }
 
@@ -144,6 +149,7 @@
   function pintar(nombre, html, enlazar) {
     pantalla = nombre;
     $app().innerHTML = html;
+    if (!$app().querySelector("h1")) $app().insertAdjacentHTML("afterbegin", `<h1 class="sr">Mano a mano</h1>`);
     window.scrollTo(0, 0);
     enlazarBarra();
     if (enlazar) enlazar($app());
@@ -154,13 +160,13 @@
     const prev = LS.get("jm_sala", null);
     pintar("inicio", `
       <div class="centro" style="margin-top:6vh">
-        <div class="logo"><span>Mano</span><span>a</span><span>mano</span></div>
+        <h1 class="logo" aria-label="Mano a mano"><span>Mano</span><span>a</span><span>mano</span></h1>
         <p class="lema">Juegos para jugar solo o con tus amigos, cada uno con su móvil.</p>
       </div>
       <div class="tarjeta col" style="margin-top:22px">
-        <label for="nom"><h3>¿Cómo te llamas?</h3></label>
+        <label for="nom"><h2 style="font-size:1.15rem">¿Cómo te llamas?</h2></label>
         <input id="nom" class="campo" maxlength="14" autocomplete="nickname" value="${esc(y.nombre)}" placeholder="Tu nombre">
-        <div class="colores" role="group" aria-label="Tu color">${COLORES.map((c) => `<button style="background:${c}" data-c="${c}" aria-pressed="${c === y.color}" aria-label="Color"></button>`).join("")}</div>
+        <div class="colores" role="group" aria-label="Tu color">${COLORES.map((c) => `<button style="background:${c}" data-c="${c}" aria-pressed="${c === y.color}" aria-label="Color ${COLORES.indexOf(c) + 1} de ${COLORES.length}"></button>`).join("")}</div>
       </div>
       <div class="tarjeta col cristal" style="margin-top:18px">
         <button class="btn grande tomate" id="b-crear">✨ Crear sala</button>

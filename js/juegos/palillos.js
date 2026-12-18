@@ -7,8 +7,8 @@
   const FILAS = { 3: [1, 3, 5], 4: [1, 3, 5, 7], 5: [1, 3, 5, 7, 9] };
   App.util.css("palillos", `
 .pl{display:flex;flex-direction:column;gap:12px;align-items:center;width:100%;padding:8px 0}
-.pl-fila{display:flex;gap:9px;justify-content:center;align-items:flex-end;min-height:84px}
-.pl-p{width:26px;height:84px;border:0;padding:0;border-radius:13px 13px 8px 8px;cursor:pointer;position:relative;
+.pl-fila{display:flex;gap:9px;justify-content:center;align-items:flex-end;min-height:clamp(46px,10vh,84px)}
+.pl-p{width:26px;height:clamp(46px,10vh,84px);border:0;padding:0;border-radius:13px 13px 8px 8px;cursor:pointer;position:relative;
   background:linear-gradient(90deg,#e0903a,#ffcf6b 45%,#e0903a);box-shadow:0 4px 0 rgba(42,27,61,.28);transition:transform .15s,opacity .2s}
 .pl-p::before{content:"";position:absolute;left:0;right:0;top:0;height:16px;border-radius:13px 13px 3px 3px;background:linear-gradient(90deg,#d6293f,#ff6b81 45%,#d6293f)}
 .pl-p.sel{transform:translateY(-10px) scale(1.06);outline:3px solid #fff;outline-offset:1px;filter:brightness(1.12)}
