@@ -33,9 +33,9 @@
   const cara = (f) => `<svg viewBox="0 0 40 50" width="100%" height="100%" style="pointer-events:none">${CARAS[f]()}</svg>`;
   const NCARAS = 23;
   App.util.css("pagoda", `
-.pg{position:relative;width:100%;background:linear-gradient(160deg,#2f9e6e,#1f7a55);border-radius:18px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.2),0 5px 0 rgba(42,27,61,.25);user-select:none;touch-action:manipulation;overflow:hidden}
+.pg{position:relative;width:100%;background:linear-gradient(160deg,#2f9e6e,#1f7a55);border-radius:18px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.2),0 5px 0 rgba(42,29,21,.25);user-select:none;touch-action:manipulation;overflow:hidden}
 .pg-t{position:absolute;border-radius:7px;background:linear-gradient(150deg,#fffdf4,#efe3c2);display:flex;align-items:center;justify-content:center;font-weight:800;cursor:pointer;transition:filter .15s,transform .15s,opacity .25s}
-.pg-t.bloq{filter:brightness(.78) saturate(.85)}
+.pg-t.bloq{filter:brightness(.66) saturate(.7)}
 .pg-t.sel{outline:3px solid #ffc93c;transform:translate(-2px,-3px)}
 .pg-t.pista{animation:pgPista .5s ease-in-out infinite alternate}
 @keyframes pgPista{to{outline:3px solid #ff4f6d;transform:translate(-2px,-3px)}}
@@ -127,8 +127,8 @@
         if (!vivo) return;
         const el = ctx.el, W = Math.max(280, el.clientWidth || 360);
         const top = el.getBoundingClientRect().top + window.scrollY;
-        const u = Math.floor(Math.min((W - 24) / 19.5, (window.innerHeight - top - 130) / 13.5));
-        const tw = 2 * u, th = Math.round(2.5 * u), uy = th / 2;
+        const u = Math.floor(Math.min((W - 14) / 19.4, (window.innerHeight - top - 100) / 19.4) * 10) / 10;
+        const tw = Math.round(2 * u), th = Math.round(2.9 * u), uy = th / 2;
         const ancho = 19 * u + 12, alto = Math.round(13 * uy + 14);
         const lib = new Set(libres(S.vivas));
         const orden = S.vivas.slice().sort((a, b) => POS[a].z - POS[b].z || POS[a].y - POS[b].y || POS[a].x - POS[b].x);
@@ -140,7 +140,7 @@
         el.innerHTML = `<div class="pg" style="height:${alto}px">${orden.map((i) => {
           const p = POS[i], k = cara(S.cara[i]), l = lib.has(i);
           const x = ox + p.x * u - p.z * grosor, y = 8 + p.y * uy - p.z * grosor;
-          return `<div class="pg-t ${l ? "" : "bloq"} ${sel === i ? "sel" : ""} ${pista && pista.includes(i) ? "pista" : ""}" data-i="${i}" style="left:${x}px;top:${y}px;width:${tw}px;height:${th}px;padding:${Math.round(tw * 0.1)}px;box-shadow:${lados}">${cara(S.cara[i])}</div>`;
+          return `<div class="pg-t ${l ? "" : "bloq"} ${sel === i ? "sel" : ""} ${pista && pista.includes(i) ? "pista" : ""}" data-i="${i}" style="left:${x}px;top:${y}px;width:${tw}px;height:${th}px;padding:${Math.round(tw * 0.06)}px;box-shadow:${lados}">${cara(S.cara[i])}</div>`;
         }).join("")}</div>
         <div class="pg-info">${aviso || (ganado ? "" : hay ? `Quedan ${S.vivas.length / 2} parejas` : "Sin parejas posibles: pulsa Mezclar")}</div>
         <div class="pg-barra"><button class="btn" id="pg-und" ${hist.length ? "" : "disabled"}>Deshacer</button><button class="btn mostaza" id="pg-pis" ${hay ? "" : "disabled"}>Pista</button><button class="btn ${hay ? "" : "tomate"}" id="pg-mez" ${S.vivas.length > 2 ? "" : "disabled"}>Mezclar</button><button class="btn" id="pg-nueva">Nueva</button></div>

@@ -9,7 +9,7 @@
   App.util.css("hex", `.hx{width:100%;max-width:520px;margin:auto;display:block;touch-action:manipulation}
 .hx .h{cursor:pointer;transition:fill .15s}
 .hx.bloq .h{cursor:default}
-.hx .pieza{filter:drop-shadow(0 2px 0 rgba(42,27,61,.35))}
+.hx .pieza{filter:drop-shadow(0 2px 0 rgba(42,29,21,.35))}
 .hx .ult{animation:late 1.2s infinite}`);
 
   // distancia mínima para unir los lados de j (casillas propias cuestan 0, vacías 1, del otro no se pasa)
@@ -97,7 +97,7 @@
           const vert = (x, y, i) => { const a = ((-90 + 60 * i) * Math.PI) / 180; return [cx(x, y) + R * Math.cos(a), cy(y) + R * Math.sin(a)]; };
           const pts = (x, y) => [0, 1, 2, 3, 4, 5].map((i) => vert(x, y, i).map((v) => v.toFixed(1)).join(",")).join(" ");
           let bordes = "";
-          const linea = (lista, color) => `<polyline points="${lista.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
+          const linea = (lista, color) => `<polyline points="${lista.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`;
           for (let i = 0; i < n; i++) {
             bordes += linea([vert(i, 0, 5), vert(i, 0, 0), vert(i, 0, 1)], COL[0]) + linea([vert(i, n - 1, 2), vert(i, n - 1, 3), vert(i, n - 1, 4)], COL[0]);
             bordes += linea([vert(0, i, 4), vert(0, i, 5)], COL[1]) + linea([vert(n - 1, i, 1), vert(n - 1, i, 2)], COL[1]);
@@ -105,9 +105,9 @@
           let h = "";
           for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
             const v = e.g[y][x], ult = e.ult && e.ult[0] === x && e.ult[1] === y;
-            h += `<polygon class="h" data-x="${x}" data-y="${y}" points="${pts(x, y)}" fill="${v == null ? "#fff7ea" : "#fff7ea"}" stroke="#c7b79c" stroke-width="1.5"/>`;
-            if (v != null) h += `<g class="pieza"><circle cx="${cx(x, y)}" cy="${cy(y)}" r="${R * 0.72}" fill="${COL[v]}" stroke="#fff" stroke-width="2.5"/><circle cx="${cx(x, y) - R * 0.22}" cy="${cy(y) - R * 0.25}" r="${R * 0.2}" fill="#fff" opacity=".55"/></g>`;
-            if (ult) h += `<circle class="ult" cx="${cx(x, y)}" cy="${cy(y)}" r="${R * 0.9}" fill="none" stroke="#2a1b3d" stroke-width="2.5" pointer-events="none"/>`;
+            h += `<polygon class="h" data-x="${x}" data-y="${y}" points="${pts(x, y)}" fill="#faf6f0" stroke="#b89f82" stroke-width="1.5"/>`;
+            if (v != null) h += `<g class="pieza"><circle cx="${cx(x, y)}" cy="${cy(y)}" r="${R * 0.82}" fill="${COL[v]}" stroke="#fff" stroke-width="3"/><circle cx="${cx(x, y) - R * 0.22}" cy="${cy(y) - R * 0.25}" r="${R * 0.2}" fill="#fff" opacity=".55"/></g>`;
+            if (ult) h += `<circle class="ult" cx="${cx(x, y)}" cy="${cy(y)}" r="${R * 0.9}" fill="none" stroke="#2a1d15" stroke-width="2.5" pointer-events="none"/>`;
           }
           el.innerHTML = `<svg class="hx ${api.miTurno ? "" : "bloq"}" viewBox="0 0 ${vw.toFixed(0)} ${vh.toFixed(0)}">${bordes}${h}</svg>`;
           el.querySelectorAll(".h").forEach((p) => (p.onclick = () => {

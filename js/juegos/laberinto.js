@@ -188,7 +188,7 @@
             const X = px + U / 2, Y = py + U / 2 - U * 0.06, ini = prev[k] || [X, Y];
             nuevas[k] = [X, Y];
             fich += `<g class="pz" data-x="${X}" data-y="${Y}" style="transform:translate(${ini[0]}px,${ini[1]}px)">
-              <ellipse cy="${q * 0.36}" rx="${q * 0.34}" ry="${q * 0.12}" fill="rgba(42,27,61,.4)"/>
+              <ellipse cy="${q * 0.36}" rx="${q * 0.34}" ry="${q * 0.12}" fill="rgba(42,29,21,.4)"/>
               <path d="M ${-q * 0.3} ${q * 0.34} Q ${-q * 0.3} ${q * 0.08} ${-q * 0.1} ${-q * 0.04} L ${q * 0.1} ${-q * 0.04} Q ${q * 0.3} ${q * 0.08} ${q * 0.3} ${q * 0.34} Z" fill="${COLORES[k]}" stroke="${OSC[k]}" stroke-width="1.8"/>
               <circle cy="${-q * 0.2}" r="${q * 0.21}" fill="${COLORES[k]}" stroke="${OSC[k]}" stroke-width="1.8"/>
               <circle cx="${-q * 0.07}" cy="${-q * 0.27}" r="${q * 0.07}" fill="#fff" opacity=".7"/>

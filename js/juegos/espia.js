@@ -36,16 +36,16 @@
 
   App.util.css("espia", `
 .ep{display:flex;flex-direction:column;gap:8px;width:100%}
-.ep-carta{border-radius:22px;padding:14px;text-align:center;color:#fff;font-weight:800;box-shadow:0 6px 0 rgba(42,27,61,.25);cursor:pointer;min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.ep-carta{border-radius:22px;padding:14px;text-align:center;color:#fff;font-weight:800;box-shadow:0 6px 0 rgba(42,29,21,.25);cursor:pointer;min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .ep-carta.lugar{background:linear-gradient(140deg,#27b97c,#1f8fd9)}
-.ep-carta.espia{background:linear-gradient(140deg,#c2203f,#2a1b3d)}
+.ep-carta.espia{background:linear-gradient(140deg,#c2203f,#2a1d15)}
 .ep-carta.oculta{background:linear-gradient(140deg,#8d6bff,#5b3fc0)}
 .ep-carta .g{font-size:2rem;line-height:1}
 .ep-carta .t{font-size:1.4rem;line-height:1.1}
 .ep-carta small{opacity:.9;font-weight:700}
 .ep-reloj{text-align:center;font-weight:800;color:var(--tinta);text-shadow:none;font-size:1.1rem}
 .ep-lista{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-.ep-lista button{border:0;border-radius:10px;background:rgba(255,255,255,.85);padding:4px 2px;font:inherit;font-size:.72rem;font-weight:700;color:#2a1b3d;line-height:1.15;display:flex;gap:3px;align-items:center;justify-content:center;text-align:center;min-height:34px}
+.ep-lista button{border:0;border-radius:10px;background:rgba(255,255,255,.85);padding:4px 2px;font:inherit;font-size:.72rem;font-weight:700;color:var(--tinta);line-height:1.15;display:flex;gap:3px;align-items:center;justify-content:center;text-align:center;min-height:34px}
 .ep-lista button.tachado{opacity:.35;text-decoration:line-through}
 .ep-lista button.elige{outline:3px solid #ff4f6d;background:#fff}
 .ep-pers{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
@@ -58,7 +58,7 @@
     id: "espia",
     nombre: "¿Dónde estamos?",
     icono: "🕵️",
-    color: "linear-gradient(140deg,#2a1b3d,#c2203f)",
+    color: "linear-gradient(140deg,#2a1d15,#c2203f)",
     desc: "Todos saben el lugar menos el espía. ¡Descúbrelo!",
     jugadores: [3, 4],
     reglas: [

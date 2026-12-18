@@ -8,7 +8,7 @@
   App.util.css("palillos", `
 .pl{display:flex;flex-direction:column;gap:8px;align-items:center;width:100%;padding:4px 0}
 .pl-fila{display:flex;gap:var(--g,8px);justify-content:center;align-items:flex-end;min-height:var(--h,86px);padding:6px 12px 10px;border-radius:14px;position:relative}
-.pl-fila::after{content:"";position:absolute;left:4px;right:4px;bottom:2px;height:8px;border-radius:5px;background:linear-gradient(180deg,#c28a52,#8a5a2c);box-shadow:0 3px 4px rgba(0,0,0,.3);z-index:0}
+.pl-fila::after{content:"";position:absolute;left:4px;right:4px;bottom:2px;height:8px;border-radius:5px;background:linear-gradient(180deg,var(--miel),var(--miel-o));box-shadow:0 3px 4px rgba(0,0,0,.3);z-index:0}
 .pl-p{width:var(--w,24px);height:var(--h,86px);border:0;padding:0;border-radius:6px 6px 4px 4px;cursor:pointer;position:relative;z-index:1;flex:none;
   background:linear-gradient(90deg,rgba(255,255,255,.45) 0 14%,transparent 30%,transparent 70%,rgba(0,0,0,.25) 100%),repeating-linear-gradient(180deg,transparent 0 18px,rgba(120,70,10,.35) 18px 20px),linear-gradient(90deg,#e6a64a,#ffd47a 45%,#d98c2a);
   box-shadow:0 5px 5px rgba(0,0,0,.35);transition:transform .15s,opacity .25s,filter .15s}

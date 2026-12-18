@@ -126,6 +126,8 @@
     return dialogo(`<h3 class="t-ico">${ICO(j)} Cómo se juega a ${esc(j.nombre)}</h3>${reglasHTML(j)}`, [...(demo ? [{ txt: "Ver cómo se juega", valor: 2, clase: "menta" }] : []), { txt: "¡Entendido!", valor: 1, clase: "tomate" }])
       .then((v) => (v === 2 ? verDemo(j) : v));
   }
+  function aplicarGrande() { document.documentElement.classList.toggle("grande", !!LS.get("jm_grande", 0)); }
+  aplicarGrande();
   /** mini vídeo animado del juego (js/demo.js) */
   function verDemo(j) { return window.Demo && Demo.hay(j.id) ? Demo.ver(j.id, j.nombre, ICO(j)) : Promise.resolve(); }
   const botonDemo = (j) => (window.Demo && Demo.hay(j.id) ? `<button class="btn menta btn-demo" id="b-demo">${Demo.icono} Ver cómo se juega</button>` : "");
@@ -137,10 +139,14 @@
     b.onclick = async () => {
       const ops = [{ txt: "Seguir", valor: 0 }, { txt: LS.get("jm_mudo", 0) ? "Activar sonido" : "Silenciar sonido", valor: 3 }];
       if (actual) ops.unshift({ txt: "Volver al menú", valor: 1, clase: "mostaza" });
+      if (actual && App.rendirse) ops.unshift({ txt: "Rendirse", valor: 4 });
+      ops.push({ txt: LS.get("jm_grande", 0) ? "Letra normal" : "Letra y piezas grandes", valor: 5 });
       ops.unshift({ txt: sala.solo ? "Salir" : "Salir de la sala", valor: 2, clase: "tomate" });
       const v = await dialogo(sala.solo ? `<h3>Jugando solo</h3><p class="peq">Para jugar con otras personas, sal y crea una sala.</p>` : `<h3>Sala ${esc(sala.codigo)}</h3><p class="peq">Para jugar con otra persona, sal de la sala y crea una nueva.</p>`, ops);
       if (v === 1) { if (await confirmar(sala.solo ? "¿Dejar la partida y volver al menú?" : "¿Dejar la partida y volver al menú? Tu rival también vuelve.")) { sala.enviar("menu", {}); irMenu(); } }
       if (v === 2) { if (await confirmar(sala.solo ? "¿Salir?" : "¿Salir de la sala?")) salir(); }
+      if (v === 4 && App.rendirse) App.rendirse();
+      if (v === 5) { const g = LS.get("jm_grande", 0) ? 0 : 1; LS.set("jm_grande", g); aplicarGrande(); aviso(g ? "Letra y piezas grandes" : "Letra normal"); if (actual && actual.refrescar) { try { actual.refrescar(); } catch (e) {} } }
       if (v === 3) { const m = LS.get("jm_mudo", 0) ? 0 : 1; LS.set("jm_mudo", m); aviso(m ? "Sonido y vibración desactivados" : "Sonido activado"); }
     };
   }
@@ -301,6 +307,7 @@
   }
 
   function irMenu() {
+    App.rendirse = null;
     ayudaDe = null;
     if (actual) { try { actual.desmontar && actual.desmontar(); } catch (e) {} actual = null; }
     if (sala) LS.del("jm_partida_" + sala.codigo);
