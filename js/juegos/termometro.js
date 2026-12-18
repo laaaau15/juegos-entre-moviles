@@ -36,22 +36,22 @@
   App.util.css("termo", `
 .tm{display:flex;flex-direction:column;gap:8px;align-items:center;width:100%}
 .tm-dial{width:100%;max-width:460px;display:block}
-.tm-ext{display:flex;justify-content:space-between;width:100%;max-width:460px;font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);font-size:1.05rem}
-.tm-ext span{background:rgba(42,27,61,.35);border-radius:999px;padding:3px 12px}
-.tm-info{font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);text-align:center;line-height:1.25}
-.tm-guia{background:#fff;border-radius:18px;padding:10px 14px;text-align:center;font-weight:700;width:100%;max-width:460px;box-shadow:0 4px 0 rgba(42,27,61,.15)}
+.tm-ext{display:flex;justify-content:space-between;width:100%;max-width:460px;font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(42,29,21,.3);font-size:1.05rem}
+.tm-ext span{background:rgba(42,29,21,.35);border-radius:999px;padding:3px 12px}
+.tm-info{font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(42,29,21,.3);text-align:center;line-height:1.25}
+.tm-guia{background:var(--marfil);border-radius:18px;padding:10px 14px;text-align:center;font-weight:700;width:100%;max-width:460px;box-shadow:0 4px 0 rgba(42,29,21,.15)}
 .tm-guia b{color:#c2203f}
 .tm input[type=range]{width:100%;max-width:460px;height:44px;accent-color:#ff4f6d}
 .tm-pts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .tm-pts div{background:rgba(255,255,255,.85);border-radius:14px;padding:4px 10px;font-weight:800;display:flex;gap:6px;align-items:center}
 .tm-pts .ok{box-shadow:0 0 0 3px #ffc93c}
 .tm-resul{display:flex;flex-direction:column;gap:5px;width:100%;max-width:460px}
-.tm-res{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border-radius:14px;padding:6px 12px;font-weight:800;font-size:.9rem;box-shadow:0 3px 0 rgba(42,27,61,.15)}
+.tm-res{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--marfil);border-radius:14px;padding:6px 12px;font-weight:800;font-size:.9rem;box-shadow:0 3px 0 rgba(42,29,21,.15)}
 .tm-res b{background:#ffc93c;border-radius:999px;padding:1px 10px}
 .tm-res.guia{background:#f1e7ff}
 .tm-leyenda{display:flex;gap:6px;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:.8rem;text-shadow:0 1px 0 rgba(0,0,0,.3)}
 .tm-leyenda i{width:16px;height:16px;border-radius:50%;border:2px solid #fff;display:inline-block;margin-left:6px}
-.tm-tabla{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);font-size:.9rem}
+.tm-tabla{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(42,29,21,.3);font-size:.9rem}
 `);
 
   App.registrar({
@@ -134,7 +134,7 @@
         }
         if (objetivo != null && !bandas) {
           const [px, py] = MED(objetivo), [qx, qy] = [150 + 150 * Math.cos(((180 - 1.8 * objetivo) * Math.PI) / 180), 150 - 150 * Math.sin(((180 - 1.8 * objetivo) * Math.PI) / 180)];
-          s += `<line x1="150" y1="150" x2="${qx.toFixed(1)}" y2="${qy.toFixed(1)}" stroke="#fff" stroke-width="2" stroke-dasharray="3 5" opacity=".8"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="13" fill="#fff" stroke="#2a1b3d" stroke-width="3"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="6" fill="#e0314b"/>`;
+          s += `<line x1="150" y1="150" x2="${qx.toFixed(1)}" y2="${qy.toFixed(1)}" stroke="#fff" stroke-width="2" stroke-dasharray="3 5" opacity=".8"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="13" fill="#fff" stroke="#2a1d15" stroke-width="3"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="6" fill="#e0314b"/>`;
         }
         if (objetivo != null && bandas) {
           const banda = (d, col, op) => {
@@ -145,7 +145,7 @@
           };
           s += banda(A, "#fff", 0.55) + banda(15, "#ffe08a", 0.85) + banda(9, "#ffb300", 0.95) + banda(4, "#d6293f", 1);
         }
-        s += `<circle cx="150" cy="150" r="14" fill="#2a1b3d"/>`;
+        s += `<circle cx="150" cy="150" r="14" fill="#2a1d15"/>`;
         return { s, izq, der };
       }
 
@@ -169,7 +169,7 @@
           J.forEach((p) => { if (p.id !== g && S.adiv[p.id] != null) { const [x, y] = MED(S.adiv[p.id]); agujas += `<line x1="150" y1="150" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${p.color}" stroke-width="5" stroke-linecap="round"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11" fill="${p.color}" stroke="#fff" stroke-width="3"/><text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${esc((p.nombre || "?")[0].toUpperCase())}</text>`; } });
         } else if (!soyGuia) {
           const [x, y] = MED(S.mio ?? 50);
-          agujas = `<line id="tm-aguja" x1="150" y1="150" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#2a1b3d" stroke-width="7" stroke-linecap="round"/>`;
+          agujas = `<line id="tm-aguja" x1="150" y1="150" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#2a1d15" stroke-width="7" stroke-linecap="round"/>`;
         }
         const tabla = J.map((p) => `<span>${p.id === yoId ? "Tú" : esc(p.nombre)}: ${S.puntos[p.id] || 0}</span>`).join("");
         const ph = [`Ronda ${S.r} de ${R}`, `Guía: ${soyGuia ? "¡tú!" : esc(nombre(g))}`].join(" · ");

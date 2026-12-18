@@ -6,7 +6,7 @@
   "use strict";
   const C = 7, F = 6;
   App.util.css("cuatro", `
-.c4{position:relative;background:linear-gradient(160deg,#d6a566,#b98443);border-radius:22px;padding:8px;box-shadow:inset 0 0 0 2px #8f6428,inset 0 3px 0 rgba(255,255,255,.35),0 6px 0 #7a5420,0 12px 22px rgba(42,29,21,.3);display:grid;grid-template-columns:repeat(${C},1fr);gap:6px}
+.c4{position:relative;background:var(--miel);border-radius:22px;padding:8px;box-shadow:inset 0 0 0 2px var(--miel-o),inset 0 3px 0 rgba(255,255,255,.35),0 6px 0 var(--miel-o),0 12px 22px rgba(42,29,21,.3);display:grid;grid-template-columns:repeat(${C},1fr);gap:6px}
 .c4-col{display:grid;grid-template-rows:repeat(${F},1fr);gap:6px;border:0;background:none;padding:0;cursor:pointer;border-radius:12px}
 .c4-col:active{background:rgba(255,255,255,.12)}
 .c4.bloq .c4-col{cursor:default}

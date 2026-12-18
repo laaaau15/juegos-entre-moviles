@@ -182,7 +182,7 @@ input.codigo{text-transform:uppercase;letter-spacing:.35em;text-align:center;fon
   --terracota:#b4502a; --terracota-o:#7f3418; --miel:#c69255; --miel-o:#8f6428; --tapete:#2e6f40; --tapete-o:#1d4a2a;
   --azul:#3f5f86; --azul-o:#28405e; --lila:#7a5a86; --lila-o:#533a5c; --tomate:#b4502a; --tomate-o:#7f3418;
   --menta:#2e6f40; --menta-o:#1d4a2a; --mostaza:#e0b36a; --mostaza-o:#a87a30; --rosa:#c97a8a;
-  --canto:#b89f82; --relieve:0 5px 0 #b89f82,0 8px 16px rgba(42,29,21,.22);
+  --canto:#b89f82; --nogal:#5a3a22; --verde-tapete:var(--tapete); --relieve:0 5px 0 #b89f82,0 8px 16px rgba(42,29,21,.22);
   --sombra:var(--relieve); --r:20px;
   --titulo:"Fraunces",Georgia,"Times New Roman",serif;
 }

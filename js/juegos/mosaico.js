@@ -11,20 +11,20 @@
   App.util.css("mosaico", `
 .mo{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
 .mo-top{display:flex;gap:12px;align-items:center;justify-content:center;width:100%}
-.mo-muestra{background:#fff;border-radius:14px;padding:6px;box-shadow:0 4px 0 rgba(42,27,61,.2);text-align:center;font-weight:800;font-size:.8rem;flex:none}
+.mo-muestra{background:#fff;border-radius:14px;padding:6px;box-shadow:0 4px 0 rgba(42,29,21,.2);text-align:center;font-weight:800;font-size:.8rem;flex:none}
 .mo-muestra .g{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:3px}
 .mo-prog{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
 .mo-p{background:rgba(255,255,255,.6);border-radius:12px;padding:4px 8px;font-weight:800;font-size:.78rem;display:flex;align-items:center;gap:6px}
 .mo-p .n{flex:none;width:68px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.mo-p .b{flex:1;height:10px;background:rgba(42,27,61,.15);border-radius:6px;overflow:hidden}
+.mo-p .b{flex:1;height:10px;background:rgba(42,29,21,.15);border-radius:6px;overflow:hidden}
 .mo-p .b i{display:block;height:100%;background:linear-gradient(90deg,#1fd1a5,#4d7cff);border-radius:6px;transition:width .3s}
 .mo-p b{flex:none;width:28px;text-align:right}
-.mo-tab{touch-action:none;position:relative;background:#5a3a22;border-radius:16px;padding:5px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),0 5px 0 rgba(42,27,61,.28)}
+.mo-tab{touch-action:none;position:relative;background:var(--nogal);border-radius:16px;padding:5px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),var(--relieve)}
 .mo-f{position:absolute;border-radius:22%;transition:left .14s ease-out,top .14s ease-out;box-shadow:inset 0 -4px 0 rgba(0,0,0,.22),inset 0 3px 0 rgba(255,255,255,.45),0 3px 0 rgba(0,0,0,.35);cursor:pointer}
 .mo-f::after{content:"";position:absolute;left:14%;top:12%;width:30%;height:22%;border-radius:50%;background:rgba(255,255,255,.55)}
 .mo-z{position:absolute;border:3px solid #fff;border-radius:12px;pointer-events:none;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
 .mo-hueco{position:absolute;border-radius:22%;background:rgba(0,0,0,.28)}
-.mo-cuenta{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:5rem;font-weight:800;color:#fff;text-shadow:0 4px 0 rgba(42,27,61,.4);background:rgba(90,58,34,.82);border-radius:16px;z-index:5}
+.mo-cuenta{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:5rem;font-weight:800;color:#fff;text-shadow:0 4px 0 rgba(42,29,21,.4);background:rgba(90,58,34,.82);border-radius:16px;z-index:5}
 .mo-info{text-align:center;font-weight:800;font-size:.85rem;color:var(--tinta);text-shadow:none;min-height:1.3em}
 .mo-fin{position:fixed;left:0;right:0;bottom:0;padding:0 14px calc(14px + var(--sa-b));z-index:60;display:flex;justify-content:center;animation:subeFin .35s cubic-bezier(.2,1.3,.5,1)}
 .mo-fin .tarjeta{max-width:520px;width:100%;text-align:center;padding:14px 16px}

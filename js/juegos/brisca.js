@@ -12,7 +12,7 @@
   App.util.css("brisca", `
 .br{display:flex;flex-direction:column;gap:10px;width:100%;align-items:center}
 .br-top{display:flex;gap:14px;align-items:center;justify-content:center;width:100%}
-.br-k{width:72px;height:104px;border-radius:12px;background:linear-gradient(160deg,#fff,#f1eadb);border:3px solid #fff;box-shadow:inset 0 -5px 0 rgba(0,0,0,.08),0 4px 0 rgba(42,27,61,.28);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:inherit;padding:0;font-weight:800;user-select:none;cursor:default}
+.br-k{width:72px;height:104px;border-radius:12px;background:linear-gradient(160deg,#fff,#f1eadb);border:3px solid #fff;box-shadow:inset 0 -5px 0 rgba(0,0,0,.08),0 4px 0 rgba(42,29,21,.28);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:inherit;padding:0;font-weight:800;user-select:none;cursor:default}
 .br-k .n{font-size:1.9rem;line-height:1}
 .br-k .s{font-size:1.7rem;line-height:1.1}
 .br-k .s .ic,.br-k .ic-palo{width:1.8rem;height:1.8rem}
@@ -22,10 +22,10 @@
 .br-k.tr{transform:rotate(90deg);margin:0 14px}
 .br-k.mano{cursor:pointer;width:84px;height:120px}
 .br-k.mano .n{font-size:2.2rem}.br-k.mano .s{font-size:2rem}
-.br-k.mano.si{box-shadow:0 0 0 4px #ffc93c,0 4px 0 rgba(42,27,61,.28);transform:translateY(-4px)}
+.br-k.mano.si{box-shadow:0 0 0 4px #ffc93c,0 4px 0 rgba(42,29,21,.28);transform:translateY(-4px)}
 .br-mesa{display:flex;gap:16px;justify-content:center;align-items:center;min-height:128px;background:rgba(255,255,255,.3);border-radius:18px;width:100%;padding:10px 0}
 .br-mesa .vacio{width:72px;height:104px;border-radius:12px;border:3px dashed rgba(255,255,255,.7)}
-.br-mesa .q{font-size:.85rem;font-weight:800;text-align:center;color:#2a1b3d;margin-top:3px}
+.br-mesa .q{font-size:.85rem;font-weight:800;text-align:center;color:var(--tinta);margin-top:3px}
 .br-mano{display:flex;gap:10px;justify-content:center}
 @media (max-height:700px){.br-k{width:58px;height:84px}.br-k.mano{width:68px;height:96px}.br-mesa{min-height:100px;padding:6px 0}.br-mesa .vacio{width:58px;height:84px}.br-k .n{font-size:1.5rem}.br-k .s{font-size:1.3rem}}
 .br-info{text-align:center;font-weight:800;color:var(--tinta);text-shadow:none;font-size:.88rem;min-height:1.2em}

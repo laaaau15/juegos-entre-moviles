@@ -33,7 +33,7 @@
   const cara = (f) => `<svg viewBox="0 0 40 50" width="100%" height="100%" style="pointer-events:none">${CARAS[f]()}</svg>`;
   const NCARAS = 23;
   App.util.css("pagoda", `
-.pg{position:relative;width:100%;background:linear-gradient(160deg,#2f9e6e,#1f7a55);border-radius:18px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.2),0 5px 0 rgba(42,27,61,.25);user-select:none;touch-action:manipulation;overflow:hidden}
+.pg{position:relative;width:100%;background:linear-gradient(160deg,#2f9e6e,#1f7a55);border-radius:18px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.2),0 5px 0 rgba(42,29,21,.25);user-select:none;touch-action:manipulation;overflow:hidden}
 .pg-t{position:absolute;border-radius:7px;background:linear-gradient(150deg,#fffdf4,#efe3c2);display:flex;align-items:center;justify-content:center;font-weight:800;cursor:pointer;transition:filter .15s,transform .15s,opacity .25s}
 .pg-t.bloq{filter:brightness(.66) saturate(.7)}
 .pg-t.sel{outline:3px solid #ffc93c;transform:translate(-2px,-3px)}

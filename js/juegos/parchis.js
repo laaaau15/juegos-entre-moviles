@@ -167,10 +167,10 @@
             const sal = SAL.indexOf(i);
             const fill = sal >= 0 ? COLORES[sal] : "#fff";
             s += `<rect x="${x * U + 1.5}" y="${y * U + 1.5}" width="${U - 3}" height="${U - 3}" rx="7" fill="${fill}" stroke="#d8c59a" stroke-width="1.5" ${sal >= 0 && !cols.includes(sal) ? 'opacity=".35"' : ""}/>`;
-            if (SEG.has(i) && sal < 0) s += `<text x="${(x + 0.5) * U}" y="${(y + 0.5) * U + 5}" font-size="14" text-anchor="middle" opacity=".7">⭐</text>`;
+            if (SEG.has(i) && sal < 0) s += `<svg x="${(x + 0.5) * U - 8}" y="${(y + 0.5) * U - 8}" width="16" height="16" viewBox="0 0 64 64" opacity=".85">${Iconos.emo("⭐")}</svg>`;
           }
           // meta
-          { const [x, y] = vista([6, 6]); s += `<rect x="${x * U - 4}" y="${y * U - 4}" width="${U + 8}" height="${U + 8}" rx="12" fill="#2a1b3d"/><text x="${(x + 0.5) * U}" y="${(y + 0.5) * U + 8}" font-size="24" text-anchor="middle">🏁</text>`; }
+          { const [x, y] = vista([6, 6]); s += `<rect x="${x * U - 4}" y="${y * U - 4}" width="${U + 8}" height="${U + 8}" rx="12" fill="#2a1d15"/><svg x="${(x + 0.5) * U - 13}" y="${(y + 0.5) * U - 13}" width="26" height="26" viewBox="0 0 64 64">${Iconos.emo("🏁")}</svg>`; }
           // fichas
           const mias = (e.turno === api.yo && e.ganador < 0 && (e.fase === "mover" || e.fase === "bonus")) ? movibles(e, api.yo, e.fase === "mover" ? e.dado : e.bonus) : [];
           const dN = e.fase === "mover" ? e.dado : e.bonus;
@@ -190,11 +190,11 @@
             const ini = prev[key] || [X, Y];
             fich += `<g class="pz ${mov ? "mov" : ""}" data-s="${o.sI}" data-p="${o.p}" data-x="${X}" data-y="${Y}" style="transform:translate(${ini[0]}px,${ini[1]}px)">
               ${mov ? `<circle class="aro" r="${q * 0.62}" cy="${q * 0.1}" fill="none" stroke="#fff" stroke-width="3"/>` : ""}
-              <ellipse cy="${q * 0.38}" rx="${q * 0.36}" ry="${q * 0.13}" fill="rgba(42,27,61,.35)"/>
+              <ellipse cy="${q * 0.38}" rx="${q * 0.36}" ry="${q * 0.13}" fill="rgba(42,29,21,.35)"/>
               <path d="M ${-q * 0.3} ${q * 0.36} Q ${-q * 0.3} ${q * 0.1} ${-q * 0.1} ${-q * 0.02} L ${q * 0.1} ${-q * 0.02} Q ${q * 0.3} ${q * 0.1} ${q * 0.3} ${q * 0.36} Z" fill="${c}" stroke="${d}" stroke-width="1.6"/>
               <circle cy="${-q * 0.17}" r="${q * 0.21}" fill="${c}" stroke="${d}" stroke-width="1.6"/>
               <circle cx="${-q * 0.07}" cy="${-q * 0.24}" r="${q * 0.07}" fill="#fff" opacity=".7"/></g>`;
-            if (mov) { const it = intento(e, o.sI, o.p, dN); const [gx, gy] = px(celdaPieza(e, o.sI, it.a, o.p)); fant += `<circle class="fant" data-p="${o.p}" cx="${gx}" cy="${gy}" r="${U * 0.42}" fill="${c}" opacity=".35" stroke="#2a1b3d" stroke-width="2.5" stroke-dasharray="4 3"/>`; }
+            if (mov) { const it = intento(e, o.sI, o.p, dN); const [gx, gy] = px(celdaPieza(e, o.sI, it.a, o.p)); fant += `<circle class="fant" data-p="${o.p}" cx="${gx}" cy="${gy}" r="${U * 0.42}" fill="${c}" opacity=".35" stroke="#2a1d15" stroke-width="2.5" stroke-dasharray="4 3"/>`; }
           }));
           // el dado y los mensajes
           const u = e.ult;

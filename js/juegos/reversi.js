@@ -8,11 +8,11 @@
   const N = 8;
   const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
   App.util.css("reversi", `
-.rv{background:linear-gradient(160deg,#1fd1a5,#0f9c7a);border-radius:20px;padding:7px;box-shadow:0 6px 0 #0a7a5f,0 14px 26px rgba(42,27,61,.25);display:grid;grid-template-columns:repeat(${N},1fr);gap:3px}
+.rv{background:var(--tapete);border-radius:20px;padding:7px;box-shadow:0 6px 0 var(--tapete-o),0 14px 26px rgba(42,29,21,.25);display:grid;grid-template-columns:repeat(${N},1fr);gap:3px}
 .rv-c{aspect-ratio:1;border:0;padding:0;border-radius:7px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;cursor:pointer;perspective:300px}
 .rv.bloq .rv-c{cursor:default}
 .rv-f{width:82%;height:82%;border-radius:50%;transition:transform .35s}
-.rv-f.j0{background:radial-gradient(circle at 35% 30%,#5a4a70,#2a1b3d 65%);box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.rv-f.j0{background:radial-gradient(circle at 35% 30%,#5a4a70,#2a1d15 65%);box-shadow:0 0 0 2px rgba(255,255,255,.6),0 3px 0 rgba(0,0,0,.3)}
 .rv-f.j1{background:radial-gradient(circle at 35% 30%,#fff,#e9e1f1 65%);box-shadow:0 3px 0 rgba(0,0,0,.2)}
 .rv-f.gira{animation:gira .4s}
 @keyframes gira{50%{transform:rotateY(90deg)}}
@@ -57,12 +57,12 @@
     solo: true,
     nombre: "Reversi",
     icono: "⚫",
-    color: "linear-gradient(140deg,#0f9c7a,#2a1b3d)",
+    color: "linear-gradient(140deg,#0f9c7a,#2a1d15)",
     desc: "Encierra las fichas del otro y dales la vuelta.",
     reglas: ["Empiezan 4 fichas en el centro. Las negras empiezan.", "Pon tu ficha de forma que <b>encierres en línea recta</b> (horizontal, vertical o diagonal) fichas del otro entre la nueva y otra tuya.", "Todas las fichas encerradas <b>se dan la vuelta</b> y pasan a ser tuyas.", "Solo puedes poner donde encierres algo: esas casillas brillan. Si no puedes, pasa el turno solo.", "Cuando nadie puede jugar, gana quien tenga <b>más fichas</b>."],
     iniciar(ctx) {
       return App.turnos(ctx, {
-        fichas: ['<span style="width:22px;height:22px;border-radius:50%;background:#2a1b3d;display:inline-block"></span>',
+        fichas: ['<span style="width:22px;height:22px;border-radius:50%;background:#2a1d15;display:inline-block"></span>',
                  '<span style="width:22px;height:22px;border-radius:50%;background:#fff;display:inline-block;box-shadow:inset 0 0 0 2px #ddd"></span>'],
         bot: (e, q) => { const m = botReversi(e.g, q); return m ? { x: m[0], y: m[1] } : null; },
         textoTurno: () => "Te toca: pon donde brilla",

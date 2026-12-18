@@ -19,7 +19,7 @@
     K: '<rect x="20.8" y="1" width="3.4" height="11" rx="1"/><rect x="17.5" y="4.2" width="10" height="3.4" rx="1"/><path d="M12.5,23 Q12.5,12 22.5,12 Q32.5,12 32.5,23 l-2.5,11 h-15z"/><path d="M12.5,35 Q15,44 10.5,52 h24 Q30,44 32.5,35z"/>',
   };
   const DEFS = '<defs><linearGradient id="ajw" x1="0" x2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#efe5d3"/><stop offset="1" stop-color="#b8a78c"/></linearGradient><linearGradient id="ajb" x1="0" x2="1"><stop offset="0" stop-color="#5d5780"/><stop offset=".5" stop-color="#2a2540"/><stop offset="1" stop-color="#0f0b19"/></linearGradient></defs>';
-  const pieza = (c, t) => `<svg class="aj-sv" viewBox="0 0 45 60" aria-hidden="true">${DEFS}<g fill="url(#aj${c})" stroke="${c === "w" ? "#6b5a42" : "#0b0814"}" stroke-width="1.2" stroke-linejoin="round">${BASE}${CUERPO[t]}</g>${t === "N" ? `<circle cx="26.5" cy="17" r="1.6" fill="${c === "w" ? "#2a1b3d" : "#fff"}"/>` : ""}<path d="M14,52 Q13.5,38 15.5,28" stroke="#fff" stroke-width="2" fill="none" opacity="${c === "w" ? ".0" : ".28"}" stroke-linecap="round"/></svg>`;
+  const pieza = (c, t) => `<svg class="aj-sv" viewBox="0 0 45 60" aria-hidden="true">${DEFS}<g fill="url(#aj${c})" stroke="${c === "w" ? "#6b5a42" : "#0b0814"}" stroke-width="1.2" stroke-linejoin="round">${BASE}${CUERPO[t]}</g>${t === "N" ? `<circle cx="26.5" cy="17" r="1.6" fill="${c === "w" ? "#2a1d15" : "#fff"}"/>` : ""}<path d="M14,52 Q13.5,38 15.5,28" stroke="#fff" stroke-width="2" fill="none" opacity="${c === "w" ? ".0" : ".28"}" stroke-linecap="round"/></svg>`;
   const NOMBRE = { Q: "Dama", R: "Torre", B: "Alfil", N: "Caballo" };
   App.util.css("ajedrez", `
 .aj-mesa{display:flex;justify-content:center}
@@ -34,7 +34,7 @@
 .aj-c.sel{box-shadow:inset 0 0 0 3px var(--mostaza)}
 .aj-c.ult{box-shadow:inset 0 0 0 100px rgba(255,201,60,.35)}
 .aj-c.jaque{box-shadow:inset 0 0 0 100px rgba(255,79,109,.55)}
-.aj-c.dest::after{content:"";position:absolute;left:35%;top:35%;width:30%;height:30%;border-radius:50%;background:rgba(42,27,61,.35)}
+.aj-c.dest::after{content:"";position:absolute;left:35%;top:35%;width:30%;height:30%;border-radius:50%;background:rgba(42,29,21,.35)}
 .aj-c.dest.come::after{left:7%;top:7%;width:86%;height:86%;background:none;border:4px solid rgba(214,41,63,.75)}
 .aj-coord{position:absolute;left:3px;top:1px;font-size:.55rem;font-weight:800;opacity:.45;font-family:inherit}
 `);
@@ -165,7 +165,7 @@
     solo: true,
     nombre: "Ajedrez",
     icono: "♟️",
-    color: "linear-gradient(140deg,#e08a5c,#2a1b3d)",
+    color: "linear-gradient(140deg,#e08a5c,#2a1d15)",
     desc: "El clásico, con todas sus reglas.",
     reglas: [
       "Blancas contra negras; empiezan las blancas. Tus piezas salen siempre abajo.",
@@ -178,7 +178,7 @@
     iniciar(ctx) {
       let sel = null;
       return App.turnos(ctx, {
-        fichas: ['<span style="font-size:1.4rem;color:#fff;text-shadow:0 0 2px #2a1b3d,0 0 2px #2a1b3d">♚</span>', '<span style="font-size:1.4rem;color:#2a1b3d">♚</span>'],
+        fichas: ['<span style="font-size:1.4rem;color:#fff;text-shadow:0 0 2px #2a1d15,0 0 2px #2a1d15">♚</span>', '<span style="font-size:1.4rem;color:var(--tinta)">♚</span>'],
         bot: (e, q) => botAjedrez(e, q),
         textoTurno: (e) => (enJaque(e.g, e.turno === 0 ? "w" : "b") ? "¡Estás en jaque!" : "Te toca mover"),
         inicial: () => {

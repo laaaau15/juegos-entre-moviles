@@ -9,13 +9,13 @@
   const ROJO = (s) => s === 1 || s === 2;
   const RK = (r) => (r === 1 ? "A" : r === 11 ? "J" : r === 12 ? "Q" : r === 13 ? "K" : String(r));
   App.util.css("solitarios", `
-.so{position:relative;width:100%;background:linear-gradient(160deg,#e8c999,#cf9f66);border-radius:18px;box-shadow:inset 0 -6px 0 rgba(90,50,10,.22),0 5px 0 rgba(42,27,61,.25);user-select:none;touch-action:manipulation}
-.so-c{position:absolute;border-radius:6px;background:linear-gradient(160deg,#fffdf6,#f3ead3);box-shadow:0 1.5px 0 rgba(42,27,61,.45),inset 0 -2px 0 rgba(120,80,20,.12);font-weight:800;overflow:hidden;transition:left .18s,top .18s}
+.so{position:relative;width:100%;background:linear-gradient(160deg,#e8c999,#cf9f66);border-radius:18px;box-shadow:inset 0 -6px 0 rgba(90,50,10,.22),0 5px 0 rgba(42,29,21,.25);user-select:none;touch-action:manipulation}
+.so-c{position:absolute;border-radius:6px;background:linear-gradient(160deg,#fffdf6,#f3ead3);box-shadow:0 1.5px 0 rgba(42,29,21,.45),inset 0 -2px 0 rgba(120,80,20,.12);font-weight:800;overflow:hidden;transition:left .18s,top .18s}
 .so-c .a{position:absolute;left:2px;top:1px;line-height:1.0;font-weight:800}
 .so-c .m{position:absolute;right:0;left:0;bottom:2px;text-align:center;line-height:1}
-.so-c.r{color:#d6293f}.so-c.n{color:#2a1b3d}
+.so-c.r{color:#d6293f}.so-c.n{color:var(--tinta)}
 .so-c.dorso{background:repeating-linear-gradient(45deg,#8a6a3e 0 4px,#6e5230 4px 8px);border:2px solid #fffdf6}
-.so-c.sel{box-shadow:0 0 0 3px #ffc93c,0 1.5px 0 rgba(42,27,61,.45);z-index:50}
+.so-c.sel{box-shadow:0 0 0 3px #ffc93c,0 1.5px 0 rgba(42,29,21,.45);z-index:50}
 .so-h{position:absolute;border-radius:6px;border:2px dashed rgba(90,50,10,.35);display:flex;align-items:center;justify-content:center;color:rgba(90,50,10,.4);font-weight:800}
 .so-c.pista,.so-h.pista{outline:4px solid #ff4f6d;z-index:60;animation:soPista .6s ease-in-out infinite alternate}
 @keyframes soPista{to{outline-color:#ffc93c}}
@@ -23,7 +23,7 @@
 .so-barra{display:flex;gap:6px;margin-top:8px;align-items:center}
 .so-barra .btn{flex:1;min-height:40px;font-size:.86rem;padding:6px 8px}
 .so-info{text-align:center;font-weight:800;font-size:.8rem;color:var(--tinta);text-shadow:none;height:22px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.so-barra .info{flex:1.2;text-align:center;font-weight:800;font-size:.8rem;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3)}
+.so-barra .info{flex:1.2;text-align:center;font-weight:800;font-size:.8rem;color:#fff;text-shadow:0 2px 0 rgba(42,29,21,.3)}
 .so-fin{position:fixed;left:0;right:0;bottom:0;padding:0 14px calc(14px + var(--sa-b));z-index:60;display:flex;justify-content:center;animation:subeFin .35s cubic-bezier(.2,1.3,.5,1)}
 .so-fin .tarjeta{max-width:520px;width:100%;text-align:center;padding:14px 16px}
 `);
@@ -310,7 +310,7 @@
 
   App.registrar({
     id: "spider", solo: true, sinRival: true, jugadores: [1, 1],
-    nombre: "Spider", icono: "\u2663\uFE0E", color: "linear-gradient(140deg,#2a1b3d,#7a4fdb)",
+    nombre: "Spider", icono: "\u2663\uFE0E", color: "linear-gradient(140deg,#2a1d15,#7a4fdb)",
     desc: "Solitario de 10 columnas: forma escaleras completas de K a A.",
     reglas: [
       "Objetivo: formar <b>8 escaleras completas del mismo palo, de K a A</b>. Cada vez que completas una, se retira sola.",

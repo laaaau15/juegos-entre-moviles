@@ -8,32 +8,32 @@
   const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
   App.util.css("mentiroso", `
 .mt{display:flex;flex-direction:column;gap:8px;width:100%;align-items:stretch}
-.mt-puja{background:#fff;border-radius:18px;padding:8px 10px;text-align:center;box-shadow:0 4px 0 rgba(42,27,61,.18);font-weight:800;min-height:64px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px}
+.mt-puja{background:#fff;border-radius:18px;padding:8px 10px;text-align:center;box-shadow:0 4px 0 rgba(42,29,21,.18);font-weight:800;min-height:64px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px}
 .mt-puja .g{font-size:1.6rem;display:flex;align-items:center;gap:8px}
 .mt-puja small{font-size:.74rem;color:#6b5a85}
 .mt-riv{display:flex;flex-direction:column;gap:5px}
 .mt-fila{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.5);border-radius:14px;padding:4px 8px;min-height:40px}
-.mt-fila.act{background:#fff;box-shadow:0 3px 0 rgba(42,27,61,.15)}
+.mt-fila.act{background:#fff;box-shadow:0 3px 0 rgba(42,29,21,.15)}
 .mt-fila.out{opacity:.4}
 .mt-fila .n{font-weight:800;font-size:.82rem;width:76px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mt-dados{display:flex;gap:5px;flex-wrap:wrap;flex:1;align-items:center}
-.mt-d{width:30px;height:30px;border-radius:8px;background:linear-gradient(145deg,#fff,#e8e0f5);box-shadow:inset 0 -3px 0 rgba(42,27,61,.15),0 3px 0 rgba(42,27,61,.28);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:4px;flex:none}
-.mt-d i{border-radius:50%;background:#2a1b3d;margin:1px}
+.mt-d{width:30px;height:30px;border-radius:8px;background:linear-gradient(145deg,#fff,#e8e0f5);box-shadow:inset 0 -3px 0 rgba(42,29,21,.15),0 3px 0 rgba(42,29,21,.28);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:4px;flex:none}
+.mt-d i{border-radius:50%;background:#2a1d15;margin:1px}
 .mt-d.g{width:46px;height:46px;border-radius:12px;padding:6px}
 .mt-d.g i{margin:2px}
 .mt-d.res i{background:#e0314b}
 .mt-d.res{outline:3px solid #ffc93c}
-.mt-d.oculto{background:linear-gradient(145deg,#7a5cc9,#4a2f8a);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:.9rem;box-shadow:0 3px 0 rgba(42,27,61,.35)}
+.mt-d.oculto{background:linear-gradient(145deg,#7a5cc9,#4a2f8a);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:.9rem;box-shadow:0 3px 0 rgba(42,29,21,.35)}
 .mt-yo{background:rgba(255,255,255,.7);border-radius:18px;padding:8px;display:flex;flex-direction:column;gap:8px;align-items:center}
 .mt-yo .mt-dados{justify-content:center;flex:none}
 .mt-ctl{display:flex;align-items:center;gap:6px;justify-content:center;width:100%}
 .mt-ctl .q{font-weight:800;font-size:1.5rem;min-width:36px;text-align:center}
-.mt-ctl button.s{width:40px;height:40px;border-radius:50%;border:0;background:#fff;font:inherit;font-weight:800;font-size:1.3rem;box-shadow:0 3px 0 rgba(42,27,61,.25);cursor:pointer}
+.mt-ctl button.s{width:40px;height:40px;border-radius:50%;border:0;background:#fff;font:inherit;font-weight:800;font-size:1.3rem;box-shadow:0 3px 0 rgba(42,29,21,.25);cursor:pointer}
 .mt-caras{display:flex;gap:5px;justify-content:center}
 .mt-caras button{border:0;background:rgba(255,255,255,.7);border-radius:10px;padding:3px;cursor:pointer}
 .mt-caras button.sel{background:#fff;box-shadow:0 0 0 3px #ff4f6d}
 .mt-acc{display:flex;gap:8px;width:100%}
-.mt-rev{background:#fff4d6;border-radius:14px;padding:6px 10px;font-weight:800;font-size:.8rem;text-align:center;color:#2a1b3d}
+.mt-rev{background:#fff4d6;border-radius:14px;padding:6px 10px;font-weight:800;font-size:.8rem;text-align:center;color:var(--tinta)}
 `);
 
   const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };

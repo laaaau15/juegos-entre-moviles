@@ -18,7 +18,7 @@
   App.util.css("turnos", `
 .t-jug{display:flex;gap:8px;margin-bottom:10px}
 .t-jug>div{flex:1;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.55);border-radius:16px;padding:6px 10px;font-weight:800;min-width:0;transition:background .2s,transform .2s}
-.t-jug>div.activo{background:#fff;box-shadow:0 4px 0 rgba(42,27,61,.15);transform:translateY(-2px)}
+.t-jug>div.activo{background:#fff;box-shadow:0 4px 0 rgba(42,29,21,.15);transform:translateY(-2px)}
 .t-jug .f{font-size:1.4rem;line-height:1;flex:none;display:flex}
 .t-jug .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;font-size:.95rem}
 .t-jug .p{font-size:1.3rem}

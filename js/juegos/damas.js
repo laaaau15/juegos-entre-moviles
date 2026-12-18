@@ -10,7 +10,7 @@
   "use strict";
   const N = 8;
   App.util.css("damas", `
-.dm{background:linear-gradient(160deg,#d6a566,#b98443);border-radius:18px;padding:7px;box-shadow:inset 0 0 0 2px #8f6428,0 6px 0 #7a5420,0 12px 22px rgba(42,29,21,.3);display:grid;grid-template-columns:repeat(${N},1fr)}
+.dm{background:var(--miel);border-radius:18px;padding:7px;box-shadow:inset 0 0 0 2px var(--miel-o),0 6px 0 var(--miel-o),0 12px 22px rgba(42,29,21,.3);display:grid;grid-template-columns:repeat(${N},1fr)}
 .dm-c{aspect-ratio:1;border:0;padding:0;display:flex;align-items:center;justify-content:center;position:relative}
 .dm-c.cl{background:#fbefe0}
 .dm-c.os{background:#a9622f;cursor:pointer}

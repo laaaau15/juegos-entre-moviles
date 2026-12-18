@@ -7,14 +7,14 @@
   "use strict";
   const COL = ["#ff4f6d", "#4d7cff", "#1fb58f", "#ffb300"];
   App.util.css("cajas", `
-.cj{background:#fff;border-radius:22px;box-shadow:0 6px 0 rgba(42,27,61,.15),0 14px 26px rgba(42,27,61,.2);padding:6px;touch-action:manipulation}
+.cj{background:var(--marfil);border-radius:22px;box-shadow:0 6px 0 rgba(42,29,21,.15),0 14px 26px rgba(42,29,21,.2);padding:6px;touch-action:manipulation}
 .cj svg{display:block;width:100%;height:auto}
 .cj .hit{fill:transparent;cursor:pointer}
 .cj .hit:hover+.ln.libre{stroke:#e4d9ee}
 .cj .ln{stroke-linecap:round;stroke-width:9}
 .cj .ln.libre{stroke:#f1eaf6;stroke-dasharray:2 16}
 .cj .ln.ult{animation:late .9s 2}
-.cj .pt{fill:#2a1b3d}
+.cj .pt{fill:#2a1d15}
 .cj .caja{animation:sale .3s cubic-bezier(.2,1.4,.5,1);transform-box:fill-box;transform-origin:center}
 .cj text{font-weight:800;font-family:inherit;fill:#fff;text-anchor:middle;dominant-baseline:central}
 `);

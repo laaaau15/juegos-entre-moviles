@@ -44,12 +44,12 @@
   App.util.css("coco", `
 .co{display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;flex:1;width:100%;text-align:center}
 .co-t{font-weight:800;color:var(--tinta);text-shadow:none;font-size:1.1rem}
-.co-gr{font-size:2.6rem;font-weight:800;line-height:1.05;color:#2a1b3d;word-break:break-word;padding:4px 8px}
-.co-palabra{background:#fff;border-radius:24px;box-shadow:0 6px 0 rgba(42,27,61,.2);padding:26px 14px;width:100%;min-height:150px;display:flex;align-items:center;justify-content:center}
+.co-gr{font-size:2.6rem;font-weight:800;line-height:1.05;color:var(--tinta);word-break:break-word;padding:4px 8px}
+.co-palabra{background:#fff;border-radius:24px;box-shadow:0 6px 0 rgba(42,29,21,.2);padding:26px 14px;width:100%;min-height:150px;display:flex;align-items:center;justify-content:center}
 .co-frente .g{font-size:6rem;line-height:1}
 .co-frente .n{font-size:1.4rem;font-weight:800}
 .co-acc{display:flex;gap:10px;width:100%}
-.co-card{position:relative;flex:1;width:100%;min-height:330px;border-radius:28px;overflow:hidden;background:linear-gradient(150deg,#7a5cc9,#e0314b);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;box-shadow:inset 0 -8px 0 rgba(0,0,0,.2),0 8px 0 rgba(42,27,61,.25);transition:background .15s}
+.co-card{position:relative;flex:1;width:100%;min-height:330px;border-radius:28px;overflow:hidden;background:linear-gradient(150deg,#7a5cc9,#e0314b);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;box-shadow:inset 0 -8px 0 rgba(0,0,0,.2),0 8px 0 rgba(42,29,21,.25);transition:background .15s}
 .co-card .co-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .co-card .co-emo{position:absolute;inset:0 0 28% 0;display:flex;align-items:center;justify-content:center;font-size:8.5rem;filter:drop-shadow(0 8px 6px rgba(0,0,0,.3))}
 .co-pal{position:relative;width:100%;padding:14px 10px 18px;font-size:2.7rem;font-weight:800;line-height:1;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35);background:linear-gradient(0deg,rgba(20,10,40,.82),rgba(20,10,40,0));text-align:center;word-break:break-word}
