@@ -11,37 +11,79 @@
   const NOM = ["Rubí", "Zafiro", "Esmeralda", "Topacio", "Amatista"];
   const META = 15, MAXG = 10;
 
+  const FORMAS = [
+    [[18, 8], [82, 8], [98, 38], [50, 96], [2, 38]],                                  // rubí: diamante
+    [[50, 4], [80, 14], [96, 50], [80, 86], [50, 96], [20, 86], [4, 50], [20, 14]],    // zafiro: brillante redondo
+    [[26, 6], [74, 6], [94, 26], [94, 74], [74, 94], [26, 94], [6, 74], [6, 26]],      // esmeralda: talla octogonal
+    [[50, 4], [92, 28], [92, 72], [50, 96], [8, 72], [8, 28]],                         // topacio: hexágono
+    [[50, 4], [94, 38], [76, 94], [24, 94], [6, 38]],                                  // amatista: escudo
+  ];
+  /** gema dibujada con facetas (cada color tiene su propia forma, así se distinguen sin fijarse solo en el color) */
+  function gemaSVG(k) {
+    const P = FORMAS[k], pts = (a) => a.map((p) => p.join(",")).join(" ");
+    const c = [50, 50], dentro = P.map(([x, y]) => [c[0] + (x - c[0]) * 0.5, c[1] + (y - c[1]) * 0.5]);
+    const caras = P.map((p, i) => { const q = P[(i + 1) % P.length], a = dentro[i], d = dentro[(i + 1) % P.length]; return `<polygon points="${pts([p, q, d, a])}" fill="${i % 3 === 0 ? "#fff" : i % 3 === 1 ? "#000" : "#fff"}" opacity="${i % 3 === 0 ? 0.32 : i % 3 === 1 ? 0.16 : 0.12}"/>`; }).join("");
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="${pts(P)}" fill="${COL[k]}" stroke="${OSC[k]}" stroke-width="4" stroke-linejoin="round"/>${caras}<polygon points="${pts(dentro)}" fill="#fff" opacity=".28"/><polygon points="${pts(P)}" fill="none" stroke="#fff" stroke-width="2.4" opacity=".7" stroke-linejoin="round"/></svg>`;
+  }
+  const perlaSVG = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="#fff3c4" stroke="#e09a00" stroke-width="5"/><circle cx="38" cy="36" r="12" fill="#fff" opacity=".8"/><text x="50" y="66" text-anchor="middle" font-size="40" font-weight="800" fill="#e09a00">★</text></svg>`;
+  const chip = (k, extra) => `<span class="mg-chip ${extra || ""}" style="--c:${k === 5 ? "#ffc93c" : COL[k]};--o:${k === 5 ? "#b97a00" : OSC[k]}">${k === 5 ? perlaSVG : gemaSVG(k)}</span>`;
+  const ESCENAS = [
+    `<rect width="100" height="130" fill="#cdeedb"/><circle cx="78" cy="22" r="9" fill="#fff6bf"/><polygon points="-5,92 30,40 66,92" fill="#8ca59a"/><polygon points="40,92 70,48 105,92" fill="#a1b8ad"/><polygon points="30,40 38,52 24,52" fill="#fff" opacity=".8"/><path d="M0,88 Q30,70 60,86 T105,80 V130 H0Z" fill="#5faf7e"/><rect x="40" y="84" width="22" height="16" rx="2" fill="#6b4a32"/><path d="M36,86 Q51,70 66,86Z" fill="#c4502f"/><rect x="48" y="90" width="7" height="10" fill="#2a1b3d"/>`,
+    `<rect width="100" height="130" fill="#ffd9a0"/><circle cx="26" cy="30" r="13" fill="#fff0a8"/><path d="M0,86 Q25,64 55,84 T105,76 V130 H0Z" fill="#e8a45a"/><path d="M0,104 Q35,88 70,104 T105,100 V130 H0Z" fill="#d68a3e"/><polygon points="52,84 66,58 80,84" fill="#e0314b"/><polygon points="72,86 84,66 96,86" fill="#2f6fe0"/><rect x="62" y="84" width="8" height="6" fill="#6b4a32"/><rect x="82" y="86" width="8" height="6" fill="#6b4a32"/>`,
+    `<rect width="100" height="130" fill="#aad8ff"/><rect y="86" width="100" height="44" fill="#3d86d6"/><path d="M0,94 q8,-5 16,0 t16,0 t16,0 t16,0 t16,0 t16,0 t16,0" stroke="#fff" stroke-width="2" fill="none" opacity=".6"/><rect x="8" y="46" width="14" height="42" fill="#e8e0f5"/><rect x="26" y="30" width="16" height="58" fill="#f6f0ff"/><polygon points="26,30 34,16 42,30" fill="#d12f50"/><rect x="46" y="52" width="14" height="36" fill="#e8e0f5"/><rect x="62" y="38" width="12" height="50" fill="#f6f0ff"/><polygon points="76,100 90,100 83,78" fill="#fff"/><rect x="82" y="78" width="2" height="22" fill="#6b4a32"/>`,
+  ];
   App.util.css("gemas", `
 .mg{display:flex;flex-direction:column;gap:5px;width:100%}
-.mg-vip{display:flex;gap:5px;justify-content:center;min-height:34px}
-.mg-v{background:rgba(255,255,255,.9);border-radius:10px;padding:2px 6px;display:flex;gap:3px;align-items:center;font-weight:800;font-size:.72rem;box-shadow:0 2px 0 rgba(42,27,61,.2)}
-.mg-v .r{width:15px;height:15px;border-radius:4px;color:#fff;font-size:.62rem;display:flex;align-items:center;justify-content:center}
-.mg-fila{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
-.mg-c{border:0;padding:0;border-radius:12px;background:#fff;box-shadow:0 3px 0 rgba(42,27,61,.22);overflow:hidden;display:flex;flex-direction:column;cursor:pointer;font:inherit;color:#2a1b3d;position:relative;text-align:left}
-.mg-c .h{display:flex;justify-content:space-between;align-items:center;padding:2px 6px;color:#fff;font-weight:800;font-size:.95rem}
-.mg-c .h i{width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)}
-.mg-c .k{display:flex;flex-wrap:wrap;gap:2px;padding:3px;align-content:flex-end;flex:1}
-.mg-c .k b{min-width:17px;height:17px;border-radius:50%;color:#fff;font-size:.68rem;display:flex;align-items:center;justify-content:center;border:1.5px solid rgba(255,255,255,.9)}
-.mg-c.vacio{background:rgba(255,255,255,.25);box-shadow:none;pointer-events:none}
-.mg-c.puedo{box-shadow:0 0 0 3px #ffc93c,0 3px 0 rgba(42,27,61,.22)}
-.mg-c.nopuedo{opacity:.82}
-.mg-banco{display:flex;gap:5px;justify-content:space-between}
-.mg-g{flex:1;border:0;border-radius:14px;padding:3px 0 4px;font:inherit;display:flex;flex-direction:column;align-items:center;gap:1px;background:rgba(255,255,255,.55);cursor:pointer;min-width:0}
-.mg-g .t{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:1rem;border:2.5px solid #fff;box-shadow:inset 0 -4px 0 rgba(0,0,0,.2),0 2px 0 rgba(42,27,61,.25)}
-.mg-g small{font-size:.62rem;font-weight:800;color:#2a1b3d}
-.mg-g.sel{background:#fff;box-shadow:0 0 0 3px #ff4f6d}
-.mg-yo{background:rgba(255,255,255,.7);border-radius:16px;padding:5px 7px;display:flex;flex-direction:column;gap:3px}
-.mg-yo .fila2{display:flex;gap:6px;align-items:center;justify-content:space-between}
-.mg-yo .pt{font-weight:800;font-size:.8rem;white-space:nowrap}
-.mg-bag{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
-.mg-bag span{display:inline-flex;align-items:center;gap:2px;font-weight:800;font-size:.72rem}
-.mg-bag span i{width:15px;height:15px;border-radius:50%;display:inline-block;border:1.5px solid #fff;box-shadow:0 1px 0 rgba(42,27,61,.3)}
-.mg-bag span u{width:15px;height:15px;border-radius:4px;display:inline-block;text-decoration:none;color:#fff;font-size:.62rem;text-align:center;line-height:15px}
-.mg-res{display:flex;gap:4px}
-.mg-res .mg-c{flex:1;max-width:25%}
-.mg-riv{font-size:.7rem;font-weight:700;color:#fff;text-shadow:0 1px 0 rgba(42,27,61,.3);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.mg-vip{display:flex;gap:6px;justify-content:center}
+.mg-v{background:linear-gradient(160deg,#fff,#f1e7ff);border-radius:12px;padding:3px 6px 3px 4px;display:flex;gap:4px;align-items:center;font-weight:800;font-size:.72rem;box-shadow:0 3px 0 rgba(42,27,61,.22),inset 0 -3px 0 rgba(0,0,0,.06)}
+.mg-v .av{width:26px;height:26px;border-radius:50%;background:linear-gradient(145deg,#ffd9a0,#e08a9a);display:flex;align-items:center;justify-content:center;font-size:1rem;box-shadow:inset 0 -2px 0 rgba(0,0,0,.15)}
+.mg-v .tr{font-weight:800;color:#b97a00}
+.mg-v .r{min-width:15px;height:15px;border-radius:4px;color:#fff;font-size:.62rem;display:inline-flex;align-items:center;justify-content:center;margin-left:1px}
+.mg-fila{display:flex;gap:5px;align-items:stretch}
+.mg-mazo{flex:none;border-radius:11px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-weight:800;position:relative;box-shadow:2px 2px 0 rgba(255,255,255,.55),4px 4px 0 rgba(42,27,61,.35),inset 0 2px 0 rgba(255,255,255,.4),inset 0 -5px 0 rgba(0,0,0,.18)}
+.mg-mazo b{font-size:1.3rem;letter-spacing:-.05em;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.mg-mazo small{font-size:.68rem;background:rgba(0,0,0,.28);border-radius:8px;padding:0 6px}
+.mg-mazo.l0{background:linear-gradient(160deg,#2fbf7a,#0f7a47)}.mg-mazo.l1{background:linear-gradient(160deg,#ffd152,#d18a00)}.mg-mazo.l2{background:linear-gradient(160deg,#4d8dff,#1b4aa8)}
+.mg-mazo.vacio{opacity:.35}
+.mg-c{border:0;padding:0;border-radius:11px;background:#fff;box-shadow:0 4px 0 rgba(42,27,61,.28),0 8px 10px rgba(42,27,61,.15);overflow:hidden;position:relative;cursor:pointer;font:inherit;color:#2a1b3d;flex:none}
+.mg-c .art{position:absolute;inset:0}.mg-c .art svg{width:100%;height:100%;display:block}
+.mg-c .tint{position:absolute;inset:0;background:var(--b);opacity:.22;mix-blend-mode:multiply}
+.mg-c .top{position:absolute;left:0;right:0;top:0;height:27%;background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,255,255,.8));display:flex;justify-content:space-between;align-items:center;padding:0 6px;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.mg-c .top .p{font-weight:800;font-size:1.25rem;line-height:1;color:#2a1b3d}
+.mg-c .top .gm svg{width:21px;height:21px;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.mg-c .cost{position:absolute;left:4px;bottom:4px;display:flex;flex-direction:column-reverse;gap:2px}
+.mg-c .cost b{width:19px;height:19px;border-radius:50%;color:#fff;font-size:.7rem;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.4),inset 0 -3px 0 rgba(0,0,0,.2);text-shadow:0 1px 0 rgba(0,0,0,.3)}
+.mg-c.vacio{background:rgba(255,255,255,.2);box-shadow:none;pointer-events:none}
+.mg-c.puedo{box-shadow:0 0 0 3px #ffc93c,0 0 14px 3px rgba(255,201,60,.9),0 4px 0 rgba(42,27,61,.28);transform:translateY(-3px)}
+.mg-c.nopuedo{filter:saturate(.8) brightness(.95)}
+.mg-chip{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;flex:none;position:relative;
+  background:repeating-conic-gradient(var(--c) 0 18deg,#fff 18deg 36deg);box-shadow:0 3px 0 var(--o),0 5px 0 rgba(0,0,0,.22),inset 0 0 0 1.5px rgba(0,0,0,.18)}
+.mg-chip::before{content:"";position:absolute;inset:4px;border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 70%,#fff),var(--c) 55%,var(--o));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)}
+.mg-chip svg{position:relative;width:62%;height:62%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+.mg-banco{display:flex;gap:4px;justify-content:space-between;background:rgba(42,27,61,.28);border-radius:18px;padding:5px 5px 7px}
+.mg-g{flex:1;border:0;border-radius:14px;padding:2px 0;font:inherit;display:flex;flex-direction:column;align-items:center;gap:5px;background:transparent;cursor:pointer;min-width:0;position:relative}
+.mg-g .mg-chip{width:38px;height:38px}
+.mg-g small{font-size:.8rem;font-weight:800;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.4);line-height:1}
+.mg-g .mas{position:absolute;top:-4px;right:2px;background:#ff4f6d;color:#fff;border-radius:999px;font-size:.7rem;font-weight:800;padding:0 6px;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.mg-g.sel .mg-chip{transform:translateY(-6px);box-shadow:0 0 0 3px #fff,0 8px 0 var(--o),0 10px 0 rgba(0,0,0,.2)}
+.mg-yo{background:rgba(255,255,255,.9);border-radius:18px;padding:6px 8px 8px;display:flex;flex-direction:column;gap:5px;box-shadow:0 4px 0 rgba(42,27,61,.18)}
+.mg-yo .cab{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:.78rem}
+.mg-yo .cab .pt{background:#2a1b3d;color:#fff;border-radius:999px;padding:1px 10px;font-size:.85rem}
+.mg-mias{display:flex;gap:4px;justify-content:space-between}
+.mg-mi{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.mg-mi .mg-chip{width:32px;height:32px}
+.mg-mi .n{position:absolute;top:-5px;right:0;background:#2a1b3d;color:#fff;border-radius:999px;font-size:.72rem;font-weight:800;min-width:18px;text-align:center;padding:0 4px}
+.mg-mi .d{font-size:.62rem;font-weight:800;border-radius:6px;padding:0 5px;color:#fff;margin-top:2px}
+.mg-mi.cero .mg-chip{opacity:.35;filter:grayscale(.5)}
+.mg-res{display:flex;gap:6px}
+.mg-riv{font-size:.72rem;font-weight:800;color:#fff;text-shadow:0 1px 0 rgba(42,27,61,.4);display:flex;gap:5px;align-items:center;flex-wrap:wrap;background:rgba(42,27,61,.2);border-radius:12px;padding:2px 8px}
+.mg-riv .mini{display:inline-flex;align-items:center;gap:1px}
+.mg-riv .mini .mg-chip{width:14px;height:14px;box-shadow:0 1px 0 var(--o)}
+.mg-riv .mini .mg-chip::before{inset:2px}
+.mg-riv .mini u{text-decoration:none;font-size:.68rem}
 .mg-acc{display:flex;gap:8px}
-.mg-info{font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);text-align:center;font-size:.85rem;min-height:1.1em}
+.mg-acc .btn{min-height:42px;margin:0;font-size:.95rem}
+.mg-info{font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);text-align:center;font-size:.82rem;min-height:1.1em}
 `);
 
   const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -92,7 +134,7 @@
       return App.turnos(ctx, {
         fichaJugador: true,
         retardo: 1100,
-        textoTurno: () => "Te toca: coge gemas, reserva o compra",
+        textoTurno: () => "Tu turno: coge, reserva o compra",
         puntos: (e) => e.pj.map((p) => p.pts),
         bot: (e, q) => botGemas(e, q),
         inicial: () => {
@@ -154,23 +196,31 @@
         pintar(el, e, api) {
           const yo = api.yo, P = e.pj[yo], miTurno = api.miTurno;
           if (!miTurno) sel = [];
-          const W = Math.min(el.clientWidth || 360, 460), cw = Math.floor((W - 15) / 4);
+          const W = Math.min(el.clientWidth || 360, 460), dw = Math.round(W * 0.14), cw = Math.floor((W - dw - 20) / 4);
+          const resta = 40 + 66 + 112 + 34 * (e.np - 1) + (P.res.length ? 60 : 0) + 135;
+          const top = el.getBoundingClientRect().top;
+          const ch = Math.max(66, Math.min(Math.round(cw * 1.32), Math.floor((window.innerHeight - top - resta) / 3) - 5));
           const costes = (c) => c.c.map((n, k) => (n ? `<b style="background:${COL[k]}">${n}</b>` : "")).join("");
-          const tarjeta = (c, l, i, tipo) => {
-            if (!c) return `<div class="mg-c vacio" style="height:${Math.floor(cw * 0.9)}px"></div>`;
+          const tarjeta = (c, l, i, tipo, w, h) => {
+            if (!c) return `<div class="mg-c.vacio" style="width:${w}px;height:${h}px"></div>`;
             const pg = pago(P, c), ok = miTurno && pg;
-            return `<button class="mg-c ${ok ? "puedo" : miTurno ? "nopuedo" : ""}" data-t="${tipo}" data-l="${l}" data-i="${i}" style="height:${Math.floor(cw * 0.9)}px" aria-label="Taller">
-              <div class="h" style="background:${COL[c.b]}"><span>${c.pt || ""}</span><i></i></div><div class="k">${costes(c)}</div></button>`;
+            return `<button class="mg-c ${ok ? "puedo" : miTurno ? "nopuedo" : ""}" data-t="${tipo}" data-l="${l}" data-i="${i}" style="width:${w}px;height:${h}px;--b:${COL[c.b]}" aria-label="Taller de ${NOM[c.b]}">
+              <span class="art"><svg viewBox="0 0 100 130" preserveAspectRatio="xMidYMid slice">${ESCENAS[c.l]}</svg></span><span class="tint"></span>
+              <span class="top"><span class="p">${c.pt || ""}</span><span class="gm">${gemaSVG(c.b)}</span></span><span class="cost">${costes(c)}</span></button>`;
           };
-          const vip = e.nobles.map((rq) => `<div class="mg-v">👑3 ${rq.map((n, k) => (n ? `<span class="r" style="background:${COL[k]}">${n}</span>` : "")).join("")}</div>`).join("");
-          const filas = [2, 1, 0].map((l) => `<div class="mg-fila">${e.mesa[l].map((c, i) => tarjeta(c, l, i, "c")).join("")}</div>`).join("");
-          const banco = `<div class="mg-banco">${[0, 1, 2, 3, 4].map((k) => `<button class="mg-g ${sel.filter((x) => x === k).length ? "sel" : ""}" data-g="${k}" aria-label="${NOM[k]}"><span class="t" style="background:${COL[k]}">${sel.filter((x) => x === k).length ? "+" + sel.filter((x) => x === k).length : e.banco[k]}</span><small>${e.banco[k]}</small></button>`).join("")}
-            <div class="mg-g" style="cursor:default"><span class="t" style="background:linear-gradient(140deg,#ffe08a,#ff9f1c)">⭐</span><small>${e.com}</small></div></div>`;
-          const bolsa = (p) => `<div class="mg-bag">${p.gem.map((n, k) => (n ? `<span><i style="background:${COL[k]}"></i>${n}</span>` : "")).join("")}${p.com ? `<span><i style="background:#ffc93c"></i>${p.com}⭐</span>` : ""}${p.bonos.map((n, k) => (n ? `<span><u style="background:${COL[k]}">${n}</u></span>` : "")).join("")}${!total(p) && !p.bonos.some((x) => x) ? '<span style="opacity:.6">sin nada aún</span>' : ""}</div>`;
-          const rivales = e.pj.map((p, s) => (s === yo ? "" : `<div class="mg-riv"><b>${api.esc(api.nombre(s))}</b>${bolsa(p)}${p.res.length ? `<span>📌${p.res.length}</span>` : ""}</div>`)).join("");
+          const AV = ["👸", "🤴", "🧙", "🧑‍🎨", "👩‍🚀", "🕵️", "🧑‍🍳", "🧑‍🌾"];
+          const vip = e.nobles.map((rq, i) => `<div class="mg-v"><span class="av">${AV[(i * 3 + rq.join("").length) % AV.length]}</span><span class="tr">3</span>${rq.map((n, k) => (n ? `<span class="r" style="background:${COL[k]}">${n}</span>` : "")).join("")}</div>`).join("");
+          const filas = [2, 1, 0].map((l) => `<div class="mg-fila"><div class="mg-mazo l${l} ${e.mazos[l].length ? "" : "vacio"}" style="width:${dw}px;height:${ch}px"><b>${"I".repeat(l + 1)}</b><small>${e.mazos[l].length}</small></div>${e.mesa[l].map((c, i) => tarjeta(c, l, i, "c", cw, ch)).join("")}</div>`).join("");
+          const cuantosSel = (k) => sel.filter((x) => x === k).length;
+          const banco = `<div class="mg-banco">${[0, 1, 2, 3, 4].map((k) => `<button class="mg-g ${cuantosSel(k) ? "sel" : ""}" data-g="${k}" aria-label="${NOM[k]}">${cuantosSel(k) ? `<span class="mas">+${cuantosSel(k)}</span>` : ""}${chip(k)}<small>${e.banco[k]}</small></button>`).join("")}
+            <div class="mg-g" style="cursor:default" aria-label="Perla comodín">${chip(5)}<small>${e.com}</small></div></div>`;
+          const mini = (p) => `${p.gem.map((n, k) => (n ? `<span class="mini">${chip(k)}<u>${n}</u></span>` : "")).join("")}${p.com ? `<span class="mini">${chip(5)}<u>${p.com}</u></span>` : ""}${p.bonos.map((n, k) => (n ? `<span class="mini"><u style="background:${COL[k]};color:#fff;border-radius:4px;padding:0 4px">${n}</u></span>` : "")).join("")}`;
+          const rivales = e.pj.map((p, s) => (s === yo ? "" : `<div class="mg-riv"><b>${api.esc(api.nombre(s))}</b> ⭐${p.pts} ${mini(p)}${p.res.length ? `<span>📌${p.res.length}</span>` : ""}</div>`)).join("");
           const valido = validar(e, sel);
-          const mio = `<div class="mg-yo"><div class="fila2">${bolsa(P)}<span class="pt">⭐${P.pts} pts</span></div>
-            ${P.res.length ? `<div class="mg-res">${P.res.map((c, i) => tarjeta(c, 0, i, "cr")).join("")}</div>` : ""}</div>`;
+          const mias = `<div class="mg-mias">${[0, 1, 2, 3, 4].map((k) => `<div class="mg-mi ${P.gem[k] ? "" : "cero"}">${chip(k)}<span class="n">${P.gem[k]}</span>${P.bonos[k] ? `<span class="d" style="background:${COL[k]}">−${P.bonos[k]} desc.</span>` : `<span class="d" style="opacity:0">·</span>`}</div>`).join("")}
+            <div class="mg-mi ${P.com ? "" : "cero"}">${chip(5)}<span class="n">${P.com}</span><span class="d" style="opacity:0">·</span></div></div>`;
+          const mio = `<div class="mg-yo"><div class="cab"><span>Tus gemas (${total(P)}/${MAXG}) y descuentos</span><span class="pt">⭐ ${P.pts} pts</span></div>${mias}
+            ${P.res.length ? `<div class="mg-res">${P.res.map((c, i) => tarjeta(c, 0, i, "cr", Math.min(cw, 62), 56)).join("")}</div>` : ""}</div>`;
           el.innerHTML = `<div class="mg"><div class="mg-vip">${vip}</div>${filas}${banco}
             <div class="mg-info">${sel.length ? (valido === true ? `Coger: ${sel.map((k) => NOM[k]).join(", ")}` : valido) : e.ultima ? "¡Última ronda! Alguien ha llegado a 15" : ""}</div>
             ${sel.length && miTurno ? `<div class="mg-acc"><button class="btn crece" id="mg-no">Cancelar</button><button class="btn tomate crece" id="mg-si" ${valido === true ? "" : "disabled"}>Coger gemas</button></div>` : ""}
