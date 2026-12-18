@@ -353,7 +353,7 @@
       if (j.reglas) LS.set("jm_reglas_" + j.id, 1);
       pintar("opciones", `${barra()}
         <h2 class="titulo-menu t-ico">${ICO(j)} ${esc(j.nombre)}</h2>
-        ${j.reglas ? `<div class="tarjeta" style="margin-bottom:12px"><h3 class="t-ico">${UI("libro")} Cómo se juega</h3>${reglasHTML(j)}${botonDemo(j) ? `<div class="fila" style="margin-top:12px">${botonDemo(j)}</div>` : ""}</div>` : ""}
+        ${j.reglas ? `<div class="tarjeta" style="margin-bottom:12px"><h3 class="t-ico">${UI("libro")} Cómo se juega</h3>${botonDemo(j) ? `<div class="fila" style="margin:4px 0 12px">${botonDemo(j)}</div>` : ""}${reglasHTML(j)}</div>` : ""}
         <div class="col">${ops.map((o) => `<div class="tarjeta"><h3>${esc(o.nombre)}</h3><div class="chips" data-o="${o.id}">${o.valores
           .map(([v, t]) => `<button class="chip" data-v="${esc(v)}" aria-pressed="${String(sel[o.id]) === String(v)}">${esc(t)}</button>`).join("")}</div></div>`).join("")}</div>
         <div class="crece"></div>
