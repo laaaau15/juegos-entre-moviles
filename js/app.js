@@ -17,7 +17,7 @@
   const JUEGOS = [];
   // Los que vendrán (se van activando a medida que se programan)
   const PRONTO = [
-    ["🔤", "Palabras en el tablero"], ["🧹", "Escoba"],
+    ["🔤", "Palabras en el tablero"],
   ];
 
   let sala = null;   // Conexion.Sala
@@ -295,7 +295,7 @@
     const nj = 1 + (sala.solo ? 1 : presentes.length);
     const cabe = (j) => { const [a, b] = j.jugadores || [2, 2]; return sala.solo ? !!j.solo : nj >= a && nj <= b; };
     const rango = (j) => { const [a, b] = j.jugadores || [2, 2]; return a === b ? `Para ${a}` : `De ${a} a ${b}`; };
-    const CATS = { tablero: ["🧩", "Tablero", ["cuatro", "cajas", "reversi", "damas", "ajedrez", "hex", "laberinto", "flota", "oca", "parchis", "palillos", "gemas"]], cartas: ["🃏", "Cartas y dados", ["diezmil", "mentiroso", "colorines", "brisca", "cinquillo"]], fiesta: ["🎉", "Fiesta y palabras", ["quien", "colores", "termometro", "espia", "coco"]] };
+    const CATS = { tablero: ["🧩", "Tablero", ["cuatro", "cajas", "reversi", "damas", "ajedrez", "hex", "laberinto", "flota", "oca", "parchis", "palillos", "gemas"]], cartas: ["🃏", "Cartas y dados", ["diezmil", "mentiroso", "colorines", "brisca", "cinquillo", "escoba"]], fiesta: ["🎉", "Fiesta y palabras", ["quien", "colores", "termometro", "espia", "coco"]] };
     const catDe = (j) => Object.keys(CATS).find((k) => CATS[k][2].includes(j.id)) || "fiesta";
     const tile = (j) => `<button class="juego" style="--c:${j.color}" data-j="${j.id}"><span class="ico">${j.icono}</span><b>${esc(j.nombre)}</b><small>${esc(j.desc)}</small><span class="ins">${sala.solo ? "🤖 solo" : "👥 " + (rango(j).replace("Para ", "").replace("De ", "").replace(" a ", "–"))}${j.solo && !sala.solo ? " · 🤖" : ""}</span></button>`;
     const bloques = Object.keys(CATS).map((k) => { const l = JUEGOS.filter(cabe).filter((j) => catDe(j) === k); return l.length ? `<div class="sub-menu">${CATS[k][0]} ${CATS[k][1]}</div><div class="juegos">${l.map(tile).join("")}</div>` : ""; }).join("");
