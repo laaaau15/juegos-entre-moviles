@@ -89,10 +89,10 @@
       "Las casillas con ⭐ son <b>seguras</b>: ahí nadie te puede comer. Dos fichas del mismo color juntas forman una <b>barrera</b> que nadie puede pasar.",
       "En tu turno, toca la ficha que quieres mover: las que pueden moverse parpadean y se marca adónde llegarían.",
     ],
-    opciones: [{ id: "f", nombre: "Fichas por jugador", valores: [[2, "2 fichas (partida corta)"], [4, "4 fichas (completa)"]] }],
-    preparar(op) { return { f: +op.f || 2 }; },
+    opciones: [{ id: "f", nombre: "Fichas por jugador", valores: [[4, "4 fichas (completa, la de siempre)"], [2, "2 fichas (partida corta)"]] }],
+    preparar(op) { return { f: +op.f || 4 }; },
     iniciar(ctx) {
-      const NP = ctx.jugadores.length, nf = ctx.config.f || 2, cols = POR_ASIENTO[NP];
+      const NP = ctx.jugadores.length, nf = ctx.config.f || 4, cols = POR_ASIENTO[NP];
       let prev = {};
       const colorSeat = cols.map((k) => COLORES[k]);
       return App.turnos(ctx, {

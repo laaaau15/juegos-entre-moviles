@@ -128,7 +128,7 @@
     desc: "De famosos. Preguntad en voz alta y bajad caras.",
     reglas: ["Cada uno tiene en secreto un famoso del tablero. Los dos tableros son iguales.", "Por turnos, haz en voz alta una pregunta de <b>sí o no</b>: «¿Es futbolista?», «¿Lleva gafas?», «¿Es español?»…", "Con la respuesta, <b>baja las caras</b> que ya no pueden ser (tócalas y se dan la vuelta). Luego pulsa <b>Pasar turno</b>.", "Cuando lo sepas, pulsa <b>¡Ya lo sé!</b> y toca la cara. Si aciertas, ganas. <b>Si fallas, pierdes.</b>", "Arriba ves tu personaje: tócalo para taparlo si alguien mira tu móvil."],
     opciones: [
-      { id: "grupo", nombre: "Famosos de…", valores: [["mezcla", "🎲 De todo"], ["futbol", "⚽ Fútbol"], ["musica", "🎤 Música"], ["cine", "🎬 Cine y tele"], ["deporte", "🏅 Otros deportes"], ["historia", "📜 Historia y ciencia"]] },
+      { id: "grupo", nombre: "Famosos de…", valores: [["mezcla", "🎲 De todo"], ["futbol", "⚽ Fútbol"], ["musica", "🎤 Música"], ["actuales", "🎞️ Cine y series de ahora"], ["cine", "🎬 Cine (clásicos)"], ["influencers", "📱 Influencers y streamers"], ["tele", "📺 Televisión y humor"], ["deporte", "🏅 Otros deportes"], ["historia", "📜 Historia y ciencia"]] },
       { id: "n", nombre: "Tamaño del tablero", valores: [[24, "24 caras"], [16, "16 (rápida)"], [30, "30 (larga)"]] },
     ],
     preparar(op) {

@@ -15,6 +15,19 @@
     ["Verano", "Invierno"], ["Suerte", "Habilidad"], ["Para niños", "Para mayores"], ["Ordenado", "Caótico"], ["Cobarde", "Valiente"],
     ["Pasado de moda", "De moda"], ["Tranquilo", "Estresante"], ["Normal", "Friki"], ["De día", "De noche"], ["Natural", "Artificial"],
     ["Comida basura", "Comida de lujo"], ["Cutre", "Elegante"], ["Divertido de ver", "Divertido de hacer"], ["Cariñoso", "Antipático"],
+    ["Mejor película", "Peor película"], ["Se come con las manos", "Con cubiertos"], ["Planeta Tierra", "Espacio"], ["Cosa de abuelos", "Cosa de niños"],
+    ["Se da por WhatsApp", "Se da en persona"], ["Desayuno", "Cena"], ["Sofá", "Gimnasio"], ["Sirve para dormir", "Sirve para despertar"],
+    ["Superpoder inútil", "Superpoder genial"], ["Animal que da miedo", "Animal que da ternura"], ["Olor horrible", "Olor delicioso"],
+    ["Pelo corto", "Pelo larguísimo"], ["Cosa de ciudad", "Cosa de campo"], ["Trabajo de oficina", "Trabajo de aventura"], ["Mejor en pareja", "Mejor solo"],
+    ["Se tira a la basura", "Se guarda para siempre"], ["Regalo horrible", "Regalo perfecto"], ["Vergüenza ajena", "Orgullo"], ["Plan de casa", "Plan de salida"],
+    ["Se pierde fácilmente", "Nunca se pierde"], ["Cosa de playa", "Cosa de montaña"], ["Famoso por bueno", "Famoso por malo"], ["Dormir", "No dormir nada"],
+    ["Fiesta de cumpleaños", "Funeral"], ["Tarta de queso", "Brócoli"], ["Cosa de peques", "Cosa de millonarios"], ["Cosa que se rompe", "Cosa irrompible"],
+    ["Serie para maratonear", "Serie para olvidar"], ["Cantante", "Cantante que desafina"], ["Mejor invento", "Peor invento"], ["Juego de mesa", "Videojuego"],
+    ["Navidad", "Halloween"], ["Gato", "Perro"], ["Pizza", "Ensalada"], ["Madrugador", "Búho nocturno"], ["Se hace con prisa", "Se hace sin prisa"],
+    ["Cosa que da risa", "Cosa que da miedo"], ["Cosa que se lleva puesta", "Cosa que se lleva en el bolso"], ["Cosa de superhéroes", "Cosa de villanos"],
+    ["Suena fatal", "Suena de maravilla"], ["Lunes", "Viernes"], ["Examen", "Vacaciones"], ["Vampiro", "Hombre lobo"], ["Mejor excusa", "Peor excusa"],
+    ["Cosa que se toca", "Cosa que no se toca"], ["Cosa de Instagram", "Cosa de la vida real"], ["Aburrimiento total", "Fiesta total"], ["Mejor cita", "Peor cita"],
+    ["Cosa de dentista", "Cosa de peluquero"], ["Verde", "Rojo"], ["Cosa más española", "Cosa menos española"], ["Se escucha en la radio", "Se ve en la tele"],
   ];
   const A = 22; // reparto de puntos: ≤4 → 4, ≤9 → 3, ≤15 → 2, ≤22 → 1
   const puntosDe = (obj, v) => { const d = Math.abs(obj - v); return d <= 4 ? 4 : d <= 9 ? 3 : d <= 15 ? 2 : d <= A ? 1 : 0; };
@@ -23,16 +36,22 @@
   App.util.css("termo", `
 .tm{display:flex;flex-direction:column;gap:8px;align-items:center;width:100%}
 .tm-dial{width:100%;max-width:460px;display:block}
-.tm-ext{display:flex;justify-content:space-between;width:100%;max-width:460px;font-weight:800;color:var(--tinta);text-shadow:none;font-size:1.05rem}
+.tm-ext{display:flex;justify-content:space-between;width:100%;max-width:460px;font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);font-size:1.05rem}
 .tm-ext span{background:rgba(42,27,61,.35);border-radius:999px;padding:3px 12px}
-.tm-info{font-weight:800;color:var(--tinta);text-shadow:none;text-align:center;line-height:1.25}
+.tm-info{font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);text-align:center;line-height:1.25}
 .tm-guia{background:#fff;border-radius:18px;padding:10px 14px;text-align:center;font-weight:700;width:100%;max-width:460px;box-shadow:0 4px 0 rgba(42,27,61,.15)}
 .tm-guia b{color:#c2203f}
 .tm input[type=range]{width:100%;max-width:460px;height:44px;accent-color:#ff4f6d}
 .tm-pts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .tm-pts div{background:rgba(255,255,255,.85);border-radius:14px;padding:4px 10px;font-weight:800;display:flex;gap:6px;align-items:center}
 .tm-pts .ok{box-shadow:0 0 0 3px #ffc93c}
-.tm-tabla{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;font-weight:800;color:var(--tinta);text-shadow:none;font-size:.9rem}
+.tm-resul{display:flex;flex-direction:column;gap:5px;width:100%;max-width:460px}
+.tm-res{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border-radius:14px;padding:6px 12px;font-weight:800;font-size:.9rem;box-shadow:0 3px 0 rgba(42,27,61,.15)}
+.tm-res b{background:#ffc93c;border-radius:999px;padding:1px 10px}
+.tm-res.guia{background:#f1e7ff}
+.tm-leyenda{display:flex;gap:6px;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:.8rem;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+.tm-leyenda i{width:16px;height:16px;border-radius:50%;border:2px solid #fff;display:inline-block;margin-left:6px}
+.tm-tabla{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);font-size:.9rem}
 `);
 
   App.registrar({
@@ -105,7 +124,7 @@
         } else if (m.t === "revela" && m.r === S.r && de === guiaDe(S.r)) aplicaReveal(m.obj);
       });
 
-      function dial(par, objetivo, adivs) {
+      function dial(par, objetivo, adivs, bandas) {
         const [izq, der] = PARES[par];
         let s = "";
         for (let v = 0; v < 100; v++) {
@@ -113,7 +132,11 @@
           const c = (R0, a) => [150 + R0 * Math.cos(a), 150 - R0 * Math.sin(a)].map((x) => x.toFixed(1)).join(" ");
           s += `<path d="M ${c(60, a0)} L ${c(135, a0)} L ${c(135, a1)} L ${c(60, a1)} Z" fill="hsl(${210 - v * 2.1},85%,${58 - Math.abs(v - 50) * 0.1}%)"/>`;
         }
-        if (objetivo != null) {
+        if (objetivo != null && !bandas) {
+          const [px, py] = MED(objetivo), [qx, qy] = [150 + 150 * Math.cos(((180 - 1.8 * objetivo) * Math.PI) / 180), 150 - 150 * Math.sin(((180 - 1.8 * objetivo) * Math.PI) / 180)];
+          s += `<line x1="150" y1="150" x2="${qx.toFixed(1)}" y2="${qy.toFixed(1)}" stroke="#fff" stroke-width="2" stroke-dasharray="3 5" opacity=".8"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="13" fill="#fff" stroke="#2a1b3d" stroke-width="3"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="6" fill="#e0314b"/>`;
+        }
+        if (objetivo != null && bandas) {
           const banda = (d, col, op) => {
             const v0 = Math.max(0, objetivo - d), v1 = Math.min(100, objetivo + d);
             const a0 = ((180 - 1.8 * v0) * Math.PI) / 180, a1 = ((180 - 1.8 * v1) * Math.PI) / 180;
@@ -137,7 +160,7 @@
         }
         const g = guiaDe(S.r), soyGuia = g === yoId;
         const objetivo = S.fase === "revelado" ? S.rev : soyGuia ? S.obj : null;
-        const dd = dial(S.par, objetivo, null);
+        const dd = dial(S.par, objetivo, null, S.fase === "revelado");
         const guessers = J.filter((p) => p.id !== g);
         const confirmados = guessers.filter((p) => S.adiv[p.id] != null);
         const todos = confirmados.length === guessers.length;
@@ -152,7 +175,7 @@
         const ph = [`Ronda ${S.r} de ${R}`, `Guía: ${soyGuia ? "¡tú!" : esc(nombre(g))}`].join(" · ");
         let abajo = "";
         if (S.fase === "adivinar") {
-          if (soyGuia) abajo = `<div class="tm-guia">Eres el guía. Da una <b>pista en voz alta</b> para que adivinen la zona de colores. No digas números ni los extremos.</div>
+          if (soyGuia) abajo = `<div class="tm-guia">Eres el guía. Da una <b>pista en voz alta</b> para que adivinen dónde está el <b>punto blanco</b>. No digas números ni los extremos.</div>
             <div class="tm-pts">${guessers.map((p) => `<div class="${S.adiv[p.id] != null ? "ok" : ""}">${ctx.ficha(p)}${S.adiv[p.id] != null ? "✅" : "…"}</div>`).join("")}</div>
             <button class="btn grande tomate" id="tm-rev" ${confirmados.length ? "" : "disabled"}>${todos ? "🌡️ ¡Revelar!" : confirmados.length ? "Revelar ya" : "Esperando a los demás…"}</button>`;
           else abajo = `<div class="tm-guia">Escucha la pista de <b>${esc(nombre(g))}</b>, habla con los demás y mueve la aguja.</div>
@@ -160,7 +183,10 @@
             <button class="btn grande tomate" id="tm-ok">${S.adiv[yoId] != null ? "✅ Enviado (puedes cambiarlo)" : "Confirmar"}</button>`;
         } else {
           const sig = guiaDe(S.r + 1) === yoId;
-          abajo = `<div class="tm-pts">${J.filter((p) => p.id !== g).map((p) => `<div class="ok">${ctx.ficha(p)}+${(S.ultPts || {})[p.id] ?? 0}</div>`).join("")}<div>${ctx.ficha(J.find((p) => p.id === g))}🎓 +${S.ganaGuia || 0}</div></div>
+          const etiqueta = (d) => (d <= 4 ? "¡Clavado!" : d <= 9 ? "Muy cerca" : d <= 15 ? "Cerca" : d <= A ? "Casi" : "Lejos");
+          const filas = J.filter((p) => p.id !== g).map((p) => { const d = S.adiv[p.id] != null ? Math.abs(S.rev - S.adiv[p.id]) : null; return `<div class="tm-res"><span>${ctx.ficha(p)} ${p.id === yoId ? "Tú" : esc(p.nombre)}</span><span>${d == null ? "no contestó" : `${etiqueta(d)} · a ${d}`}</span><b>+${(S.ultPts || {})[p.id] ?? 0}</b></div>`; }).join("");
+          abajo = `<div class="tm-leyenda"><i style="background:#d6293f"></i>4 <i style="background:#ffb300"></i>3 <i style="background:#ffe08a"></i>2 <i style="background:#fff"></i>1 punto</div>
+            <div class="tm-resul">${filas}<div class="tm-res guia"><span>${ctx.ficha(J.find((p) => p.id === g))} Guía</span><span>media del grupo</span><b>+${S.ganaGuia || 0}</b></div></div>
             ${sig ? `<button class="btn grande tomate" id="tm-sig">▶ Siguiente ronda: soy el guía</button>` : `<p class="tm-info">Ahora será guía ${esc(nombre(guiaDe(S.r + 1)))}…</p>`}`;
         }
         el.innerHTML = `<div class="tm">

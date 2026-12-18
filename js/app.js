@@ -21,7 +21,6 @@
   const COLORJ = { cuatro: "#2f6bff", cajas: "#1d70b8", reversi: "#0b7a5f", damas: "#d1480f", ajedrez: "#4338ca", hex: "#0b7f80", laberinto: "#b45309", flota: "#1e40af", oca: "#2b7a4b", parchis: "#c9302c", palillos: "#c2410c", gemas: "#7a4dff", diezmil: "#c9302c", mentiroso: "#be185d", colorines: "#a21caf", brisca: "#b45309", cinquillo: "#2b7a4b", quien: "#7c3aed", colores: "#c2410c", termometro: "#0f766e", espia: "#9d174d", coco: "#1e40af" };
   // Los que vendrán (se van activando a medida que se programan)
   const PRONTO = [
-    ["🔤", "Palabras en el tablero"], ["🧹", "Escoba"],
   ];
 
   let sala = null;   // Conexion.Sala
@@ -305,7 +304,7 @@
     const nj = 1 + (sala.solo ? 1 : presentes.length);
     const cabe = (j) => { const [a, b] = j.jugadores || [2, 2]; return sala.solo ? !!j.solo : nj >= a && nj <= b; };
     const rango = (j) => { const [a, b] = j.jugadores || [2, 2]; return a === b ? `Para ${a}` : `De ${a} a ${b}`; };
-    const CATS = { tablero: [UI("tablero", "ic-s"), "Tablero", ["cuatro", "cajas", "reversi", "damas", "ajedrez", "hex", "laberinto", "flota", "oca", "parchis", "palillos", "gemas"]], cartas: [UI("cartas", "ic-s"), "Cartas y dados", ["diezmil", "mentiroso", "colorines", "brisca", "cinquillo"]], fiesta: [UI("fiesta", "ic-s"), "Fiesta y palabras", ["quien", "colores", "termometro", "espia", "coco"]] };
+    const CATS = { tablero: [UI("tablero", "ic-s"), "Tablero", ["cuatro", "cajas", "reversi", "damas", "ajedrez", "hex", "laberinto", "flota", "oca", "parchis", "palillos", "gemas"]], cartas: [UI("cartas", "ic-s"), "Cartas y dados", ["diezmil", "mentiroso", "colorines", "brisca", "cinquillo", "escoba", "klondike", "spider"]], fiesta: [UI("fiesta", "ic-s"), "Fiesta y palabras", ["quien", "colores", "termometro", "espia", "coco", "palabreo", "mosaico"]] };
     const catDe = (j) => Object.keys(CATS).find((k) => CATS[k][2].includes(j.id)) || "fiesta";
     const tile = (j) => `<button class="juego" data-j="${j.id}"><span class="ico">${ICO(j)}</span><b>${esc(j.nombre)}</b><small>${esc(j.desc)}</small><span class="ins">${sala.solo ? UI("bot", "ic-s") + " solo" : UI("users", "ic-s") + " " + (rango(j).replace("Para ", "").replace("De ", "").replace(" a ", "–"))}${j.solo && !sala.solo ? " · " + UI("bot", "ic-s") : ""}</span></button>`;
     const bloques = Object.keys(CATS).map((k) => { const l = JUEGOS.filter(cabe).filter((j) => catDe(j) === k); return l.length ? `<div class="sub-menu">${CATS[k][0]} ${CATS[k][1]}</div><div class="juegos">${l.map(tile).join("")}</div>` : ""; }).join("");
