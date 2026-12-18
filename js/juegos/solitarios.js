@@ -9,14 +9,15 @@
   const ROJO = (s) => s === 1 || s === 2;
   const RK = (r) => (r === 1 ? "A" : r === 11 ? "J" : r === 12 ? "Q" : r === 13 ? "K" : String(r));
   App.util.css("solitarios", `
-.so{position:relative;width:100%;background:linear-gradient(160deg,#e8c999,#cf9f66);border-radius:18px;box-shadow:inset 0 -6px 0 rgba(90,50,10,.22),0 5px 0 rgba(42,29,21,.25);user-select:none;touch-action:manipulation}
-.so-c{position:absolute;border-radius:6px;background:linear-gradient(160deg,#fffdf6,#f3ead3);box-shadow:0 1.5px 0 rgba(42,29,21,.45),inset 0 -2px 0 rgba(120,80,20,.12);font-weight:800;overflow:hidden;transition:left .18s,top .18s}
+.so{position:relative;width:100%;border-width:6px;border-radius:16px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.so-c{touch-action:none;position:absolute;border-radius:6px;background:linear-gradient(160deg,#fffdf6,#f3ead3);box-shadow:0 1.5px 0 rgba(42,29,21,.45),inset 0 -2px 0 rgba(120,80,20,.12);font-weight:800;overflow:hidden;transition:left .18s,top .18s}
 .so-c .a{position:absolute;left:2px;top:1px;line-height:1.0;font-weight:800}
 .so-c .m{position:absolute;right:0;left:0;bottom:2px;text-align:center;line-height:1}
 .so-c.r{color:#d6293f}.so-c.n{color:var(--tinta)}
-.so-c.dorso{background:repeating-linear-gradient(45deg,#8a6a3e 0 4px,#6e5230 4px 8px);border:2px solid #fffdf6}
-.so-c.sel{box-shadow:0 0 0 3px #ffc93c,0 1.5px 0 rgba(42,29,21,.45);z-index:50}
-.so-h{position:absolute;border-radius:6px;border:2px dashed rgba(90,50,10,.35);display:flex;align-items:center;justify-content:center;color:rgba(90,50,10,.4);font-weight:800}
+.so-c.dorso{background:radial-gradient(circle at 50% 50%,transparent 38%,rgba(0,0,0,.18) 100%),repeating-linear-gradient(45deg,rgba(255,236,214,.35) 0 1.5px,transparent 1.5px 6px),repeating-linear-gradient(-45deg,rgba(255,236,214,.35) 0 1.5px,transparent 1.5px 6px),#9a2f2a;border:2.5px solid #fffdf6;box-shadow:inset 0 0 0 1.5px #9a2f2a,inset 0 0 0 2.5px rgba(255,236,214,.7),0 1.5px 0 rgba(0,0,0,.45)}
+.so-c.sel{box-shadow:0 0 0 3px #e7b53c,0 1.5px 0 rgba(42,29,21,.45);z-index:50}
+.so-h{position:absolute;border-radius:6px;border:2px dashed rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.75);font-weight:800}
+.so-c.arr{transition:none;z-index:80;box-shadow:0 0 0 3px #e7b53c,0 10px 16px rgba(0,0,0,.45)}
 .so-c.pista,.so-h.pista{outline:4px solid #ff4f6d;z-index:60;animation:soPista .6s ease-in-out infinite alternate}
 @keyframes soPista{to{outline-color:#ffc93c}}
 .so-h.p{border-color:rgba(255,201,60,.95)}
@@ -44,7 +45,8 @@
       if (!vivo) return;
       const el = ctx.el;
       const W = Math.min(window.innerWidth, Math.max(280, (el.clientWidth || 360) + 16)), g = motor.sep;
-      const N = motor.cols, cw = Math.floor((W - 6 - (N - 1) * g) / N), ch = Math.floor(cw * 1.5);
+      const MB = 12; // grosor del marco de madera (6px por lado)
+      const N = motor.cols, cw = Math.floor((W - MB - 6 - (N - 1) * g) / N), ch = Math.floor(cw * (motor.proporcion || 1.5));
       const top = el.getBoundingClientRect().top + window.scrollY;
       const H = Math.max(300, window.innerHeight - top - 116);
       const peq = cw < 40, fs = Math.max(12, Math.floor(cw * (peq ? 0.58 : 0.5)));
@@ -55,16 +57,19 @@
         ? `<div class="so-c ${ROJO(c.s) ? "r" : "n"} ${extra0 || ""}" data-z="${z}" data-i="${idx}" style="left:${x}px;top:${y}px;width:${cw}px;height:${ch}px;font-size:${fs}px"><span class="a">${peq ? `${RK(c.r)}<br>${PALO[c.s]}` : `${RK(c.r)}${PALO[c.s]}`}</span>${peq ? "" : `<span class="m" style="font-size:${Math.floor(cw * 0.62)}px">${PALO[c.s]}</span>`}</div>`
         : `<div class="so-c dorso ${extra0 || ""}" data-z="${z}" data-i="${idx}" style="left:${x}px;top:${y}px;width:${cw}px;height:${ch}px"></div>`;
       const hueco = (x, y, z, txt, cls) => `<div class="so-h ${cls || ""}${ph(z, -1)}" data-z="${z}" data-i="-1" style="left:${x}px;top:${y}px;width:${cw}px;height:${ch}px;font-size:${fs}px">${txt || ""}</div>`;
-      const alto = motor.pintarCartas(S, { cartas, pos, carta, hueco, cw, ch, H, sel, g });
+      const alto = motor.pintarCartas(S, { cartas, pos, carta, hueco, cw, ch, H: H - MB, sel, g });
       const hTot = H;
       const hayDeshacer = hist.length > 0;
-      el.innerHTML = `<div class="so" id="so-m" style="height:${hTot}px;width:${W}px;margin-left:-8px">${cartas.join("")}</div>
+      el.innerHTML = `<div class="so marco-madera tapete" id="so-m" style="height:${hTot}px;width:${W}px;margin-left:-8px">${cartas.join("")}</div>
         <div class="so-info">${aviso || (hint && hint.txt) || motor.info(S)}</div><div class="so-barra" style="margin-top:0"><button class="btn" id="so-und" ${hayDeshacer ? "" : "disabled"}>Deshacer</button><button class="btn mostaza" id="so-pis">Pista</button>${motor.auto ? `<button class="btn menta" id="so-auto">Subir</button>` : ""}${motor.reparte ? `<button class="btn menta" id="so-rep">Repartir</button>` : ""}<button class="btn" id="so-nueva">Nueva</button></div>
         ${motor.gana(S) ? `<div class="so-fin"><div class="tarjeta col" style="gap:8px"><h2>¡Has ganado!</h2><p class="peq" style="margin:0">En ${S.movs} movimientos.</p><div class="fila"><button class="btn crece" id="so-menu">Otro juego</button><button class="btn tomate crece" id="so-otra">Otra partida</button></div></div></div>` : ""}`;
-      el.querySelector("#so-m").onclick = (ev) => {
+      const mesa = el.querySelector("#so-m");
+      mesa.onclick = (ev) => {
+        if (trasArrastre) { trasArrastre = false; return; }
         const t = ev.target.closest("[data-z]"); if (!t) { sel = null; pintar(); return; }
         toca(t.dataset.z, +t.dataset.i);
       };
+      if (motor.arrastre) arrastrable(mesa, cw, g);
       const b = (id, f) => { const x = el.querySelector(id); if (x) x.onclick = f; };
       b("#so-pis", () => { sel = null; hint = motor.pista(S); clearTimeout(th); th = setTimeout(() => { hint = null; pintar(); }, 6000); ctx.sonido.toc(); pintar(); });
       b("#so-und", () => { hint = null; if (hist.length) { S = JSON.parse(hist.pop()); sel = null; aviso = ""; guarda(); pintar(); } });
@@ -73,6 +78,45 @@
       b("#so-menu", () => ctx.menu());
       b("#so-rep", () => { hint = null; const h = { push, deshaz: () => hist.pop(), aviso: (t) => (aviso = t) }; if (motor.reparte(S, h)) { sel = null; ctx.sonido.toc(); } else ctx.sonido.mal(); guarda(); pintar(); });
       b("#so-auto", () => { hint = null; push(); const n = motor.auto(S); if (!n) { hist.pop(); aviso = "No hay cartas que subir"; } else { aviso = ""; ctx.sonido.bien(); } sel = null; guarda(); pintar(); });
+    }
+
+    /** Arrastrar con el dedo: se levanta la carta (y las de encima) y se suelta en otra columna */
+    let trasArrastre = false;
+    function arrastrable(mesa, cw, g) {
+      let ini = null;
+      mesa.onpointerdown = (ev) => {
+        const t = ev.target.closest(".so-c[data-z^='t']"); if (!t) return;
+        ini = { z: t.dataset.z, i: +t.dataset.i, x: ev.clientX, y: ev.clientY, on: false, els: [] };
+      };
+      mesa.onpointermove = (ev) => {
+        if (!ini) return;
+        const dx = ev.clientX - ini.x, dy = ev.clientY - ini.y;
+        if (!ini.on) {
+          if (Math.hypot(dx, dy) < 10) return;
+          const r = motor.toque(S, null, ini.z, ini.i, { push() {}, deshaz() {}, aviso() {}, soloMirar: true });
+          if (!r || !r.sel) { ini = null; return; }
+          ini.on = true; hint = null;
+          ini.els = [...mesa.querySelectorAll(`.so-c[data-z="${ini.z}"]`)].filter((c) => +c.dataset.i >= ini.i);
+          ini.els.forEach((c) => c.classList.add("arr"));
+          try { mesa.setPointerCapture(ev.pointerId); } catch (e) {}
+        }
+        ev.preventDefault();
+        ini.els.forEach((c) => (c.style.transform = `translate(${dx}px,${dy}px)`));
+      };
+      const suelta = (ev) => {
+        if (!ini) return;
+        const a = ini; ini = null;
+        if (!a.on) return;
+        trasArrastre = true; setTimeout(() => (trasArrastre = false), 350);
+        const r = mesa.getBoundingClientRect();
+        const c = Math.floor((ev.clientX - r.left - 6 - 3 + g / 2) / (cw + g));
+        const col = motor.cols && S.tab[c];
+        if (!col || "t" + c === a.z) { pintar(); return; }
+        sel = { z: a.z, i: a.i };
+        toca("t" + c, col.length - 1);
+      };
+      mesa.onpointerup = suelta;
+      mesa.onpointercancel = () => { if (ini && ini.on) pintar(); ini = null; };
     }
 
     function toca(z, i) {
@@ -205,8 +249,22 @@
   };
 
   /* ======================= SPIDER ======================= */
+  /** Mejor columna para llevar la fila que empieza en (k, i), o -1. Prefiere el mismo palo y no vacía columnas a lo tonto. */
+  function destinoSP(S, k, i) {
+    const col = S.tab[k], c = col[i];
+    let mejor = -1, ms = -1;
+    S.tab.forEach((d, j) => {
+      if (j === k) return;
+      const u = d[d.length - 1];
+      if (u && !(u.u && u.r === c.r + 1)) return;
+      if (!u && i === 0) return; // mover una columna entera a otra vacía no sirve de nada
+      const sc = u ? (u.s === c.s ? 10 : 5) + (i > 0 && !col[i - 1].u ? 2 : 0) : 1;
+      if (sc > ms) { ms = sc; mejor = j; }
+    });
+    return mejor;
+  }
   const SP = {
-    id: "spider", cols: 10, sep: 1,
+    id: "spider", cols: 10, sep: 1, proporcion: 1.62, arrastre: true,
     nuevo(cfg) {
       const d = [], ps = cfg.palos;
       for (let k = 0; k < 8; k++) for (let r = 1; r <= 13; r++) d.push({ s: k % ps, r, u: false });
@@ -223,7 +281,7 @@
       let maxY = y0 + ch;
       S.tab.forEach((col, c) => {
         if (!col.length) { cartas.push(hueco(pos(c), y0, "t" + c, "")); return; }
-        const sd = ch * 0.12, su = ch * 0.46;
+        const sd = ch * 0.16, su = ch * 0.62;
         const dn = col.filter((x) => !x.u).length, up = col.length - dn;
         const necesario = dn * sd + Math.max(0, up - 1) * su + ch;
         const esc = Math.min(1, disp / necesario);
@@ -255,7 +313,15 @@
       }
       if (z[0] === "t" && i >= 0) {
         const col = S.tab[+z.slice(1)];
-        if (col[i] && secuencia(col, i)) return sel && sel.z === z && sel.i === i ? { sel: null } : { sel: { z, i } };
+        if (col[i] && secuencia(col, i)) {
+          if (sel && sel.z === z && sel.i === i) return { sel: null };
+          if (!sel && !h.soloMirar) {
+            // movimiento rápido: con un toque va al mejor sitio posible
+            const j = destinoSP(S, +z.slice(1), i);
+            if (j >= 0) { const c = S.tab[j], mov = col.splice(i); h.push(); c.push(...mov); flip(col); completa(c); S.movs++; return { movido: true }; }
+          }
+          return { sel: { z, i } };
+        }
         if (col[i] && !col[i].u) { h.aviso("Esa carta está boca abajo"); }
         else if (col[i]) h.aviso("Solo se mueven cartas seguidas del mismo palo");
       }
@@ -315,7 +381,7 @@
     reglas: [
       "Objetivo: formar <b>8 escaleras completas del mismo palo, de K a A</b>. Cada vez que completas una, se retira sola.",
       "Se puede poner una carta (o una fila de cartas) sobre otra <b>de un número mayor</b>, del palo que sea. Pero solo se pueden <b>mover juntas</b> las cartas seguidas del mismo palo.",
-      "Toca la carta y luego la columna a la que va. Una columna vacía admite cualquier carta.",
+      "Toca una carta y va sola al mejor sitio. También puedes arrastrarla con el dedo, o tocarla y luego tocar la columna a la que va. Una columna vacía admite cualquier carta.",
       "Cuando no tengas más movimientos, <b>reparte</b> una carta nueva en cada columna con el mazo (es el botón «Repartir»). Antes no puede haber columnas vacías.",
       "Empieza con 1 palo, que es lo más fácil; con 2 o 4 palos es mucho más difícil.",
       "Si te equivocas, pulsa «Deshacer».",
