@@ -17,7 +17,7 @@
   const JUEGOS = [];
   // Los que vendrán (se van activando a medida que se programan)
   const PRONTO = [
-    ["🤔", "¿Qué tengo en el coco?"], ["🔤", "Palabras en el tablero"], ["🃏", "Cartas españolas"],
+    ["🤔", "¿Qué tengo en el coco?"], ["🔤", "Palabras en el tablero"], ["🃏", "Cinquillo y escoba"],
   ];
 
   let sala = null;   // Conexion.Sala
