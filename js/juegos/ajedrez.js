@@ -18,20 +18,19 @@
     Q: '<circle cx="9.5" cy="10" r="2.6"/><circle cx="17.5" cy="6.5" r="2.6"/><circle cx="27.5" cy="6.5" r="2.6"/><circle cx="35.5" cy="10" r="2.6"/><path d="M9,12 l5.5,14 l4.5,-16 l3.5,15 l3.5,-15 l4.5,16 l5.5,-14 l-3.5,23 h-20z"/><path d="M12.5,35 Q15,44 10.5,52 h24 Q30,44 32.5,35z"/>',
     K: '<rect x="20.8" y="1" width="3.4" height="11" rx="1"/><rect x="17.5" y="4.2" width="10" height="3.4" rx="1"/><path d="M12.5,23 Q12.5,12 22.5,12 Q32.5,12 32.5,23 l-2.5,11 h-15z"/><path d="M12.5,35 Q15,44 10.5,52 h24 Q30,44 32.5,35z"/>',
   };
-  const DEFS = '<defs><linearGradient id="ajw" x1="0" x2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#efe5d3"/><stop offset="1" stop-color="#b8a78c"/></linearGradient><linearGradient id="ajb" x1="0" x2="1"><stop offset="0" stop-color="#7b7597"/><stop offset=".5" stop-color="#2f2a48"/><stop offset="1" stop-color="#110d1c"/></linearGradient></defs>';
+  const DEFS = '<defs><linearGradient id="ajw" x1="0" x2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#efe5d3"/><stop offset="1" stop-color="#b8a78c"/></linearGradient><linearGradient id="ajb" x1="0" x2="1"><stop offset="0" stop-color="#5d5780"/><stop offset=".5" stop-color="#2a2540"/><stop offset="1" stop-color="#0f0b19"/></linearGradient></defs>';
   const pieza = (c, t) => `<svg class="aj-sv" viewBox="0 0 45 60" aria-hidden="true">${DEFS}<g fill="url(#aj${c})" stroke="${c === "w" ? "#6b5a42" : "#0b0814"}" stroke-width="1.2" stroke-linejoin="round">${BASE}${CUERPO[t]}</g>${t === "N" ? `<circle cx="26.5" cy="17" r="1.6" fill="${c === "w" ? "#2a1b3d" : "#fff"}"/>` : ""}<path d="M14,52 Q13.5,38 15.5,28" stroke="#fff" stroke-width="2" fill="none" opacity="${c === "w" ? ".0" : ".28"}" stroke-linecap="round"/></svg>`;
   const NOMBRE = { Q: "Dama", R: "Torre", B: "Alfil", N: "Caballo" };
   App.util.css("ajedrez", `
-.aj-mesa{perspective:760px;perspective-origin:50% 8%;display:flex;justify-content:center;padding-bottom:10px}
-.aj{background:linear-gradient(145deg,#7a4a26,#4b2b14);border-radius:14px;padding:8px;box-shadow:0 10px 0 #2d180a,0 22px 24px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.25);display:grid;grid-template-columns:repeat(${N},1fr);transform:rotateX(34deg);transform-style:preserve-3d;transform-origin:50% 60%}
-.aj-c{aspect-ratio:1;border:0;padding:0;display:flex;align-items:flex-end;justify-content:center;position:relative;cursor:pointer;transform-style:preserve-3d}
-.aj-c.cl{background:linear-gradient(135deg,#f6e3c1,#e8cf9f)}
-.aj-c.os{background:linear-gradient(135deg,#b8744a,#8f512c)}
-.aj-c:nth-child(1){border-top-left-radius:8px}.aj-c:nth-child(8){border-top-right-radius:8px}.aj-c:nth-child(57){border-bottom-left-radius:8px}.aj-c:nth-child(64){border-bottom-right-radius:8px}
-.aj-p{position:absolute;left:50%;bottom:6%;width:92%;height:auto;aspect-ratio:45/60;transform:translateX(-50%) rotateX(-34deg);transform-origin:50% 100%;transition:transform .15s;pointer-events:none;display:block}
-.aj-p::before{content:"";position:absolute;left:8%;right:8%;bottom:-4%;height:16%;border-radius:50%;background:rgba(0,0,0,.4);filter:blur(2px);transform:translateZ(-1px)}
-.aj-sv{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.45))}
-.aj-c.sel .aj-p{transform:translateX(-50%) rotateX(-34deg) translateY(-14%) scale(1.1)}
+.aj-mesa{display:flex;justify-content:center}
+.aj{background:#a8743f;border-radius:14px;padding:7px;box-shadow:0 6px 0 #6f4724,0 14px 22px rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.3);display:grid;grid-template-columns:repeat(${N},1fr)}
+.aj-c{aspect-ratio:1;min-width:0;min-height:0;overflow:visible;border:0;padding:0;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer}
+.aj-c.cl{background:#f7ebd0}
+.aj-c.os{background:#c9955f}
+.aj-c:nth-child(1){border-top-left-radius:7px}.aj-c:nth-child(8){border-top-right-radius:7px}.aj-c:nth-child(57){border-bottom-left-radius:7px}.aj-c:nth-child(64){border-bottom-right-radius:7px}
+.aj-p{height:90%;width:auto;aspect-ratio:45/60;max-width:96%;transition:transform .12s;pointer-events:none;display:block}
+.aj-sv{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 1.5px 1px rgba(0,0,0,.35))}
+.aj-c.sel .aj-p{transform:scale(1.12) translateY(-4%)}
 .aj-c.sel{box-shadow:inset 0 0 0 3px var(--mostaza)}
 .aj-c.ult{box-shadow:inset 0 0 0 100px rgba(255,201,60,.35)}
 .aj-c.jaque{box-shadow:inset 0 0 0 100px rgba(255,79,109,.55)}
@@ -221,7 +220,7 @@
             h += `<button class="aj-c ${(x + y) % 2 ? "os" : "cl"} ${sel && sel[0] === x && sel[1] === y ? "sel" : ""} ${dest.has(kk) ? "dest" + (p ? " come" : "") : ""} ${ult.has(kk) ? "ult" : ""} ${jq === kk ? "jaque" : ""}" data-x="${x}" data-y="${y}" aria-label="Casilla">${
               p ? `<span class="aj-p ${p[0]}">${pieza(p[0], p[1])}</span>` : ""}</button>`;
           }
-          el.innerHTML = `<div class="aj-mesa"><div class="aj" style="width:${Math.round(lado * 0.97)}px;--lado:${lado}px">${h}</div></div>`;
+          el.innerHTML = `<div class="aj-mesa"><div class="aj" style="width:${lado}px;--lado:${lado}px">${h}</div></div>`;
           el.querySelectorAll(".aj-c").forEach((b) => (b.onclick = async () => {
             if (!api.miTurno) return api.aviso("Espera tu turno");
             const x = +b.dataset.x, y = +b.dataset.y, kk = x + "," + y;
