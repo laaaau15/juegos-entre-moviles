@@ -1,17 +1,19 @@
 /* ============================================================
-   La vuelta al mundo — un juego de la oca de 42 casillas, de 2 a 4.
+   La vuelta al mundo — un juego de la oca de 72 casillas, de 2 a 4.
    Tablero grande en serpiente, con monumentos de cada país,
    aviones, trenes, taxis, hoteles, atascos, aduanas…
    Las fichas son vehículos que se mueven casilla a casilla.
    ============================================================ */
 (function () {
   "use strict";
-  const COLS = 6, FILAS = 7, META = 42;
-  const AVIONES = [3, 8, 12, 17, 21, 26, 30, 35, 39];
-  const TRENES = [5, 11];
-  const TAXIS = [19, 33];
-  const PREGS = [7, 16, 22, 28, 34];   // ❓ casillas de pregunta
-  const SORPS = [10, 18, 25, 31, 38];  // 🎁 casillas sorpresa
+  const COLS = 8, FILAS = 9, META = 72;
+  const AVIONES = [4, 13, 22, 31, 40, 49, 58, 66];
+  const TRENES = [6, 18];
+  const TAXIS = [27, 45];
+  const PREGS = [9, 20, 29, 38, 47, 56, 63];   // ❓ casillas de pregunta
+  const SORPS = [11, 17, 24, 32, 37, 44, 51, 59, 67];
+  const TOBOGANES = { 33: 21, 57: 41, 68: 50 };   // resbalones: bajas de golpe
+  const MALAS = [15, 25, 35, 43, 52, 64, 33, 57, 68];  // 🎁 casillas sorpresa
   const BANCO = window.OCA_PREGUNTAS || [];
   const CARTAS = [
     ["🚀", "¡Cohete! Avanza 4 casillas"], ["🍌", "Piel de plátano: retrocede 3"], ["🔄", "Cambia de sitio con el que va primero (o el último si vas primero)"],
@@ -19,13 +21,14 @@
     ["💸", "Peaje: retrocede 2"], ["🎁", "Regalo: avanza 2 casillas"],
   ];
   const ESP = {
-    1: ["🚩", "Salida"], 14: ["🏨", "Hotel"], 24: ["🚧", "Atasco"], 29: ["🛃", "Aduana"], 37: ["🧭", "Perdido"], 40: ["⛈️", "Tormenta"], 42: ["🏁", "Meta"],
+    1: ["🚩", "Salida"], 15: ["🏨", "Hotel"], 25: ["🚧", "Atasco"], 35: ["🛃", "Aduana"], 43: ["🕳️", "Pozo"], 52: ["🧭", "Perdido"], 64: ["⛈️", "Tormenta"], 72: ["🏁", "Meta"],
   };
   AVIONES.forEach((n) => (ESP[n] = ["✈️", "Avión"]));
   TRENES.forEach((n) => (ESP[n] = ["🚆", "Tren"]));
   TAXIS.forEach((n) => (ESP[n] = ["🚕", "Taxi"]));
   PREGS.forEach((n) => (ESP[n] = ["❓", "Pregunta"]));
   SORPS.forEach((n) => (ESP[n] = ["🎁", "Sorpresa"]));
+  Object.keys(TOBOGANES).forEach((n) => (ESP[n] = ["🛝", "Tobogán"]));
   const MONU = ["🗼", "🗽", "🏯", "🕌", "🏰", "🌋", "🗿", "🏝️", "🎡", "🏟️", "⛩️", "🌉", "🏛️", "🕍", "🗻", "🛕"];
   const BANDAS = ["#ffe9c7", "#ffdfe6", "#e3f3ff", "#e6f9e3", "#f1e6ff", "#fff3b8", "#ffd9c2"];
   const VEH = ["🚗", "🛵", "🚲", "🚁"];
@@ -64,7 +67,7 @@
 `);
 
   const celda = (n) => { const r = Math.floor((n - 1) / COLS), c = (n - 1) % COLS; return { r, c: r % 2 === 0 ? c : COLS - 1 - c }; };
-  const clase = (n) => (PREGS.includes(n) ? "q" : SORPS.includes(n) ? "reg" : AVIONES.includes(n) ? "av" : TRENES.includes(n) || TAXIS.includes(n) ? (TRENES.includes(n) ? "tr" : "tx") : [14, 24, 29, 37, 40].includes(n) ? "mal" : n === META ? "meta" : "");
+  const clase = (n) => (PREGS.includes(n) ? "q" : SORPS.includes(n) ? "reg" : AVIONES.includes(n) ? "av" : TRENES.includes(n) || TAXIS.includes(n) ? (TRENES.includes(n) ? "tr" : "tx") : MALAS.includes(n) ? "mal" : n === META ? "meta" : "");
 
   App.registrar({
     id: "oca",
@@ -75,18 +78,18 @@
     color: "linear-gradient(140deg,#3ccf6b,#1fb5d9)",
     desc: "Un juego de la oca por el mundo: ¡llega primero!",
     reglas: [
-      "Cada uno lleva un vehículo (🚗 🛵 🚲 🚁) y todos salen de la casilla 1. Por turnos, tiras <b>dos dados</b> y tu vehículo avanza esa suma. Gana quien llegue <b>justo</b> a la meta 🏁 (casilla 42); si te pasas, retrocedes lo que te sobra.",
+      "Cada uno lleva un vehículo (🚗 🛵 🚲 🚁) y todos salen de la casilla 1. Por turnos, tiras <b>un dado</b> y tu vehículo avanza ese número. Gana quien llegue <b>justo</b> a la meta 🏁 (casilla 72); si te pasas, retrocedes lo que te sobra.",
       "<b>✈️ Avión</b>: vuelas hasta el siguiente avión y <b>vuelves a tirar</b>.",
-      "<b>🚆 Tren</b> (5 y 11): te llevan de uno al otro y <b>vuelves a tirar</b>. <b>🚕 Taxi</b> (19 y 33): igual, saltas al otro taxi y vuelves a tirar.",
-      "<b>🏨 Hotel</b> (14): pierdes 1 turno. <b>🚧 Atasco</b> (24) y <b>🛃 Aduana</b> (29): pierdes 2 turnos.",
+      "<b>🚆 Tren</b> (6 y 18): te llevan de uno al otro y <b>vuelves a tirar</b>. <b>🚕 Taxi</b> (27 y 45): igual, saltas al otro taxi y vuelves a tirar.",
+      "<b>🏨 Hotel</b> (15): pierdes 1 turno. <b>🚧 Atasco</b> (25) y <b>🛃 Aduana</b> (35): pierdes 2 turnos. <b>🕳️ Pozo</b> (43): pierdes 3 turnos.",
       "<b>❓ Pregunta</b>: te sale una pregunta con 3 respuestas. <b>Si aciertas, avanzas 3 casillas</b>; si fallas, retrocedes 2.",
       "<b>🎁 Sorpresa</b>: sale una carta al azar: cohete, piel de plátano, cambio de sitio con el que va primero, congelar al siguiente, torbellino que hace retroceder a todos los demás, doble turno…",
-      "<b>🧭 Perdido</b> (37): retrocedes hasta la 28. <b>⛈️ Tormenta</b> (40): ¡vuelves a la salida!",
-      "Pulsa «Tirar los dados» en tu turno: la casilla donde acabas parpadea y la de donde saliste se marca con rayas.",
+      "<b>🛝 Tobogán</b> (33, 57 y 68): ¡te deslizas hacia atrás varias casillas! <b>🧭 Perdido</b> (52): retrocedes hasta la 38. <b>⛈️ Tormenta</b> (64): ¡vuelves a la salida!",
+      "Pulsa «Tirar el dado» en tu turno: la casilla donde acabas parpadea y la de donde saliste se marca con rayas.",
     ],
     iniciar(ctx) {
       let vis = null, timer = null, ultNt = -1;
-      const tirada = () => ({ d: [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)], c: Math.floor(Math.random() * CARTAS.length), qi: Math.floor(Math.random() * Math.max(1, BANCO.length)) });
+      const tirada = () => ({ d: [1 + Math.floor(Math.random() * 6)], c: Math.floor(Math.random() * CARTAS.length), qi: Math.floor(Math.random() * Math.max(1, BANCO.length)) });
       const geo = (el) => {
         const ancho = Math.min(el.clientWidth || 360, 400) - 12;
         const arriba = el.getBoundingClientRect().top + window.scrollY;
@@ -139,10 +142,10 @@
             return;
           }
           if (e.fase !== "tirar") return;
-          if (!Array.isArray(mov.d) || mov.d.length !== 2) return;
+          if (!Array.isArray(mov.d) || mov.d.length !== 1) return;
           const d = mov.d.map((x) => Math.min(6, Math.max(1, x | 0)));
           const desde = e.pos[quien];
-          let pos = desde + d[0] + d[1];
+          let pos = desde + d[0];
           const ev = [];
           if (pos > META) { pos = META - (pos - META); ev.push("se pasa y rebota"); }
           let otra = false;
@@ -150,9 +153,9 @@
           else if (AVIONES.includes(pos)) { const sig = AVIONES.find((o) => o > pos); pos = sig || META; ev.push("vuela al siguiente avión"); otra = true; if (pos === META) e.ganador = quien; }
           else if (TRENES.includes(pos)) { pos = pos === TRENES[0] ? TRENES[1] : TRENES[0]; ev.push("toma el tren"); otra = true; }
           else if (TAXIS.includes(pos)) { pos = pos === TAXIS[0] ? TAXIS[1] : TAXIS[0]; ev.push("toma un taxi"); otra = true; }
-          else if (pos === 14) { e.pierde[quien] = 1; ev.push("duerme en el hotel: pierde 1 turno"); }
-          else if (pos === 24) { e.pierde[quien] = 2; ev.push("atasco: pierde 2 turnos"); }
-          else if (pos === 29) { e.pierde[quien] = 2; ev.push("aduana: pierde 2 turnos"); }
+          else if (pos === 15) { e.pierde[quien] = 1; ev.push("duerme en el hotel: pierde 1 turno"); }
+          else if (pos === 25) { e.pierde[quien] = 2; ev.push("atasco: pierde 2 turnos"); }
+          else if (pos === 35) { e.pierde[quien] = 2; ev.push("aduana: pierde 2 turnos"); }
           else if (PREGS.includes(pos) && BANCO.length) {
             let i = Math.abs(mov.qi | 0) % BANCO.length, n = 0;
             while (e.usadas.includes(i) && n++ < BANCO.length) i = (i + 1) % BANCO.length;
@@ -177,8 +180,10 @@
             else if (k === 6) pos = Math.max(1, pos - 2);
             else if (k === 7) pos = Math.min(META - 1, pos + 2);
           }
-          else if (pos === 37) { pos = 28; ev.push("se pierde y vuelve a la 28"); }
-          else if (pos === 40) { pos = 1; ev.push("¡tormenta! vuelve a la salida"); }
+          else if (pos === 43) { e.pierde[quien] = 3; ev.push("cae en el pozo: pierde 3 turnos"); }
+          else if (TOBOGANES[pos]) { ev.push(`se desliza por el tobogán hasta la ${TOBOGANES[pos]}`); pos = TOBOGANES[pos]; }
+          else if (pos === 52) { pos = 38; ev.push("se pierde y vuelve a la 38"); }
+          else if (pos === 64) { pos = 1; ev.push("¡tormenta! vuelve a la salida"); }
           e.pos[quien] = pos;
           e.nt++;
           e.ult = { q: quien, d, desde, a: pos, ev, otra, nt: e.nt };
@@ -196,16 +201,16 @@
           for (let f = FILAS - 1; f >= 0; f--) for (let c = 0; c < COLS; c++) {
             const n = (f * COLS) + (f % 2 === 0 ? c : COLS - 1 - c) + 1;
             const es = ESP[n];
-            h += `<div class="oc-c ${es ? "esp" : ""} ${clase(n)} ${u && u.a === n && u.nt !== ultNt ? "" : ""} ${u && u.a === n ? "dest" : ""} ${u && u.desde === n && u.desde !== u.a ? "orig" : ""}" style="background:${BANDAS[f]};--fs:${Math.floor(g.ch * 0.52)}px"><small>${n}</small><span class="m">${es ? es[0] : MONU[n % MONU.length]}</span></div>`;
+            h += `<div class="oc-c ${es ? "esp" : ""} ${clase(n)} ${u && u.a === n && u.nt !== ultNt ? "" : ""} ${u && u.a === n ? "dest" : ""} ${u && u.desde === n && u.desde !== u.a ? "orig" : ""}" style="background:${BANDAS[f % BANDAS.length]};--fs:${Math.floor(g.ch * 0.52)}px"><small>${n}</small><span class="m">${es ? es[0] : MONU[n % MONU.length]}</span></div>`;
           }
           const peones = e.pos.map((_, s) => `<div class="oc-p ${s === api.yo ? "yo" : ""} ${e.turno === s && e.ganador < 0 ? "mueve" : ""}" id="oc-p${s}" style="background-color:${api.jugador(s).color}"><span>${VEH[s]}</span></div>`).join("");
           const msg = e.fase === "pregunta" ? `${VEH[e.turno]} ${api.esc(api.nombre(e.turno))} ${api.miTurno ? "contesta" : "está contestando"} una pregunta…`
-            : u ? `${VEH[u.q]} ${api.esc(api.nombre(u.q))}: ${u.d ? u.d[0] + u.d[1] + " → " : ""}casilla ${u.a}${u.ev.length ? " · " + u.ev.join(", ") : ""}` : "¡Que ruede el dado!";
+            : u ? `${VEH[u.q]} ${api.esc(api.nombre(u.q))}: ${u.d ? u.d[0] + " → " : ""}casilla ${u.a}${u.ev.length ? " · " + u.ev.join(", ") : ""}` : "¡Que ruede el dado!";
           const pq = e.fase === "pregunta" && BANCO[e.preg.i];
           el.innerHTML = `<div class="oc" style="width:${W}px"><div class="oc-g" style="grid-template-columns:repeat(${COLS},${g.cw}px);grid-template-rows:repeat(${FILAS},${g.ch}px)">${h}</div>${peones}</div>
-            <div class="oc-pie"><div class="oc-dados">${u ? (u.d ? `${CARA[u.d[0]]} ${CARA[u.d[1]]}` : u.ok ? "✅" : "❌") : ""}</div><div class="oc-msg">${msg}</div>
-            ${api.miTurno && e.fase === "tirar" ? `<button class="btn grande tomate" id="oc-tira">🎲 Tirar los dados</button>` : ""}</div>
-            ${pq ? `<div class="oc-preg" style="--ret:${u && u.d && u.nt !== ultNt ? ((u.d[0] + u.d[1]) * 0.24 + 0.8).toFixed(2) : 0.2}s"><div class="tarjeta col"><b class="q">❓ ${api.esc(pq[0])}</b>${pq[1].map((o, i) => `<button class="btn ${api.miTurno ? "" : "plano"}" data-r="${i}" ${api.miTurno ? "" : "disabled"}>${api.esc(o)}</button>`).join("")}${api.miTurno ? "" : `<p class="peq" style="margin:0;text-align:center">${api.esc(api.nombre(e.turno))} está pensando…</p>`}</div></div>` : ""}`;
+            <div class="oc-pie"><div class="oc-dados">${u ? (u.d ? CARA[u.d[0]] : u.ok ? "✅" : "❌") : ""}</div><div class="oc-msg">${msg}</div>
+            ${api.miTurno && e.fase === "tirar" ? `<button class="btn grande tomate" id="oc-tira">🎲 Tirar el dado</button>` : ""}</div>
+            ${pq ? `<div class="oc-preg" style="--ret:${u && u.d && u.nt !== ultNt ? (u.d[0] * 0.24 + 0.8).toFixed(2) : 0.2}s"><div class="tarjeta col"><b class="q">❓ ${api.esc(pq[0])}</b>${pq[1].map((o, i) => `<button class="btn ${api.miTurno ? "" : "plano"}" data-r="${i}" ${api.miTurno ? "" : "disabled"}>${api.esc(o)}</button>`).join("")}${api.miTurno ? "" : `<p class="peq" style="margin:0;text-align:center">${api.esc(api.nombre(e.turno))} está pensando…</p>`}</div></div>` : ""}`;
           el.querySelectorAll(".oc-preg [data-r]").forEach((b) => (b.onclick = () => { api.sonido.toc(); api.jugar({ r: +b.dataset.r }); }));
           // el tablero deja sitio a los peones (posición absoluta dentro de .oc)
           colocaPeones(el, g, api);
