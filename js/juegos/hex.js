@@ -4,9 +4,11 @@
    ============================================================ */
 (function () {
   "use strict";
-  const COL = ["#ff4f6d", "#3d8bff"];
+  const COL = ["#b4502a", "#1f3a5f"]; // terracota y azul tinta
+  const CLARO = ["#e08a64", "#5a7aa3"];
   const VEC = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, -1], [-1, 1]];
-  App.util.css("hex", `.hx{width:100%;max-width:520px;margin:auto;display:block;touch-action:manipulation}
+  App.util.css("hex", `.hx-base{margin:0 auto;border-width:10px;border-radius:18px;line-height:0;position:relative;left:50%;transform:translateX(-50%);--fondo-marco:radial-gradient(ellipse at 50% 40%,#e8cfae,#d8b894 70%,#caa67c)}
+.hx{display:block;touch-action:manipulation}
 .hx .h{cursor:pointer;transition:fill .15s}
 .hx.bloq .h{cursor:default}
 .hx .pieza{filter:drop-shadow(0 2px 0 rgba(42,29,21,.35))}
@@ -65,7 +67,7 @@
     color: "linear-gradient(140deg,#3d8bff,#ff4f6d)",
     desc: "Une tus dos lados del tablero con una cadena.",
     reglas: [
-      "El tablero es de hexágonos. Cada uno tiene dos lados del color de sus fichas: <b>rojo</b> arriba y abajo, <b>azul</b> a izquierda y derecha.",
+      "El tablero es de hexágonos. Cada uno tiene dos lados del color de sus fichas: <b>terracota</b> a izquierda y derecha, <b>azul</b> arriba y abajo.",
       "Por turnos, tocas un hexágono vacío y pones ahí una ficha tuya. No se pueden mover ni quitar.",
       "Gana quien consiga <b>una cadena de fichas pegadas</b> que una sus dos lados. Pegadas = se tocan por un borde.",
       "Nunca hay empate: al llenarse el tablero, uno de los dos habrá unido sus lados.",
@@ -77,7 +79,7 @@
       const n = ctx.config.n || 9;
       return App.turnos(ctx, {
         fichas: COL.map((c) => `<span style="width:22px;height:22px;border-radius:50%;background:${c};display:inline-block;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)"></span>`),
-        textoTurno: (e, mio) => (e.turno === 0 ? "Te toca: une arriba con abajo" : "Te toca: une izquierda con derecha"),
+        textoTurno: (e, mio) => (e.turno === 0 ? "Te toca: une izquierda con derecha" : "Te toca: une arriba con abajo"),
         bot: (e, q) => { const m = botHex(e.g, n, q); return m ? { x: m[0], y: m[1] } : null; },
         inicial: () => ({ turno: 0, g: Array.from({ length: n }, () => Array(n).fill(null)), ult: null }),
         aplicar(e, mov, quien) {
@@ -87,17 +89,17 @@
           e.turno = 1 - quien;
         },
         fin(e) {
-          for (const j of [0, 1]) if (gana(e.g, n, j)) return { ganador: j, texto: j === 0 ? "Ha unido arriba con abajo." : "Ha unido izquierda con derecha." };
+          for (const j of [0, 1]) if (gana(e.g, n, j)) return { ganador: j, texto: j === 0 ? "Ha unido izquierda con derecha." : "Ha unido arriba con abajo." };
           return null;
         },
         pintar(el, e, api) {
-          const R = 20, W = Math.sqrt(3) * R, pad = 16;
+          const R = 20, W = Math.sqrt(3) * R, pad = 12;
           const cx = (x, y) => pad + W * (x + y / 2 + 0.5), cy = (y) => pad + R + y * 1.5 * R;
           const vw = pad * 2 + W * (n + (n - 1) / 2), vh = pad * 2 + R * 2 + (n - 1) * 1.5 * R;
           const vert = (x, y, i) => { const a = ((-90 + 60 * i) * Math.PI) / 180; return [cx(x, y) + R * Math.cos(a), cy(y) + R * Math.sin(a)]; };
           const pts = (x, y) => [0, 1, 2, 3, 4, 5].map((i) => vert(x, y, i).map((v) => v.toFixed(1)).join(",")).join(" ");
           let bordes = "";
-          const linea = (lista, color) => `<polyline points="${lista.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`;
+          const linea = (lista, color) => `<polyline points="${lista.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="${color}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>`;
           for (let i = 0; i < n; i++) {
             bordes += linea([vert(i, 0, 5), vert(i, 0, 0), vert(i, 0, 1)], COL[0]) + linea([vert(i, n - 1, 2), vert(i, n - 1, 3), vert(i, n - 1, 4)], COL[0]);
             bordes += linea([vert(0, i, 4), vert(0, i, 5)], COL[1]) + linea([vert(n - 1, i, 1), vert(n - 1, i, 2)], COL[1]);
@@ -105,11 +107,16 @@
           let h = "";
           for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
             const v = e.g[y][x], ult = e.ult && e.ult[0] === x && e.ult[1] === y;
-            h += `<polygon class="h" data-x="${x}" data-y="${y}" points="${pts(x, y)}" fill="#faf6f0" stroke="#b89f82" stroke-width="1.5"/>`;
-            if (v != null) h += `<g class="pieza"><circle cx="${cx(x, y)}" cy="${cy(y)}" r="${R * 0.82}" fill="${COL[v]}" stroke="#fff" stroke-width="3"/><circle cx="${cx(x, y) - R * 0.22}" cy="${cy(y) - R * 0.25}" r="${R * 0.2}" fill="#fff" opacity=".55"/></g>`;
+            h += `<polygon class="h" data-x="${x}" data-y="${y}" points="${pts(x, y)}" fill="#faf6f0" stroke="#9c8164" stroke-width="1.6"/>`;
+            if (v != null) h += `<g class="pieza"><circle cx="${cx(x, y)}" cy="${cy(y)}" r="${R * 0.8}" fill="${COL[v]}" stroke="${CLARO[v]}" stroke-width="2.5"/><circle cx="${cx(x, y) - R * 0.2}" cy="${cy(y) - R * 0.24}" r="${R * 0.2}" fill="#fff" opacity=".4"/></g>`;
             if (ult) h += `<circle class="ult" cx="${cx(x, y)}" cy="${cy(y)}" r="${R * 0.9}" fill="none" stroke="#2a1d15" stroke-width="2.5" pointer-events="none"/>`;
           }
-          el.innerHTML = `<svg class="hx ${api.miTurno ? "" : "bloq"}" viewBox="0 0 ${vw.toFixed(0)} ${vh.toFixed(0)}">${bordes}${h}</svg>`;
+          // El rombo se gira 90° para que ocupe el alto del móvil: las casillas salen mucho más grandes
+          const arriba = el.getBoundingClientRect().top + window.scrollY, M = 20;
+          const maxW = Math.min(window.innerWidth * 0.96, 620) - M, maxH = window.innerHeight - arriba - 20 - M;
+          const esc = Math.max(0.3, Math.min(maxW / vh, maxH / vw));
+          const sw = Math.floor(vh * esc), sh = Math.floor(vw * esc);
+          el.innerHTML = `<div class="hx-base marco-madera" style="width:${sw + M}px"><svg class="hx ${api.miTurno ? "" : "bloq"}" viewBox="0 0 ${vh.toFixed(1)} ${vw.toFixed(1)}" style="width:${sw}px;height:${sh}px" role="img" aria-label="Tablero de hex ${n} por ${n}"><g transform="translate(${vh.toFixed(1)},0) rotate(90)">${bordes}${h}</g></svg></div>`;
           el.querySelectorAll(".h").forEach((p) => (p.onclick = () => {
             if (!api.miTurno) return api.aviso("Espera tu turno");
             const x = +p.dataset.x, y = +p.dataset.y;

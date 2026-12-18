@@ -14,25 +14,25 @@
 .cq-r{background:rgba(255,255,255,.55);border-radius:14px;padding:4px 10px;display:flex;align-items:center;gap:6px;font-weight:800;font-size:.8rem}
 .cq-r.act{background:#fff;box-shadow:0 3px 0 rgba(42,29,21,.15)}
 .cq-r i{width:12px;height:17px;border-radius:3px;background:repeating-linear-gradient(45deg,#7a5cc9 0 3px,#5a3ca8 3px 6px);border:1.5px solid #fff;display:inline-block}
-.cq-mesa{background:linear-gradient(160deg,#2f9e6e,#1f7a55);border-radius:20px;padding:8px 6px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18),0 5px 0 rgba(42,29,21,.25);display:flex;flex-direction:column;gap:5px}
-.cq-fila{display:grid;grid-template-columns:22px repeat(10,1fr);gap:3px;align-items:center}
-.cq-fila .p{font-size:.95rem;text-align:center}
+.cq-mesa{padding:7px 5px;display:flex;flex-direction:column;gap:5px}
+.cq-fila{display:grid;grid-template-columns:30px repeat(10,1fr);gap:3px;align-items:center}
+.cq-fila .p{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--marfil);box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.cq-fila .p .ic-palo,.cq-fila .p .ic,.cq-fila .p svg{width:22px;height:22px}
 .cq-h{aspect-ratio:5/7;border-radius:6px;border:2px dashed rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font-size:.85rem;color:rgba(255,255,255,.9);font-weight:800}
 .cq-h.cinco{border-color:rgba(255,230,140,.75);color:rgba(255,230,140,.9)}
-.cq-h.puesta{border:2px solid #fff;background:linear-gradient(160deg,#fff,#f1eadb);box-shadow:0 2px 0 rgba(0,0,0,.25);font-size:.9rem;animation:cqPon .3s cubic-bezier(.2,1.4,.5,1)}
+.cq-h.puesta{border:2px solid var(--marfil);background:linear-gradient(160deg,#fffdf8,var(--marfil));box-shadow:0 2px 0 rgba(0,0,0,.25);font-size:.9rem;animation:cqPon .3s cubic-bezier(.2,1.4,.5,1)}
 .cq-h.nueva{box-shadow:0 0 0 3px #ffc93c,0 2px 0 rgba(0,0,0,.25)}
 @keyframes cqPon{from{transform:scale(.4) translateY(-14px);opacity:0}}
-@media (max-height:700px){.cq-mano{grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:3px;padding:4px}.cq-k .ic-palo,.cq-fila .p .ic{width:1.2em;height:1.2em}
-.cq-info{font-size:.8rem}}
-@media (max-height:620px){.cq-mano{grid-template-columns:repeat(auto-fill,minmax(31px,1fr));gap:2px}.cq-k .n{font-size:.95rem}.cq-r{padding:1px 6px}#juego.col{gap:5px}.cq-k{aspect-ratio:5/6.4}}
 .cq-info{text-align:center;font-weight:800;color:var(--tinta);text-shadow:none;font-size:.86rem;min-height:1.2em}
-.cq-mano{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:5px;background:rgba(255,255,255,.35);border-radius:16px;padding:8px 6px}
-.cq-k{aspect-ratio:5/7;border-radius:9px;background:linear-gradient(160deg,#fff,#f1eadb);border:2px solid #fff;box-shadow:inset 0 -4px 0 rgba(0,0,0,.08),0 3px 0 rgba(42,29,21,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:inherit;font-weight:800;padding:0;cursor:pointer;line-height:1.05}
-.cq-k .n{font-size:1.05rem}.cq-k .s{font-size:.95rem}
-.cq-k.si{box-shadow:0 0 0 4px #e8a400,0 3px 0 rgba(42,29,21,.28);transform:translateY(-6px)}
+.cq-mano{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 4px;background:rgba(90,58,34,.16);border-radius:16px;padding:10px 4px 6px;box-shadow:inset 0 2px 6px rgba(42,29,21,.2)}
+.cq-k{flex:1 0 38px;max-width:46px;height:var(--cq-alto,64px);border-radius:9px;background:linear-gradient(160deg,#fffdf8,var(--marfil));border:2px solid #fffdf8;transition:transform .12s;touch-action:manipulation;box-shadow:inset 0 -4px 0 rgba(0,0,0,.08),0 3px 0 rgba(42,29,21,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:inherit;font-weight:800;padding:0;cursor:pointer;line-height:1.05}
+.cq-k .n{font-size:1.15rem}.cq-k .s{display:flex}.cq-k .s svg,.cq-k .s .ic,.cq-k .s .ic-palo{width:26px;height:26px}
+.cq-k.si{flex:1.6 0 56px;max-width:72px;box-shadow:0 0 0 3.5px #e7b53c,0 0 0 5px #7a5a12,0 7px 8px rgba(42,29,21,.35);transform:translateY(-6px);z-index:1}
+.cq-k.si .n{font-size:1.4rem}.cq-k.si .s svg,.cq-k.si .s .ic,.cq-k.si .s .ic-palo{width:32px;height:32px}
 .cq-k.no{filter:saturate(.55) brightness(.93)}
 .cq-pasa{align-self:center}
-@media (max-height:700px){.cq-fila{gap:2px}.cq-r{padding:2px 6px}.cq-info{min-height:0;font-size:.78rem}.cq-k{border-width:1.5px}}
+@media (max-height:700px){.cq-fila{gap:2px}.cq-fila .p{width:24px;height:24px}.cq-fila .p svg,.cq-fila .p .ic,.cq-fila .p .ic-palo{width:19px;height:19px}.cq-r{padding:2px 6px}.cq-info{min-height:0;font-size:.78rem}.cq-k{border-width:1.5px;--cq-alto:58px}.cq-mano{gap:5px 3px;padding:8px 3px 4px}}
+@media (min-height:780px){.cq-k{--cq-alto:76px}.cq-mano{gap:9px 5px}}
 `);
   const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 
@@ -132,9 +132,9 @@
           const info = e.ult ? `${yoUlt ? "Has" : api.esc(api.nombre(e.ult.q))} ${e.ult.pasa ? (yoUlt ? "pasado" : "pasa") : `${yoUlt ? "puesto" : "pone"} el ${nomNum(NUMS[e.ult.k.i])} de ${PALOS[e.ult.k.s].n.toLowerCase()}`}` : "";
           el.innerHTML = `<div class="cq">
             <div class="cq-riv">${rivales.map((s) => `<div class="cq-r ${e.turno === s ? "act" : ""}"><span>${api.esc(api.nombre(s))}</span><i></i><b>${e.manos[s].length}</b></div>`).join("")}</div>
-            <div class="cq-mesa">${filas}</div>
+            <div class="cq-mesa marco-madera tapete">${filas}</div>
             <div class="cq-info">${info || "&nbsp;"}</div>
-            <div class="cq-mano">${mi.map((k, i) => `<button class="cq-k ${api.miTurno ? (vale(e, k) ? "si" : "no") : ""}" data-i="${i}" style="color:${PALOS[k.s].c}"><span class="n">${nomNum(NUMS[k.i])}</span><span class="s">${PALOS[k.s].s}</span></button>`).join("")}</div>
+            <div class="cq-mano">${mi.map((k, i) => `<button class="cq-k ${api.miTurno ? (vale(e, k) ? "si" : "no") : ""}" data-i="${i}" aria-label="${nomNum(NUMS[k.i])} de ${PALOS[k.s].n.toLowerCase()}${api.miTurno && vale(e, k) ? ", se puede jugar" : ""}" style="color:${PALOS[k.s].c}"><span class="n">${nomNum(NUMS[k.i])}</span><span class="s">${PALOS[k.s].s}</span></button>`).join("")}</div>
             ${api.miTurno && !puede ? `<button class="btn tomate cq-pasa" id="cq-pasa">No puedo: paso</button>` : ""}
           </div>`;
           el.querySelectorAll(".cq-k").forEach((b) => (b.onclick = () => {

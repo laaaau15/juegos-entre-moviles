@@ -12,31 +12,43 @@
   const PUNTOS = { 1: [[20, 25]], 2: [[20, 14], [20, 36]], 3: [[11, 11], [20, 25], [29, 39]], 4: [[12, 14], [28, 14], [12, 36], [28, 36]], 5: [[12, 12], [28, 12], [20, 25], [12, 38], [28, 38]] };
   const caña = (x, y) => `<rect x="${x - 3}" y="${y - 9}" width="6" height="18" rx="3" fill="${VE}"/><rect x="${x - 3}" y="${y - 1}" width="6" height="2.4" fill="#0b5d36"/><rect x="${x - 1.2}" y="${y - 6}" width="2.4" height="4" rx="1" fill="${RO}"/>`;
   const cañas = (n) => { const a = Math.ceil(n / 2), b = n - a; let o = ""; for (let i = 0; i < a; i++) o += caña(a === 1 ? 20 : 8 + (24 * i) / (a - 1), 14); for (let i = 0; i < b; i++) o += caña(b === 1 ? 20 : 8 + (24 * i) / (b - 1), 36); return o; };
-  const estrella = Array.from({ length: 16 }, (_, k) => { const an = (Math.PI * k) / 8 - Math.PI / 2, r = k % 2 ? 6 : 15; return (20 + r * Math.cos(an)).toFixed(1) + "," + (25 + r * Math.sin(an)).toFixed(1); }).join(" ");
-  const rayos = Array.from({ length: 8 }, (_, k) => { const an = (Math.PI * k) / 4; return `<line x1="${(20 + 11 * Math.cos(an)).toFixed(1)}" y1="${(25 + 11 * Math.sin(an)).toFixed(1)}" x2="${(20 + 16 * Math.cos(an)).toFixed(1)}" y2="${(25 + 16 * Math.sin(an)).toFixed(1)}" stroke="#e07a00" stroke-width="3" stroke-linecap="round"/>`; }).join("");
-  const petalos = Array.from({ length: 5 }, (_, k) => { const an = (2 * Math.PI * k) / 5 - Math.PI / 2; return `<circle cx="${(20 + 8.5 * Math.cos(an)).toFixed(1)}" cy="${(25 + 8.5 * Math.sin(an)).toFixed(1)}" r="6.5" fill="#ee5b86"/>`; }).join("");
-  const letra = (l, c) => `<text x="20" y="35" text-anchor="middle" font-size="31" font-weight="800" font-family="Georgia,serif" fill="${c}">${l}</text><rect x="4" y="4" width="32" height="42" rx="4" fill="none" stroke="${c}" stroke-width="1" opacity=".35"/>`;
+    const rayos = Array.from({ length: 8 }, (_, k) => { const an = (Math.PI * k) / 4; return `<line x1="${(20 + 11 * Math.cos(an)).toFixed(1)}" y1="${(25 + 11 * Math.sin(an)).toFixed(1)}" x2="${(20 + 16 * Math.cos(an)).toFixed(1)}" y2="${(25 + 16 * Math.sin(an)).toFixed(1)}" stroke="#e07a00" stroke-width="3" stroke-linecap="round"/>`; }).join("");
+    // Vientos: letra grabada con una ráfaga de viento debajo
+  const letra = (l, c) => `<text x="20" y="29" text-anchor="middle" font-size="25" font-weight="800" font-family="Georgia,serif" fill="${c}">${l}</text><path d="M7 37 C12 34 16 40 21 37 S29 34 33 37" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/><path d="M10 42.5 C14 40 18 44.5 22 42.5 C25 41 27 41.5 28.5 43" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><circle cx="33.5" cy="37" r="1.7" fill="none" stroke="${c}" stroke-width="1.4"/><rect x="4" y="4" width="32" height="42" rx="4" fill="none" stroke="${c}" stroke-width="1" opacity=".35"/>`;
+  // Dragones: cuerpo en S con escamas, cabeza, cuerno y bigotes
+  const dragon = (c, o) => {
+    const cuerpo = "M8 45 C1 38 8 30 17 30 C26 30 31 25 26 16";
+    const puas = [[4.2, 40, -120], [5.8, 33.5, -75], [11, 30.2, -40], [17, 28.6, -90], [23, 28.2, -80], [28.6, 24.6, -50], [29.6, 19, -20]]
+      .map(([x, y, an]) => `<path d="M-2.4 2 L0 -6.5 L2.4 2Z" fill="${o}" transform="translate(${x} ${y}) rotate(${an + 90})"/>`).join("");
+    const garra = (x, y, an) => `<g transform="translate(${x} ${y}) rotate(${an})" stroke="${o}" stroke-width="1.5" stroke-linecap="round" fill="none"><path d="M0 0 L0 5 M0 5 L-2 7.5 M0 5 L0 8 M0 5 L2 7.5"/></g>`;
+    return `${puas}<path d="${cuerpo}" fill="none" stroke="${o}" stroke-width="8" stroke-linecap="round"/><path d="${cuerpo}" fill="none" stroke="${c}" stroke-width="5.6" stroke-linecap="round"/><path d="${cuerpo}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.2" stroke-dasharray="2 2.2"/>${garra(12, 32, 10)}${garra(24, 30, -20)}<path d="M7 45 L2 48.5 L4 43.5Z" fill="${o}"/><path d="M21 12 C22 7 29 5.5 34 8 L37 9.2 L33.5 11 L37 13 C33 15.5 26 17 22.5 15.5Z" fill="${c}" stroke="${o}" stroke-width="1.3" stroke-linejoin="round"/><path d="M23 9 C20 5 19 3 17 2.5 M25.5 7.5 C25 4 26 2.5 27.5 1.5" stroke="${o}" stroke-width="1.5" stroke-linecap="round" fill="none"/><circle cx="28" cy="9.6" r="1.5" fill="#fff"/><circle cx="28.3" cy="9.6" r=".7" fill="#111"/><path d="M36 13 C39 15 38 19 35.5 20 M35 9 C38 7.5 39.5 5 38.5 3" stroke="${o}" stroke-width=".9" fill="none" stroke-linecap="round"/><circle cx="9" cy="14" r="4" fill="#ffd34d" stroke="#c98f00" stroke-width="1.2"/><path d="M9 14 m-1.8 0 a1.8 1.8 0 1 1 1.8 1.8" stroke="#c98f00" stroke-width=".9" fill="none"/><path d="M5.5 11 C4 8 6 6.5 7.5 7.5 M12.5 11 C14 8 12 6.5 10.5 7.5" stroke="#e07a00" stroke-width="1" fill="none" stroke-linecap="round"/>`;
+  };
+  // Flores botánicas: ciruelo en rama y crisantemo
+  const ciruelo = `<path d="M6 46 C12 38 16 34 22 30 M16 35 C13 30 13 26 15 22" fill="none" stroke="#6b4423" stroke-width="2.4" stroke-linecap="round"/>` + Array.from({ length: 5 }, (_, k) => { const an = (2 * Math.PI * k) / 5 - Math.PI / 2; return `<circle cx="${(26 + 6 * Math.cos(an)).toFixed(1)}" cy="${(17 + 6 * Math.sin(an)).toFixed(1)}" r="4.6" fill="#f7c6d4" stroke="#c74872" stroke-width="1.2"/>`; }).join("") + `<circle cx="26" cy="17" r="2.6" fill="#a3203f"/>` + [0, 1, 2, 3, 4, 5].map((k) => { const an = (Math.PI * k) / 3; return `<circle cx="${(26 + 3.8 * Math.cos(an)).toFixed(1)}" cy="${(17 + 3.8 * Math.sin(an)).toFixed(1)}" r=".8" fill="#e8b300"/>`; }).join("") + `<circle cx="14" cy="23" r="3" fill="#f7c6d4" stroke="#c74872" stroke-width="1"/>`;
+  const crisantemo = Array.from({ length: 14 }, (_, k) => `<ellipse cx="20" cy="15.5" rx="2.4" ry="8" fill="${k % 2 ? "#f2a516" : "#f6c445"}" stroke="#b86e00" stroke-width=".8" transform="rotate(${(k * 360) / 14} 20 23)"/>`).join("") + `<circle cx="20" cy="23" r="4.4" fill="#b86e00"/><circle cx="20" cy="23" r="2" fill="#7a4100"/><path d="M20 32 C20 38 18 42 15 46" stroke="#2e6f40" stroke-width="2.2" fill="none"/><path d="M19 39 C23 36 27 37 29 39 C25 41 22 41 19 39Z" fill="#3f8f55"/>`;
   const CARAS = [
     ...[1, 2, 3, 4, 5].map((n) => () => PUNTOS[n].map(([x, y], k) => anillo(x, y, n === 1 ? 13 : 6.5, [AZ, VE, RO][(k + n) % 3])).join("")),
     ...[2, 3, 4, 5, 6].map((n) => () => cañas(n)),
     () => letra("N", "#1f6f3f"), () => letra("E", "#1d3f9a"), () => letra("S", "#a3342a"), () => letra("O", "#6b3fa0"),
-    () => petalos + `<circle cx="20" cy="25" r="5" fill="#ffd34d"/>`,
+    () => ciruelo,
     () => `<circle cx="20" cy="25" r="9" fill="#ffb21f" stroke="#e07a00" stroke-width="2"/>` + rayos,
     () => `<defs><mask id="pgLuna"><rect width="40" height="50" fill="#fff"/><circle cx="28" cy="21" r="12.5" fill="#000"/></mask></defs><circle cx="19" cy="26" r="15" fill="#f0b92a" stroke="#a87400" stroke-width="1.5" mask="url(#pgLuna)"/>`,
-    () => `<path d="M9 42 C8 18 22 7 33 8 C35 24 27 39 9 42Z" fill="#35b36b" stroke="#0f7a47" stroke-width="2"/><path d="M11 40 C17 30 24 21 30 12" stroke="#0f7a47" stroke-width="2" fill="none"/>`,
+    () => crisantemo,
     () => `<path d="M20 7 C27 19 32 26 32 33 A12 12 0 0 1 8 33 C8 26 13 19 20 7Z" fill="#3b86ff" stroke="#1d4ea8" stroke-width="2"/><ellipse cx="15" cy="32" rx="2.6" ry="4.5" fill="#fff" opacity=".6"/>`,
     () => `<circle cx="20" cy="25" r="14" fill="#ffe28a" stroke="${DO}" stroke-width="3"/><rect x="15.5" y="20.5" width="9" height="9" fill="#fff8de" stroke="${DO}" stroke-width="2"/>`,
-    () => `<rect x="8" y="7" width="24" height="36" rx="4" fill="none" stroke="#12806a" stroke-width="3"/><rect x="14" y="17" width="12" height="16" fill="${RO}" opacity=".85"/><circle cx="12" cy="11" r="1.8" fill="${RO}"/><circle cx="28" cy="11" r="1.8" fill="${RO}"/><circle cx="12" cy="39" r="1.8" fill="${RO}"/><circle cx="28" cy="39" r="1.8" fill="${RO}"/>`,
-    () => [[20, 12], [11, 25], [29, 25], [20, 38]].map(([x, y], k) => `<polygon points="${x},${y - 8} ${x + 7},${y} ${x},${y + 8} ${x - 7},${y}" fill="${["#7a4fdb", "#e0314b", "#2f6fe0", "#1f8f5b"][k]}"/>`).join(""),
-    () => `<polygon points="${estrella}" fill="#e0314b" stroke="#9c1730" stroke-width="1.5"/><circle cx="20" cy="25" r="3.2" fill="#ffd34d"/>`,
+    () => dragon("#c8322b", "#6e1410"),
+    () => dragon("#2f8f4e", "#124a24"),
+    () => dragon("#2f5fae", "#132d5c"),
   ];
   const cara = (f) => `<svg viewBox="0 0 40 50" width="100%" height="100%" style="pointer-events:none">${CARAS[f]()}</svg>`;
   const NCARAS = 23;
   App.util.css("pagoda", `
-.pg{position:relative;width:100%;background:linear-gradient(160deg,#2f9e6e,#1f7a55);border-radius:18px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.2),0 5px 0 rgba(42,29,21,.25);user-select:none;touch-action:manipulation;overflow:hidden}
+.pg{position:relative;width:100%;border-width:9px;border-radius:18px;user-select:none;touch-action:manipulation;overflow:hidden}
+.pg-t svg{filter:drop-shadow(0 .8px 0 rgba(255,255,255,.95)) drop-shadow(0 -.6px 0 rgba(60,35,10,.45))}
 .pg-t{position:absolute;border-radius:7px;background:linear-gradient(150deg,#fffdf4,#efe3c2);display:flex;align-items:center;justify-content:center;font-weight:800;cursor:pointer;transition:filter .15s,transform .15s,opacity .25s}
-.pg-t.bloq{filter:brightness(.66) saturate(.7)}
-.pg-t.sel{outline:3px solid #ffc93c;transform:translate(-2px,-3px)}
+.pg-t.bloq{filter:brightness(.5) saturate(.3) contrast(.85)}
+.pg-t.lib{background:linear-gradient(150deg,#fffef9,#f6ecd2)}
+.pg-t.sel{outline:3.5px solid #e7b53c;transform:translate(-2px,-3px)}
 .pg-t.pista{animation:pgPista .5s ease-in-out infinite alternate}
 @keyframes pgPista{to{outline:3px solid #ff4f6d;transform:translate(-2px,-3px)}}
 .pg-barra{display:flex;gap:6px;margin-top:8px}
@@ -95,9 +107,9 @@
     color: "linear-gradient(140deg,#2f9e6e,#c98f00)",
     desc: "Solitario de fichas apiladas: quita parejas iguales.",
     reglas: [
-      "Hay <b>92 fichas apiladas</b> en tres pisos. Tienes que quitarlas todas, <b>de dos en dos</b>.",
+      "Hay <b>92 fichas apiladas</b> en tres pisos. Tienes que quitarlas todas, <b>de dos en dos</b>. Hay redondas, cañas, vientos (N, E, S, O), flores, dragones y otros dibujos.",
       "Solo puedes quitar parejas de fichas <b>iguales</b> (mismo dibujo y mismo color) y que estén <b>libres</b>.",
-      "Una ficha está libre si <b>no tiene ninguna encima</b> y puede deslizarse hacia la izquierda o hacia la derecha (al menos uno de sus dos lados está vacío). Las fichas libres se ven más claras.",
+      "Una ficha está libre si <b>no tiene ninguna encima</b> y puede deslizarse hacia la izquierda o hacia la derecha (al menos uno de sus dos lados está vacío). Las fichas libres se ven claras y las atrapadas, oscuras.",
       "Toca una ficha libre y luego su pareja. Si te equivocas, toca otra.",
       "«Pista» te enseña una pareja posible. «Deshacer» recupera la última pareja. Si te quedas sin parejas, «Mezclar» recoloca las fichas que quedan (siempre con solución).",
     ],
@@ -127,20 +139,20 @@
         if (!vivo) return;
         const el = ctx.el, W = Math.max(280, el.clientWidth || 360);
         const top = el.getBoundingClientRect().top + window.scrollY;
-        const u = Math.floor(Math.min((W - 14) / 19.4, (window.innerHeight - top - 100) / 19.4) * 10) / 10;
+        const u = Math.floor(Math.min((W - 14 - 18) / 19.4, (window.innerHeight - top - 100 - 18) / 19.4) * 10) / 10;
         const tw = Math.round(2 * u), th = Math.round(2.9 * u), uy = th / 2;
         const ancho = 19 * u + 12, alto = Math.round(13 * uy + 14);
         const lib = new Set(libres(S.vivas));
         const orden = S.vivas.slice().sort((a, b) => POS[a].z - POS[b].z || POS[a].y - POS[b].y || POS[a].x - POS[b].x);
         const hay = parejas().length;
         const ganado = !S.vivas.length;
-        const ox = Math.floor((W - 18 * u) / 2), grosor = Math.max(4, Math.round(tw * 0.15));
+        const ox = Math.floor((W - 18 - 18 * u) / 2), grosor = Math.max(4, Math.round(tw * 0.15));
         // grosor de la ficha: capas de borde de madera clara hacia abajo y a la derecha, y sombra
         const lados = Array.from({ length: grosor }, (_, k) => `${k + 1}px ${k + 1}px 0 ${["#f1c98e", "#ecbc7c", "#e5ae6b", "#dca05c", "#d2924e", "#c8853f", "#bb7a37"][Math.min(6, k)]}`).join(",") + `,${grosor + 2}px ${grosor + 4}px 7px rgba(0,0,0,.4),inset 0 0 0 1.5px rgba(150,100,40,.45),inset 0 3px 3px rgba(255,255,255,.9)`;
-        el.innerHTML = `<div class="pg" style="height:${alto}px">${orden.map((i) => {
+        el.innerHTML = `<div class="pg marco-madera tapete" style="height:${alto + 18}px">${orden.map((i) => {
           const p = POS[i], k = cara(S.cara[i]), l = lib.has(i);
           const x = ox + p.x * u - p.z * grosor, y = 8 + p.y * uy - p.z * grosor;
-          return `<div class="pg-t ${l ? "" : "bloq"} ${sel === i ? "sel" : ""} ${pista && pista.includes(i) ? "pista" : ""}" data-i="${i}" style="left:${x}px;top:${y}px;width:${tw}px;height:${th}px;padding:${Math.round(tw * 0.06)}px;box-shadow:${lados}">${cara(S.cara[i])}</div>`;
+          return `<div class="pg-t ${l ? "lib" : "bloq"} ${sel === i ? "sel" : ""} ${pista && pista.includes(i) ? "pista" : ""}" data-i="${i}" style="left:${x}px;top:${y}px;width:${tw}px;height:${th}px;padding:${Math.round(tw * 0.06)}px;box-shadow:${lados}">${cara(S.cara[i])}</div>`;
         }).join("")}</div>
         <div class="pg-info">${aviso || (ganado ? "" : hay ? `Quedan ${S.vivas.length / 2} parejas` : "Sin parejas posibles: pulsa Mezclar")}</div>
         <div class="pg-barra"><button class="btn" id="pg-und" ${hist.length ? "" : "disabled"}>Deshacer</button><button class="btn mostaza" id="pg-pis" ${hay ? "" : "disabled"}>Pista</button><button class="btn ${hay ? "" : "tomate"}" id="pg-mez" ${S.vivas.length > 2 ? "" : "disabled"}>Mezclar</button><button class="btn" id="pg-nueva">Nueva</button></div>

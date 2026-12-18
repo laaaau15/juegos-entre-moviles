@@ -19,25 +19,32 @@
 
   App.util.css("palabreo", `
 .pb{display:flex;flex-direction:column;gap:6px;width:100%;align-items:center}
-.pb-tab{display:grid;gap:2px;background:var(--nogal);padding:4px;border-radius:12px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),var(--relieve)}
+.pb-tab{display:grid;gap:2px;background:var(--nogal);padding:4px;border-radius:12px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),var(--relieve);margin:0 -6px}
 .pb-c{border-radius:5px;background:#f6dcae;position:relative;display:flex;align-items:center;justify-content:center;font-family:inherit;font-weight:800;padding:0;border:0;cursor:pointer;color:var(--tinta)}
 .pb-c .q{position:absolute;font-size:.62rem;color:#2a1d15;font-weight:800;letter-spacing:-.04em}
 .pb-c.P3{background:#ff8b8b}.pb-c.P2{background:#ffb8d0}.pb-c.L3{background:#7fb6ff}.pb-c.L2{background:#bde0ff}
-.pb-c.cen::after{content:"★";position:absolute;color:rgba(42,29,21,.4);font-size:1.1em}
+.pb-c.cen{background:#ffb8d0}.pb-c.cen::after{content:"★";position:absolute;color:var(--terracota);font-size:1.35em;line-height:1;text-shadow:0 1px 0 #fff}
+.pb-c.cen.lleno::after{content:none}
 .pb-f{border-radius:6px;background:linear-gradient(160deg,#fffaf0,#f0d9a6);box-shadow:inset 0 -3px 0 rgba(120,80,20,.28),0 2px 0 rgba(42,29,21,.4);display:flex;align-items:center;justify-content:center;position:relative;font-weight:800;color:var(--tinta);width:100%;height:100%}
 .pb-f small{position:absolute;right:2px;bottom:0;font-size:max(9px,.42em);font-weight:800;opacity:.9}
 .pb-f.nueva{outline:3px solid #ff4f6d;animation:pbPon .3s cubic-bezier(.2,1.4,.5,1)}
 .pb-f.ult{outline:3px solid #ffc93c}
 @keyframes pbPon{from{transform:scale(.5)}}
-.pb-atril{display:flex;gap:6px;justify-content:center;background:rgba(255,255,255,.4);border-radius:14px;padding:6px}
-.pb-atril .pb-fb{width:44px;height:50px;border:0;background:none;padding:0;cursor:pointer}
-.pb-atril .pb-fb .pb-f{font-size:1.7rem}
+.pb-atril{display:flex;gap:5px;justify-content:center;width:100%;border-radius:10px 10px 14px 14px;padding:8px 6px 12px;
+  background:linear-gradient(180deg,#7a5234,var(--nogal) 45%,#3f2716);box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -6px 0 rgba(0,0,0,.35),0 4px 0 #2e1c10,0 8px 14px rgba(42,29,21,.3);
+  background-image:repeating-linear-gradient(92deg,rgba(255,255,255,.05) 0 2px,transparent 2px 7px),linear-gradient(180deg,#7a5234,var(--nogal) 45%,#3f2716)}
+.pb-atril .pb-fb{flex:1 1 44px;min-width:44px;max-width:54px;height:52px;border:0;background:none;padding:0;cursor:pointer;touch-action:none}
+.pb-atril .pb-fb .pb-f{font-size:1.75rem}
+.pb-arr{position:fixed;z-index:200;width:48px;height:52px;pointer-events:none;transform:translate(-50%,-70%) scale(1.1);filter:drop-shadow(0 8px 8px rgba(0,0,0,.35))}
+.pb-arr .pb-f{font-size:1.75rem}
+.pb-c.sobre{outline:3px solid var(--terracota);outline-offset:-1px}
 .pb-atril .pb-fb.sel .pb-f{transform:translateY(-6px);outline:3px solid #ffc93c}
 .pb-atril .pb-fb.usada{opacity:.35}
-.pb-info{text-align:center;font-weight:800;font-size:.92rem;min-height:2.2em;line-height:1.15;color:var(--tinta);text-shadow:none;max-width:100%}
-.pb-info.bad{color:#fff4d6}
+.pb-info{text-align:center;font-weight:800;font-size:.92rem;min-height:1.2em;line-height:1.15;color:var(--tinta);text-shadow:none;max-width:100%}
+.pb-info.bad{color:var(--terracota-o)}
 .pb-acc{display:flex;gap:6px;width:100%}
-.pb-acc .btn{flex:1;min-height:42px;font-size:.88rem;padding:6px 8px}
+html.grande .pb-acc .btn{font-size:.74rem;padding:6px 4px;gap:2px}
+.pb-acc{gap:5px}.pb-acc .btn{flex:1 1 auto;min-height:42px;font-size:.88rem;padding:6px 7px;white-space:nowrap;gap:4px}
 @media (max-height:700px){.pb-info{min-height:1.4em}.pb-atril{padding:4px;gap:4px}}
 `);
   const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -167,7 +174,7 @@
     reglas: [
       "Cada jugador tiene <b>7 fichas</b> con letras. En tu turno colocas letras en el tablero formando una palabra en <b>fila o columna</b>, que toque alguna que ya esté puesta.",
       "La primera palabra tiene que pasar por la <b>estrella ★</b> del centro.",
-      "Para poner una ficha: <b>toca la ficha</b> de tu atril y luego <b>la casilla</b>. Para quitarla, toca la ficha puesta. Cuando esté lista, pulsa «Jugar».",
+      "Para poner una ficha: <b>toca la ficha</b> de tu atril y luego <b>la casilla</b>, o <b>arrástrala</b> con el dedo. Para quitarla, toca la ficha puesta. Cuando esté lista, pulsa «Jugar».",
       "Todas las palabras que se formen (también las cruzadas) tienen que existir en el diccionario. Sin acentos: la Ñ sí vale. Sin nombres propios ni abreviaturas.",
       "Cada letra vale puntos (A, E, O, S… 1; Z 10, Ñ 8…). Las casillas de colores dan premio: <b>L×2 / L×3</b> multiplican la letra y <b>P×2 / P×3</b> la palabra entera.",
       "Si colocas las <b>7 fichas</b> de golpe, ¡Palabreo! +15 puntos.",
@@ -234,7 +241,9 @@
             if (!api.miTurno) { sel = null; pend = new Map(); }
             const yo = api.yo, at = e.atriles[yo];
             const arriba = el.getBoundingClientRect().top;
-            const lado = Math.floor(Math.max((window.innerHeight < 620 ? 23 : 26) * N, Math.min((el.clientWidth || 360) - 8, window.innerHeight - arriba - (window.innerHeight < 620 ? 186 : 176))) / N) - 2;
+            // ancho del móvil casi entero (el tablero sobresale un poco del margen) sin pasarse del alto
+            const ancho = Math.min(window.innerWidth - 10, (el.clientWidth || 360) + 12, 640);
+            const lado = Math.floor(Math.max(23 * N, Math.min(ancho - 8, window.innerHeight - arriba - (window.innerHeight < 700 ? 158 : 184) - (document.documentElement.classList.contains("grande") ? 14 : 0))) / N) - 2;
             const fs = Math.max(13, Math.floor(lado * 0.55));
             const puestas = [...pend].map(([i, k]) => ({ r: Math.floor(i / N), c: i % N, l: at[k] }));
             let ev = null, msg = "";
@@ -252,29 +261,70 @@
             for (let i = 0; i < N * N; i++) {
               const r = Math.floor(i / N), c = i % N, l = e.tab[i], pk = pend.get(i), pr = PREMIO[i];
               const ficha = (x, cls) => `<span class="pb-f ${cls || ""}" style="font-size:${fs}px">${x.toUpperCase()}<small>${VALOR[x]}</small></span>`;
-              celdas.push(`<button class="pb-c ${l || pk != null ? "" : pr || ""} ${i === CEN * N + CEN ? "cen" : ""}" data-i="${i}" aria-label="${l ? "Letra " + l : "Casilla vacía"}" style="width:${lado}px;height:${lado}px">${l ? ficha(l, e.ult && e.ult.celdas && e.ult.celdas.includes(i) ? "ult" : "") : pk != null ? ficha(at[pk], "nueva") : pr ? `<span class="q">${ETQ[pr]}</span>` : ""}</button>`);
+              const esCen = i === CEN * N + CEN;
+              celdas.push(`<button class="pb-c ${l || pk != null ? "" : esCen ? "" : pr || ""} ${esCen ? "cen" : ""} ${l || pk != null ? "lleno" : ""}" data-i="${i}" aria-label="${l ? "Letra " + l : esCen ? "Casilla central, estrella" : "Casilla vacía"}" style="width:${lado}px;height:${lado}px">${l ? ficha(l, e.ult && e.ult.celdas && e.ult.celdas.includes(i) ? "ult" : "") : pk != null ? ficha(at[pk], "nueva") : pr && !esCen ? `<span class="q">${ETQ[pr]}</span>` : ""}</button>`);
             }
             el.innerHTML = `<div class="pb">
               <div class="pb-tab" style="grid-template-columns:repeat(${N},${lado}px)">${celdas.join("")}</div>
               <div class="pb-info ${msg && ev && !ok ? "bad" : ""}">${msg || "&nbsp;"}</div>
-              <div class="pb-atril">${at.map((l, k) => `<button class="pb-fb ${sel === k ? "sel" : ""} ${[...pend.values()].includes(k) ? "usada" : ""}" data-k="${k}"><span class="pb-f">${l.toUpperCase()}<small>${VALOR[l]}</small></span></button>`).join("")}</div>
+              <div class="pb-atril">${at.map((l, k) => `<button class="pb-fb ${sel === k ? "sel" : ""} ${[...pend.values()].includes(k) ? "usada" : ""}" data-k="${k}" aria-label="Ficha ${l.toUpperCase()}, ${VALOR[l]} punto${VALOR[l] > 1 ? "s" : ""}" aria-pressed="${sel === k}"><span class="pb-f">${l.toUpperCase()}<small>${VALOR[l]}</small></span></button>`).join("")}</div>
               ${api.miTurno ? `<div class="pb-acc"><button class="btn menta" id="pb-ya" ${ok ? "" : "disabled"}>✔ Jugar</button><button class="btn" id="pb-rec">↩ Recoger</button><button class="btn" id="pb-pasa">Pasar</button>${e.bolsa.length >= MANO ? `<button class="btn" id="pb-cambia">🔀 Cambiar</button>` : ""}</div>` : `<div class="pb-info" style="color:var(--tinta);text-shadow:none">Bolsa: ${e.bolsa.length} fichas</div>`}
             </div>`;
-            el.querySelectorAll(".pb-fb").forEach((b) => (b.onclick = () => {
-              if (!api.miTurno) return;
-              const k = +b.dataset.k; if ([...pend.values()].includes(k)) return;
-              sel = sel === k ? null : k; api.sonido.toc(); api.refrescar();
-            }));
+            let arr = null, trasArr = false;
+            el.querySelectorAll(".pb-fb").forEach((b) => {
+              b.onclick = () => {
+                if (trasArr) { trasArr = false; return; }
+                if (!api.miTurno) return;
+                const k = +b.dataset.k; if ([...pend.values()].includes(k)) return;
+                sel = sel === k ? null : k; api.sonido.toc(); api.refrescar();
+              };
+              // arrastrar la ficha del atril a una casilla
+              b.onpointerdown = (ev) => {
+                const k = +b.dataset.k;
+                if (!api.miTurno || [...pend.values()].includes(k)) return;
+                arr = { k, x: ev.clientX, y: ev.clientY, on: false, fant: null, sobre: null };
+                try { b.setPointerCapture(ev.pointerId); } catch (er) {}
+              };
+              b.onpointermove = (ev) => {
+                if (!arr) return;
+                if (!arr.on) {
+                  if (Math.hypot(ev.clientX - arr.x, ev.clientY - arr.y) < 8) return;
+                  arr.on = true;
+                  arr.fant = document.createElement("div"); arr.fant.className = "pb-arr"; arr.fant.innerHTML = b.innerHTML; document.body.appendChild(arr.fant);
+                  b.style.opacity = ".35";
+                }
+                arr.fant.style.left = ev.clientX + "px"; arr.fant.style.top = ev.clientY + "px";
+                const t = document.elementFromPoint(ev.clientX, ev.clientY - 30);
+                const c = t && t.closest && t.closest(".pb-c");
+                if (arr.sobre && arr.sobre !== c) arr.sobre.classList.remove("sobre");
+                arr.sobre = c && !e.tab[+c.dataset.i] && !pend.has(+c.dataset.i) ? c : null;
+                if (arr.sobre) arr.sobre.classList.add("sobre");
+              };
+              const fin = () => {
+                if (!arr) return;
+                const a = arr; arr = null;
+                if (a.fant) a.fant.remove();
+                if (!a.on) return;
+                trasArr = true; setTimeout(() => (trasArr = false), 300);
+                b.style.opacity = "";
+                if (a.sobre) { sel = a.k; colocar(+a.sobre.dataset.i); } else api.refrescar();
+              };
+              b.onpointerup = fin;
+              b.onpointercancel = fin;
+            });
+            const colocar = (i) => {
+              if (e.tab[i] || pend.has(i)) return;
+              if (sel == null) return api.aviso("Toca primero una ficha de tu atril");
+              pend.set(i, sel); sel = null;
+              const usadas = [...pend.values()]; const libre = at.findIndex((_, k) => !usadas.includes(k)); sel = libre >= 0 ? libre : null;
+              api.sonido.toc(); api.refrescar();
+            };
             el.querySelectorAll(".pb-c").forEach((b) => (b.onclick = () => {
               if (!api.miTurno) return;
               const i = +b.dataset.i;
               if (pend.has(i)) { pend.delete(i); api.sonido.toc(); return api.refrescar(); }
               if (e.tab[i]) return;
-              if (sel == null) return api.aviso("Toca primero una ficha de tu atril");
-              pend.set(i, sel); sel = null;
-              // pasa solo a la siguiente ficha libre
-              const usadas = [...pend.values()]; const libre = at.findIndex((_, k) => !usadas.includes(k)); sel = libre >= 0 ? libre : null;
-              api.sonido.toc(); api.refrescar();
+              colocar(i); // luego pasa sola a la siguiente ficha libre
             }));
             const q = (id, f) => { const b = el.querySelector(id); if (b) b.onclick = f; };
             q("#pb-rec", () => { pend = new Map(); sel = null; api.refrescar(); });
