@@ -122,8 +122,13 @@
   }
   function mostrarReglas(j) {
     LS.set("jm_reglas_" + j.id, 1);
-    return dialogo(`<h3 class="t-ico">${ICO(j)} Cómo se juega a ${esc(j.nombre)}</h3>${reglasHTML(j)}`, [{ txt: "¡Entendido!", valor: 1, clase: "tomate" }]);
+    const demo = window.Demo && Demo.hay(j.id);
+    return dialogo(`<h3 class="t-ico">${ICO(j)} Cómo se juega a ${esc(j.nombre)}</h3>${reglasHTML(j)}`, [...(demo ? [{ txt: "Ver cómo se juega", valor: 2, clase: "menta" }] : []), { txt: "¡Entendido!", valor: 1, clase: "tomate" }])
+      .then((v) => (v === 2 ? verDemo(j) : v));
   }
+  /** mini vídeo animado del juego (js/demo.js) */
+  function verDemo(j) { return window.Demo && Demo.hay(j.id) ? Demo.ver(j.id, j.nombre, ICO(j)) : Promise.resolve(); }
+  const botonDemo = (j) => (window.Demo && Demo.hay(j.id) ? `<button class="btn menta btn-demo" id="b-demo">${Demo.icono} Ver cómo se juega</button>` : "");
   function enlazarBarra() {
     const ay = document.getElementById("b-ayuda");
     if (ay && ayudaDe) ay.onclick = () => mostrarReglas(ayudaDe);
@@ -348,7 +353,7 @@
       if (j.reglas) LS.set("jm_reglas_" + j.id, 1);
       pintar("opciones", `${barra()}
         <h2 class="titulo-menu t-ico">${ICO(j)} ${esc(j.nombre)}</h2>
-        ${j.reglas ? `<div class="tarjeta" style="margin-bottom:12px"><h3 class="t-ico">${UI("libro")} Cómo se juega</h3>${reglasHTML(j)}</div>` : ""}
+        ${j.reglas ? `<div class="tarjeta" style="margin-bottom:12px"><h3 class="t-ico">${UI("libro")} Cómo se juega</h3>${botonDemo(j) ? `<div class="fila" style="margin:4px 0 12px">${botonDemo(j)}</div>` : ""}${reglasHTML(j)}</div>` : ""}
         <div class="col">${ops.map((o) => `<div class="tarjeta"><h3>${esc(o.nombre)}</h3><div class="chips" data-o="${o.id}">${o.valores
           .map(([v, t]) => `<button class="chip" data-v="${esc(v)}" aria-pressed="${String(sel[o.id]) === String(v)}">${esc(t)}</button>`).join("")}</div></div>`).join("")}</div>
         <div class="crece"></div>
@@ -360,6 +365,7 @@
             sel[o.id] = val; LS.set("jm_op_" + j.id + "_" + o.id, val);
             g.querySelectorAll(".chip").forEach((x) => x.setAttribute("aria-pressed", x === c));
           })));
+          const bd = el.querySelector("#b-demo"); if (bd) bd.onclick = () => verDemo(j);
           el.querySelector("#b-ya").onclick = () => res(sel);
           el.querySelector("#b-no").onclick = () => { res(null); irMenu(); };
         });
