@@ -85,6 +85,41 @@ const EMO={
 "🍳":gE(`<circle cx="26" cy="34" r="21" fill="#4a4a4a"/><circle cx="26" cy="34" r="15" fill="${CR}"/><circle cx="26" cy="34" r="6" fill="${AM}" stroke-width="2"/><path d="M46 40l14 12" fill="none" stroke-width="6"/>`),
 "🌾":gE(`<path d="M32 58V20M32 20c-8-2-10-10-8-16 8 2 10 8 8 16zM32 20c8-2 10-10 8-16-8 2-10 8-8 16zM32 34c-8-2-10-10-8-14 8 0 10 6 8 14zM32 34c8-2 10-10 8-14-8 0-10 6-8 14zM32 48c-8-2-10-8-8-12 8 0 10 4 8 12zM32 48c8-2 10-8 8-12-8 0-10 4-8 12z" fill="${AM}"/>`),
 };
+
+/* Logotipo de portada: cartel clásico de juego de mesa, marco de nogal y panel marfil */
+const LOGO=(()=>{
+const ext="M20 18H112Q160 3 208 18H300A13 13 0 0 0 313 31V93A13 13 0 0 0 300 106H208Q160 121 112 106H20A13 13 0 0 0 7 93V31A13 13 0 0 0 20 18Z";
+const med="M24 23H113Q160 9 207 23H296A11 11 0 0 0 307 34V90A11 11 0 0 0 296 101H207Q160 115 113 101H24A11 11 0 0 0 13 90V34A11 11 0 0 0 24 23Z";
+const int="M29 29H114Q160 16 206 29H291A9 9 0 0 0 300 38V86A9 9 0 0 0 291 95H206Q160 108 114 95H29A9 9 0 0 0 20 86V38A9 9 0 0 0 29 29Z";
+const fil="M33 33H115Q160 21 205 33H287A7 7 0 0 0 294 40V84A7 7 0 0 0 287 91H205Q160 103 115 91H33A7 7 0 0 0 26 84V40A7 7 0 0 0 33 33Z";
+const G="#8f6428";
+const dado=(x,y,r,pts)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-6.5" y="-6.5" width="13" height="13" rx="2.6" fill="#fffaf2" stroke="${G}" stroke-width="1.1"/>${pts.map(([a,b])=>`<circle cx="${a}" cy="${b}" r="1.25" fill="#5a3a22"/>`).join("")}</g>`;
+const naipe=(x,y,r,palo,col)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-5.5" y="-7.5" width="11" height="15" rx="1.8" fill="#fffaf2" stroke="${G}" stroke-width="1.1"/><path d="${palo}" fill="${col}"/></g>`;
+const pica="M0-3.6C-1.6-1.6-3.2-.6-3.2 1A1.6 1.6 0 0 0 -.5 2.1L-1.1 3.6H1.1L.5 2.1A1.6 1.6 0 0 0 3.2 1C3.2-.6 1.6-1.6 0-3.6Z";
+const rombo="M0-3.8L2.8 0 0 3.8-2.8 0Z";
+const voluta=(sx,y,up)=>`<path transform="translate(160 ${y}) scale(${sx} ${up})" d="M14 0C22 0 26-4 34-4S44 2 40 5 33 3 36 1M14 0C20 2 22 6 28 6" fill="none" stroke="${G}" stroke-width="1.2" stroke-linecap="round"/>`;
+return `<svg class="logo-svg" viewBox="0 0 320 128" aria-hidden="true" focusable="false">
+<defs>
+<linearGradient id="lg-nogal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a36"/><stop offset=".45" stop-color="#6b4226"/><stop offset="1" stop-color="#4a2c17"/></linearGradient>
+<linearGradient id="lg-marfil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbf3"/><stop offset="1" stop-color="#f1e6d2"/></linearGradient>
+<pattern id="lg-veta" width="320" height="8" patternUnits="userSpaceOnUse"><path d="M0 2.5C60 1 110 4 170 2.2S280 3.5 320 2M0 6C70 7 140 5 200 6.4S290 5.6 320 6.2" fill="none" stroke="#2e1a0c" stroke-opacity=".28" stroke-width=".8"/></pattern>
+</defs>
+<path d="${ext}" transform="translate(0 5)" fill="#3a2314" opacity=".55"/>
+<path d="${ext}" fill="url(#lg-nogal)"/>
+<path d="${ext}" fill="url(#lg-veta)"/>
+<path d="${ext}" fill="none" stroke="#a87a52" stroke-width="1.2" stroke-opacity=".7"/>
+<path d="${med}" fill="#3f2615"/>
+<path d="${int}" fill="url(#lg-marfil)"/>
+<path d="${fil}" fill="none" stroke="${G}" stroke-width="1" stroke-opacity=".8"/>
+${voluta(1,27,1)}${voluta(-1,27,1)}
+${dado(151,27,-10,[[-3,-3],[3,3],[0,0]])}${dado(169,27,8,[[-3,-3],[3,-3],[-3,3],[3,3]])}
+${voluta(1,97,-1)}${voluta(-1,97,-1)}
+${naipe(153,97,-9,pica,"#2a1d15")}${naipe(167,97,9,rombo,"#b4502a")}
+<text x="134" y="74" text-anchor="end" font-family="Fraunces,Georgia,serif" font-weight="800" font-size="37" fill="#a8441f" stroke="#6e2a10" stroke-width=".6" letter-spacing="-.5">Mano</text>
+<circle cx="160" cy="62" r="13" fill="#fffaf2" stroke="${G}" stroke-width="1.3"/>
+<text x="160" y="68.5" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="700" font-size="19" fill="#2a1d15">a</text>
+<text x="186" y="74" font-family="Fraunces,Georgia,serif" font-weight="800" font-size="37" fill="#2a6a3c" stroke="#15401f" stroke-width=".6" letter-spacing="-.5">mano</text>
+</svg>`;})();
 const emo=(k)=>EMO[k]||null;
-window.Iconos={palo,juego:(id,cl)=>svgJ(id,cl),ui:(id,cl)=>svgU(U[id],cl),hay:(id)=>!!J[id],emo};
+window.Iconos={palo,juego:(id,cl)=>svgJ(id,cl),ui:(id,cl)=>svgU(U[id],cl),hay:(id)=>!!J[id],emo,logo:()=>LOGO};
 })();

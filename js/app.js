@@ -7,7 +7,9 @@
   "use strict";
   const $app = () => document.getElementById("app");
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const COLORES = ["#ff5a3c", "#ffc53d", "#2ec4a0", "#3d6bff", "#b38cff", "#ff8fb8"];
+  const COLORES = ["#b5532f", "#d4a23a", "#2f6b46", "#2f4f7f", "#6e3b5e", "#c98b8f"];
+  const NOMBRES_COLOR = ["Terracota", "Mostaza", "Verde bosque", "Azul tinta", "Ciruela", "Rosa antiguo"];
+  const COLORES_VIEJOS = ["#ff5a3c", "#ffc53d", "#2ec4a0", "#3d6bff", "#b38cff", "#ff8fb8"];
   const LS = {
     get: (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } },
     set: (k, v) => localStorage.setItem(k, JSON.stringify(v)),
@@ -95,10 +97,13 @@
   function yo() {
     let y = LS.get("jm_yo", null);
     if (!y) { y = { id: Math.random().toString(36).slice(2, 10), nombre: "", color: COLORES[Math.floor(Math.random() * COLORES.length)] }; LS.set("jm_yo", y); }
+    const v = COLORES_VIEJOS.indexOf(y.color);
+    if (v >= 0) { y.color = COLORES[v]; LS.set("jm_yo", y); }
     return y;
   }
   const inicial = (n) => (String(n || "?").trim()[0] || "?").toUpperCase();
-  const ficha = (p) => `<span class="ficha" style="background:${esc(p && p.color || "#ccc")}">${esc(inicial(p && p.nombre))}</span>`;
+  const oscuro = (c) => { const m = /^#([0-9a-f]{6})$/i.exec(c || ""); if (!m) return false; const n = parseInt(m[1], 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 < 140; };
+  const ficha = (p) => { const c = p && p.color || "#ccc"; return `<span class="ficha" style="background:${esc(c)}${oscuro(c) ? ";color:#fff" : ""}">${esc(inicial(p && p.nombre))}</span>`; };
 
   /* ---------- barra superior ---------- */
   function barra() {
@@ -173,27 +178,27 @@
     const y = yo();
     const prev = LS.get("jm_sala", null);
     pintar("inicio", `
-      <div class="centro" style="margin-top:6vh">
-        <h1 class="logo" aria-label="Mano a mano"><span>Mano</span><span>a</span><span>mano</span></h1>
-        <p class="lema">Juegos para jugar solo o con tus amigos, cada uno con su móvil.</p>
-      </div>
-      <div class="tarjeta col" style="margin-top:22px">
-        <label for="nom"><h2 style="font-size:1.15rem">¿Cómo te llamas?</h2></label>
-        <input id="nom" class="campo" maxlength="14" autocomplete="nickname" value="${esc(y.nombre)}" placeholder="Tu nombre">
-        <div class="colores" role="group" aria-label="Tu color">${COLORES.map((c) => `<button style="background:${c}" data-c="${c}" aria-pressed="${c === y.color}" aria-label="Color ${COLORES.indexOf(c) + 1} de ${COLORES.length}"></button>`).join("")}</div>
-      </div>
-      <div class="tarjeta col cristal" style="margin-top:18px">
-        <button class="btn grande tomate" id="b-crear">${UI("mas")} Crear sala</button>
-        <div class="o"><span>o entra con el código</span></div>
-        <div class="entra"><input id="cod" class="campo codigo" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="ABCD" aria-label="Código de la sala"><button class="btn mostaza" id="b-ir">Entrar</button></div>
-      </div>
-      <div class="col" style="margin-top:12px">
-        <button class="btn grande menta" id="b-solo">${UI("bot")} Jugar yo solo</button>
-        <button class="btn plano blanco-txt" id="b-instalar" ${Instalar.posible() ? "" : "hidden"}>${UI("instalar")} Instalar como app</button>
-        ${prev ? `<button class="btn plano blanco-txt" id="b-volver">Volver a la sala ${esc(prev.codigo)}</button>` : ""}
-      </div>
-      <div class="crece"></div>
-      <p class="centro lema" style="font-size:.9rem;font-weight:600">Uno crea la sala y los demás escriben el código. Sin invitaciones.</p>`,
+      <div class="portada">
+        <div class="centro cabecera">
+          <h1 class="logo-cartel"><span class="sr">Mano a mano</span>${window.Iconos ? Iconos.logo() : ""}</h1>
+          <p class="lema">Juegos para jugar solo o con tus amigos, cada uno con su móvil.</p>
+        </div>
+        <div class="tarjeta col perfil">
+          <label for="nom" class="t-nom">¿Cómo te llamas?</label>
+          <input id="nom" class="campo" maxlength="14" autocomplete="nickname" value="${esc(y.nombre)}" placeholder="Tu nombre">
+          <div class="colores" role="group" aria-label="Tu color">${COLORES.map((c, i) => `<button type="button" style="--c:${c}" data-c="${c}" aria-pressed="${c === y.color}" aria-label="${NOMBRES_COLOR[i]}"></button>`).join("")}</div>
+          <hr class="filete">
+          <button class="btn grande tomate" id="b-crear">${UI("mas")} Crear sala</button>
+          <div class="o"><span>o entra con el código</span></div>
+          <div class="entra"><input id="cod" class="campo codigo" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="ABCD" aria-label="Código de la sala"><button class="btn mostaza" id="b-ir">Entrar</button></div>
+        </div>
+        <div class="col pie-portada">
+          <button class="btn grande menta" id="b-solo">${UI("bot")} Jugar yo solo</button>
+          ${prev ? `<button class="btn plano blanco-txt" id="b-volver">Volver a la sala ${esc(prev.codigo)}</button>` : ""}
+          <p class="centro nota">Uno crea la sala y los demás escriben el código. Sin registros.</p>
+          <button class="btn plano blanco-txt instalar" id="b-instalar" ${Instalar.posible() ? "" : "hidden"}>${UI("instalar")} Instalar como app</button>
+        </div>
+      </div>`,
       (el) => {
         const nom = el.querySelector("#nom");
         const guardarNombre = () => { const y = yo(); y.nombre = nom.value.trim().slice(0, 14); LS.set("jm_yo", y); return y.nombre; };
