@@ -20,7 +20,7 @@
 .so-h.p{border-color:rgba(255,201,60,.95)}
 .so-barra{display:flex;gap:6px;margin-top:8px;align-items:center}
 .so-barra .btn{flex:1;min-height:40px;font-size:.86rem;padding:6px 8px}
-.so-info{text-align:center;font-weight:800;font-size:.8rem;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);height:22px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.so-info{text-align:center;font-weight:800;font-size:.8rem;color:var(--tinta);text-shadow:none;height:22px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .so-barra .info{flex:1.2;text-align:center;font-weight:800;font-size:.8rem;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3)}
 .so-fin{position:fixed;left:0;right:0;bottom:0;padding:0 14px calc(14px + var(--sa-b));z-index:60;display:flex;justify-content:center;animation:subeFin .35s cubic-bezier(.2,1.3,.5,1)}
 .so-fin .tarjeta{max-width:520px;width:100%;text-align:center;padding:14px 16px}

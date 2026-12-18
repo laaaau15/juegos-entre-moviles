@@ -25,7 +25,7 @@
 .mo-z{position:absolute;border:3px solid #fff;border-radius:12px;pointer-events:none;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
 .mo-hueco{position:absolute;border-radius:22%;background:rgba(0,0,0,.28)}
 .mo-cuenta{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:5rem;font-weight:800;color:#fff;text-shadow:0 4px 0 rgba(42,27,61,.4);background:rgba(90,58,34,.82);border-radius:16px;z-index:5}
-.mo-info{text-align:center;font-weight:800;font-size:.85rem;color:#fff;text-shadow:0 2px 0 rgba(42,27,61,.3);min-height:1.3em}
+.mo-info{text-align:center;font-weight:800;font-size:.85rem;color:var(--tinta);text-shadow:none;min-height:1.3em}
 .mo-fin{position:fixed;left:0;right:0;bottom:0;padding:0 14px calc(14px + var(--sa-b));z-index:60;display:flex;justify-content:center;animation:subeFin .35s cubic-bezier(.2,1.3,.5,1)}
 .mo-fin .tarjeta{max-width:520px;width:100%;text-align:center;padding:14px 16px}
 `);

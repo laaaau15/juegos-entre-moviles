@@ -133,7 +133,7 @@
         const ro = `Ronda ${S.ronda} de 2`;
         if (S.fase === "elegir") {
           ctx.el.innerHTML = `<div class="cc"><div class="cc-tit"><span>${ro}</span><span>Tú escondes el código</span></div>
-            <div class="tarjeta col" style="gap:10px"><h3 style="margin:0">Elige tus 4 colores</h3><div class="cc-sec" id="cc-sec">${Array.from({ length: 4 }, (_, k) => bola(S.actual[k], `slot" data-k="${k}`)).join("")}</div>${paleta()}
+            <div class="tarjeta col" style="gap:10px"><h2 style="margin:0;font-size:1.15rem">Elige tus 4 colores</h2><div class="cc-sec" id="cc-sec">${Array.from({ length: 4 }, (_, k) => bola(S.actual[k], `slot" data-k="${k}`)).join("")}</div>${paleta()}
             <button class="btn grande tomate" id="cc-ok" ${S.actual.filter((x) => x != null).length === 4 ? "" : "disabled"}>Esconder código</button></div>
             <p class="lema centro">Toca un color para ponerlo. Toca una bola de arriba para quitarla.</p></div>`;
           enlazarPaleta(() => S.actual.filter((x) => x != null).length === 4);
@@ -147,7 +147,7 @@
             ${historial(false)}</div>`;
         } else if (S.fase === "espera") {
           ctx.el.innerHTML = `<div class="cc"><div class="cc-tit"><span>${ro}</span><span>Tú adivinas</span></div>
-            <div class="tarjeta centro"><div style="font-size:3rem"><span class="espera">🤫</span></div><h3>${esc(rival)} está escondiendo el código…</h3></div>${historial(false)}</div>`;
+            <div class="tarjeta centro"><div style="font-size:3rem"><span class="espera">🤫</span></div><h2 style="font-size:1.15rem">${esc(rival)} está escondiendo el código…</h2></div>${historial(false)}</div>`;
         } else if (S.fase === "adivinar") {
           const lleno = S.actual.filter((x) => x != null).length === 4;
           ctx.el.innerHTML = `<div class="cc"><div class="cc-tit"><span>${ro}</span><span>Intento ${Math.min(S.intentos.length + 1, MAX)} de ${MAX}</span></div>
