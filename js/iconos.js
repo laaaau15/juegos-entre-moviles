@@ -128,6 +128,11 @@ const bosque={
   bellota:(si,cl)=>`<svg class="${cl||""}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.2 11.4q0 8.4 5.8 11 5.8-2.6 5.8-11z" fill="${si?"#c98a3e":"#e6d9c6"}" stroke="${si?"#6b3f1c":"#b8a68e"}" stroke-width="1.2" stroke-linejoin="round"/><path d="M9 14.5q.6 4 3 5.6" fill="none" stroke="${si?"#e8b673":"#f4ece0"}" stroke-width="1.1" stroke-linecap="round"/><path d="M4.4 12q0-6.3 7.6-6.3t7.6 6.3z" fill="${si?"#7a4a24":"#d7c8b3"}" stroke="${si?"#4a2b12":"#b8a68e"}" stroke-width="1.2" stroke-linejoin="round"/><path d="M7 9.2l2.4 2.6M10.4 7.4l3 4.4M14.4 7.4l2.8 3.6M6.4 11.2l3-3.4M10.2 11.6l3.6-4.4M14.2 11.6l3-3" stroke="${si?"#4a2b12":"#c2b29c"}" stroke-width=".7" stroke-linecap="round"/><path d="M12 5.8q.4-2.6 2.6-3.6" fill="none" stroke="${si?"#4a2b12":"#b8a68e"}" stroke-width="1.4" stroke-linecap="round"/></svg>`,
   esquina:(cl)=>`<svg class="${cl||""}" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><path d="M2 28V8q0-6 6-6h20v7H11q-2 0-2 2v17z" fill="#d6a640" stroke="#7a5418" stroke-width="1.3" stroke-linejoin="round"/><path d="M4.5 25V9q0-4.5 4.5-4.5h16" fill="none" stroke="#f6dc8c" stroke-width="1.2" stroke-linecap="round"/><circle cx="7.5" cy="7.5" r="2.6" fill="#f3d27a" stroke="#7a5418" stroke-width="1"/></svg>`,
 };
+/* ---- El Caso del Relojero: iconos reales de Game Icons (CC BY 3.0) guardados en assets/iconos/ (ver tools/iconos-relojero.js) ---- */
+const img512=(src,cl)=>`<svg class="ic-rel ${cl||""}" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><image href="assets/iconos/${src}.svg" width="512" height="512"/></svg>`;
+J.relojero='<image href="assets/iconos/relojero.svg" x="2" y="2" width="60" height="60"/>';
+const lupaUI=(cl)=>`<svg class="ic ${cl||""}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m20.5 20.5-5.2-5.2"/></svg>`;
+const relojero={sos:(i,cl)=>img512("sos-"+i,cl),lug:(i,cl)=>img512("lug-"+i,cl),obj:(i,cl)=>img512("obj-"+i,cl),lupa:lupaUI,N:8};
 const emo=(k)=>EMO[k]||null;
-window.Iconos={palo,juego:(id,cl)=>svgJ(id,cl),ui:(id,cl)=>svgU(U[id],cl),hay:(id)=>!!J[id],emo,logo:()=>LOGO,bosque};
+window.Iconos={palo,juego:(id,cl)=>svgJ(id,cl),ui:(id,cl)=>svgU(U[id],cl),hay:(id)=>!!J[id],emo,logo:()=>LOGO,bosque,relojero};
 })();

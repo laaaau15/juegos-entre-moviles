@@ -729,4 +729,33 @@
       ],
     };
   });
+
+  /* ================= EL CASO DEL RELOJERO ================= */
+  D("relojero", () => {
+    const IR = window.Iconos && Iconos.relojero;
+    const g = h.rejilla(3, 3, 22, 30, 66, 66, () => "#fffdf8", "borde");
+    const P = (k) => g.p(k % 3, (k / 3) | 0);
+    const X = '<svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="#6b3f22" stroke-width="3" stroke-linecap="round" fill="none"/></svg>';
+    const V = '<svg viewBox="0 0 24 24"><path d="M5 12.6l4.8 4.8L19 7.4" stroke="#2e6f40" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
+    const m = (k, svg, o) => ({ x: P(k)[0], y: P(k)[1], w: 11, cl: "vd-caja vdx-rj", z: 4, o: 1, html: svg, ...(o || {}) });
+    const cab = (t, i, x, y) => ({ x, y, w: 10, cl: "vd-caja vdx-rj", z: 3, o: 1, html: IR ? IR[t](i) : "" });
+    const cabeceras = {};
+    [[ "lug", 3, 33 ], [ "lug", 4, 55 ], [ "lug", 2, 77 ]].forEach(([t, i, x], n) => (cabeceras["c" + n] = cab(t, i, x, 20)));
+    [["sos", 1], ["sos", 4], ["sos", 5]].forEach(([t, i], n) => (cabeceras["r" + n] = cab(t, i, 11, P(n * 3)[1])));
+    const xs = (...ks) => Object.assign({}, ...ks.map((k) => ({ ["x" + k]: m(k, X) })));
+    return {
+      css: ".vdx-rj{background:none!important;box-shadow:none!important}.vdx-rj svg{width:100%;height:100%}",
+      fondo: h.rect(8, 8, 84, 88, "#f6efe4", "vdx-marco") + g.html,
+      pasos: [
+        { t: "Lee las <b>pistas</b> y rellena la matriz: cada sospechoso estuvo en un lugar distinto.",
+          f: [{ ...cabeceras, w: h.txt(50, 8, "La Doctora no estuvo en la Cocina", { cl: "oscuro" }), _ms: 1600 }] },
+        { t: "<b>Un toque</b> descarta con una ✕.",
+          f: [{ w: null, dedo: h.dedo(P(3)[0], P(3)[1], 0), _ms: 400 }, { dedo: h.dedo(P(3)[0], P(3)[1], 1), ...xs(3), _ms: 700 }] },
+        { t: "<b>Dos toques</b> confirman con una ✓ y el resto de su fila y columna se tacha solo.",
+          f: [{ dedo: h.dedo(P(4)[0], P(4)[1], 1), _ms: 250 }, { x4: m(4, X), _ms: 200 }, { dedo: h.dedo(P(4)[0], P(4)[1], 1), x4: m(4, V), ...xs(1, 7, 3, 5), _ms: 1100 }] },
+        { t: "Cuando lo tengas claro, pulsa <b>Acusar</b> y elige culpable, lugar y objeto.",
+          f: [{ dedo: h.dedo(70, 97, 1), w: h.txt(50, 8, "¡Caso resuelto!", { cl: "bien" }), _ms: 1600 }] },
+      ],
+    };
+  });
 })();
