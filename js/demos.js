@@ -622,7 +622,7 @@
     const pos = {}; const fichas = {}; let n = 0;
     ini.forEach((f, j) => f.forEach((c, i) => { if (c !== ".") { const k = "t" + n++; pos[i + "," + j] = k; fichas[k] = h.caja(...P(i, j), cw - 1.2, CL[c], { cl: "vdx-tes" }); } }));
     const MUES = [["R", "A", "R"], ["A", "V", "A"], ["R", "A", "R"]];
-    let fondo = g.html + `<div class="vd-cel" style="left:${16 + cw}%;top:${30 + cw}%;width:${cw * 3}%;height:${cw * 3}%;box-shadow:0 0 0 .9cqw #fbf7ef;border-radius:.6cqw"></div>`;
+    let fondo = g.html + `<div class="vd-cel" style="left:${16 + cw}%;top:${30 + cw}%;width:${cw * 3}%;height:${cw * 3}%;box-shadow:0 0 0 .9cqw #c9a24a"></div>`;
     MUES.forEach((f, j) => f.forEach((c, i) => (fondo += h.rect(41 + i * 6, 4 + j * 6, 5.4, 5.4, CL[c], "vdx-tes"))));
     fondo += h.rotulo(25, 13, "Dibujo:");
     const k1 = pos["3,2"], k2 = pos["4,2"];
@@ -630,7 +630,7 @@
       css: ".vdx-tes{border-radius:1cqw;box-shadow:inset 0 -.6cqw 0 rgba(0,0,0,.2)}",
       fondo,
       pasos: [
-        { t: "Arriba ves el <b>dibujo de muestra</b>. Tienes que formarlo en el <b>cuadrado central</b> del tablero (el del borde blanco).", f: [Object.assign({}, fichas, { _ms: 1500 })] },
+        { t: "Arriba ves el <b>dibujo de muestra</b>. Tienes que formarlo en el <b>cuadrado central</b> del tablero (el del marco dorado).", f: [Object.assign({}, fichas, { _ms: 1500 })] },
         { t: "Toca (o arrastra) una ficha de la misma fila o columna que el <b>hueco</b>: se desliza hacia él.", f: [toca(...P(3, 2), 300), mueve(k1, ...P(3, 1), 900)] },
         { t: "Ve moviendo fichas hasta que el centro sea igual que la muestra.", f: [toca(...P(4, 2), 300), mueve(k2, ...P(3, 2), 900), vete(95, 95, 200), { ok: h.luz(...P(2, 2), cw * 3 + 2), _ms: 900 }] },
         { t: "Todos jugáis a la vez, cada uno en su móvil. <b>Gana quien lo complete primero.</b>", f: [{ t: h.txt(80, 13, "¡Primero!", { cl: "bien" }), _ms: 1500 }] },
