@@ -371,3 +371,19 @@ html.grande .perfil .colores{flex-wrap:wrap;justify-content:center}
 }
 .portada .lema,.pie-portada .nota{text-wrap:balance}
 .pie-portada #b-volver{min-height:36px;padding:4px 10px;align-self:center}
+
+/* ---------- filtros rápidos del menú: píldoras de marfil deslizables ---------- */
+.filtros{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;
+  margin:-4px -14px 14px;padding:4px 14px 10px;scrollbar-width:none;scroll-padding-inline:14px}
+.filtros::-webkit-scrollbar{display:none}
+.pildora{flex:0 0 auto;scroll-snap-align:start;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border:0;border-radius:999px;cursor:pointer;
+  font:700 .95rem "Jakarta",system-ui,sans-serif;color:var(--carbon);background:linear-gradient(#fffdf9,var(--marfil));white-space:nowrap;
+  box-shadow:inset 0 0 0 1.5px var(--marco),inset 0 2px 0 rgba(255,255,255,.7),0 4px 0 var(--canto),0 6px 10px rgba(42,29,21,.16);transition:transform .08s}
+.pildora .ic{width:1.15em;height:1.15em;color:var(--terracota)}
+.pildora:active{transform:translateY(3px);box-shadow:inset 0 0 0 1.5px var(--marco),0 1px 0 var(--canto),0 2px 4px rgba(42,29,21,.16)}
+.pildora[aria-pressed=true]{color:#fff;background:linear-gradient(#5e3d27,#3e2717);
+  box-shadow:inset 0 0 0 1.5px #2a190d,inset 0 2px 0 rgba(255,255,255,.18),0 4px 0 var(--terracota-o),0 6px 10px rgba(42,29,21,.25)}
+.pildora[aria-pressed=true] .ic{color:#f3c9a8}
+.pildora:focus-visible{outline:3px solid var(--carbon);outline-offset:3px}
+.cat-menu[hidden],.juego[hidden],.nada-filtro[hidden]{display:none!important}
+.cat-menu>.sub-menu:first-child{margin-top:8px}
