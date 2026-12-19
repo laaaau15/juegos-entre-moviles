@@ -12,6 +12,7 @@
     ["#2f4f7f", "#1c3354", "azul"], ["#8b7aa6", "#5c4d74", "lavanda"], ["#efe5d2", "#b9a585", "marfil"]];
   const NC = COL.length;
   const veta = "repeating-linear-gradient(93deg,rgba(60,30,10,.05) 0 1px,transparent 1px 6px,rgba(255,255,255,.035) 6px 7px,transparent 7px 11px)";
+  window.MosaicoComun = { COL, veta }; // los 300 niveles en solitario (mosaico-niveles.js) usan los mismos esmaltes
   App.util.css("mosaico", `
 .mo{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
 .mo-top{display:flex;gap:10px;align-items:stretch;justify-content:center;width:100%}
@@ -107,10 +108,15 @@
       "Toca (o arrastra con el dedo) una ficha que esté en la misma fila o columna que el hueco y se desliza hacia él (si hay varias en medio, se mueven todas).",
       "Cada uno juega en su móvil a la vez: arriba ves cuántas fichas del dibujo lleva cada rival. <b>Gana quien lo complete primero.</b>",
       "Contra la máquina, ella también va avanzando: tienes que ser más rápido.",
+      "<b>Yo solo: 300 niveles</b>. Sin rival: cada nivel es un tablero con solución. Empieza fácil (tableros pequeños casi resueltos) y se complica. Un cronómetro empieza en tu primer movimiento: <b>3 estrellas</b> si vas rápido, 2 con calma y 1 si lo terminas. Al superar un nivel se abre el siguiente. En los últimos aparecen <b>fichas con candado</b> que no se pueden mover.",
     ],
-    opciones: [{ id: "nivel", nombre: "Dificultad", valores: [[1, "Normal"], [0, "Fácil"], [2, "Difícil"]] }],
-    preparar(op) { return { nivel: op.nivel == null ? 1 : +op.nivel, seed: 1 + Math.floor(Math.random() * 1e9) }; },
+    opciones: [
+      { id: "modo", nombre: "Modo de juego", valores: [["carrera", "Carrera"], ["niveles", "Yo solo: 300 niveles"]] },
+      { id: "nivel", nombre: "Dificultad de la carrera", valores: [[1, "Normal"], [0, "Fácil"], [2, "Difícil"]] },
+    ],
+    preparar(op) { return { modo: op.modo === "niveles" ? "niveles" : "carrera", nivel: op.nivel == null ? 1 : +op.nivel, seed: 1 + Math.floor(Math.random() * 1e9) }; },
     iniciar(ctx) {
+      if (ctx.config.modo === "niveles" && window.MosaicoUI) return window.MosaicoUI.niveles(ctx);
       const jug = ctx.jugadores, yoId = ctx.yo.id;
       const base = generar(ctx.config.seed, ctx.config.nivel);
       let S = ctx.estado && ctx.estado.seed === ctx.config.seed ? ctx.estado : { seed: ctx.config.seed, tab: base.tab.slice(), movs: 0, t0: Date.now(), prog: {}, fin: null };
