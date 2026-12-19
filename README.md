@@ -7,6 +7,7 @@ Juegos para dos personas en la misma habitación, cada una con su móvil. Sin te
 - **Quién es quién de famosos** 🕵️: con foto de cada famoso (la imagen principal de su página en la Wikipedia en español, que siempre es libre, de Wikimedia Commons; se piden al empezar y se guardan en el móvil; si no hay foto salen sus iniciales). Futbolistas, cantantes, actores, deportistas y personajes históricos. Los dos móviles ven el mismo tablero y cada uno tiene su famoso secreto. Las preguntas se hacen en voz alta; el móvil sirve para bajar caras, pasar el turno y decir «¡Ya lo sé!» (si fallas, pierdes). Los famosos van rotando: no se repiten hasta haber salido los demás.
 - **Hundir la flota** 🚢: 10×10, cinco barcos (5, 4, 3, 3 y 2) que no pueden tocarse. Si das, vuelves a disparar. Al hundir un barco se marca el agua de alrededor.
 
+- **Chapas** ⚽: fútbol de chapas por turnos (campo vertical, 5 chapas por bando y balón, tirachinas, gana el primero a 3 goles; solo contra la máquina con 3 niveles o en sala; `js/juegos/chapas.js`).
 - **4 en raya** 🔴, **Puntos y cajas** 🔲 (4×4, 5×5 o 6×6), **Reversi** ⚫ y **Damas** 👑 (reglas españolas: los peones comen solo hacia delante, damas voladoras, comer es obligatorio y hay que comer el máximo). Todos usan `js/turnos.js`, la base común de juegos por turnos (marcador, rendirse, revancha).
 
 Pronto: ¿Qué tengo en el coco?, palabras en el tablero, mentiroso con dados, cartas españolas, cartas de colores.

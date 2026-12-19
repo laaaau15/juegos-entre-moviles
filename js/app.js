@@ -327,6 +327,7 @@
       cartas: [UI("cartas", "ic-s"), "Cartas y dados", ["diezmil", "mentiroso", "colorines", "brisca", "cinquillo", "escoba", "klondike", "spider"], "Cartas"],
       puzles: [UI("puzle", "ic-s"), "Puzles", ["mosaico", "pagoda", "zorros"], "Puzles"],
       palabras: [UI("letras", "ic-s"), "Palabras", ["palabreo", "clave", "palabrilla"], "Palabras"],
+      accion: [UI("mano", "ic-s"), "Minijuegos de acción", ["chapas"], "Acción"],
       fiesta: [UI("fiesta", "ic-s"), "Fiesta y adivinanzas", ["quien", "colores", "termometro", "espia", "coco"], "Fiesta"],
     };
     const catDe = (j) => Object.keys(CATS).find((k) => CATS[k][2].includes(j.id)) || "fiesta";
