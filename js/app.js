@@ -111,10 +111,10 @@
     const y = yo();
     return `<div class="barra">
       <span class="sala" title="Código de la sala">${sala && sala.solo ? "SOLO" : esc(sala ? sala.codigo : "")}</span>
-      <span class="vs">${ficha(y)}<b>${esc(y.nombre)}</b>${sala && sala.rivales && sala.rivales.length > 1
+      <span class="vs">${sala && sala.solo && ayudaDe && ayudaDe.barraHTML ? ayudaDe.barraHTML() : `${ficha(y)}<b>${esc(y.nombre)}</b>${sala && sala.rivales && sala.rivales.length > 1
         ? sala.rivales.map((o) => `<span class="ficha-p ${sala.presente(o.id) ? "" : "ausente"}" title="${esc(o.nombre)}">${ficha(o)}</span>`).join("")
         : sala && sala.solo && ayudaDe && ayudaDe.sinRival ? "" : `<span>vs</span>${r ? ficha(r) + `<b>${esc(r.nombre)}</b>` : "<b>…</b>"}`}
-        ${sala && sala.solo ? "" : `<span class="punto ${r ? (pres ? "si" : "no") : ""}" title="${pres ? "Conectado" : "Sin conexión"}"></span>`}</span>
+        ${sala && sala.solo ? "" : `<span class="punto ${r ? (pres ? "si" : "no") : ""}" title="${pres ? "Conectado" : "Sin conexión"}"></span>`}`}</span>
       ${ayudaDe ? `<button class="btn mini" id="b-ayuda" aria-label="Cómo se juega">${UI("ayuda")}</button>` : ""}
       <button class="btn mini" id="b-menu" aria-label="Opciones">${UI("menu")}</button></div>`;
   }
@@ -325,7 +325,7 @@
     const CATS = {
       tablero: [UI("tablero", "ic-s"), "Tablero", ["cuatro", "cajas", "reversi", "damas", "ajedrez", "hex", "laberinto", "flota", "parchis", "palillos", "gemas"], "Tablero"],
       cartas: [UI("cartas", "ic-s"), "Cartas y dados", ["diezmil", "mentiroso", "colorines", "brisca", "cinquillo", "escoba", "klondike", "spider"], "Cartas"],
-      puzles: [UI("puzle", "ic-s"), "Puzles", ["mosaico", "pagoda", "zorros"], "Puzles"],
+      puzles: [UI("puzle", "ic-s"), "Puzles / Lógica", ["mosaico", "pagoda", "zorros", "relojero"], "Puzles"],
       palabras: [UI("letras", "ic-s"), "Palabras", ["palabreo", "clave", "palabrilla"], "Palabras"],
       fiesta: [UI("fiesta", "ic-s"), "Fiesta y adivinanzas", ["quien", "colores", "termometro", "espia", "coco"], "Fiesta"],
     };
@@ -542,6 +542,6 @@
     arrancar,
     util: {
       css: (id, txt) => { if (document.getElementById("css-" + id)) return; const st = document.createElement("style"); st.id = "css-" + id; st.textContent = txt; document.head.appendChild(st); },
-      esc, LS, aviso, dialogo, confirmar, SONIDO, vibrar },
+      esc, LS, aviso, dialogo, confirmar, SONIDO, vibrar, refrescarBarra },
   };
 })();

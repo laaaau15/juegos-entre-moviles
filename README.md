@@ -30,3 +30,7 @@ Para probar con otro servidor MQTT: `?broker=wss://servidor/mqtt`.
 - Iconos: [Game Icons](https://game-icons.net) (CC BY 3.0, de Lorc, Delapouite y colaboradores) para sustituir emojis dentro de las partidas, [Lucide](https://lucide.dev) (ISC) para la interfaz, e ilustraciones propias de cada juego en `js/iconos.js`.
 - MQTT.js (MIT).
 - Fotos de los famosos: Wikimedia Commons vía Wikipedia. El autor y la licencia de cada foto salen en el juego, en «📷 Créditos de las fotos».
+
+## El Caso del Relojero
+
+Deducción lógica al estilo Murdle (`js/juegos/relojero.js`). 250 casos fijos en `datos/relojero.js`, generados con `node tools/gen-relojero.js js/juegos/relojero-logica.js datos/relojero.js` (semilla fija) y verificados con el solver de `js/juegos/relojero-logica.js`: cada caso tiene una única solución y ninguna pista sobra. Casos 1–63 con 3×3, 64–163 con 4×4 y 164–250 con 4 o 5 elementos y pistas negativas, «o… o…» y condicionales.
