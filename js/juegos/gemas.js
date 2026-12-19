@@ -34,25 +34,63 @@
   const chip = (k, extra) => `<span class="mg-chip ${extra || ""}" style="--c:${k === 5 ? ORO.c : COL[k]};--o:${k === 5 ? ORO.o : OSC[k]};--s:${k === 5 ? ORO.s : RAYA[k]}">${k === 5 ? oroSVG : gemaSVG(k)}</span>`;
   const cosa = (k, n, cl) => `<b class="${cl || ""}" style="background:${COL[k]};color:${TXT(k)}">${n}</b>`;
 
-  /* Grabados de fondo (marca de agua en tinta suave, 60×80). I: picos de mina; II: engranaje del gremio; III: torre coronada */
-  const engranaje = (() => {
-    const cx = 30, cy = 44, R = 17, r = 13, n = 10, pts = [];
-    for (let i = 0; i < n; i++) {
-      const a0 = (i / n) * Math.PI * 2, d = Math.PI / n;
-      [[a0 - d * 0.55, r], [a0 - d * 0.35, R], [a0 + d * 0.35, R], [a0 + d * 0.55, r]].forEach(([a, rr]) => pts.push((cx + rr * Math.cos(a)).toFixed(1) + "," + (cy + rr * Math.sin(a)).toFixed(1)));
-    }
-    return `<polygon points="${pts.join(" ")}"/><circle cx="30" cy="44" r="7"/><circle cx="30" cy="44" r="2.5"/>${[0, 1, 2, 3, 4, 5].map((i) => { const a = (i / 6) * Math.PI * 2; return `<path d="M${(30 + 7 * Math.cos(a)).toFixed(1)},${(44 + 7 * Math.sin(a)).toFixed(1)} L${(30 + 11.5 * Math.cos(a)).toFixed(1)},${(44 + 11.5 * Math.sin(a)).toFixed(1)}"/>`; }).join("")}`;
-  })();
-  const MARCA = [
-    // I · picos cruzados sobre las montañas de la mina
-    `<path d="M2,70 L16,50 L24,58 L36,40 L48,56 L58,48"/><path d="M14,53 l3,3 M35,43 l2,4 m3,-1 l-2,3" stroke-width="1"/><path d="M6,72 H54" stroke-dasharray="2 3"/>
-     <g stroke-width="2.4"><path d="M14,66 L44,26"/><path d="M46,66 L16,26"/></g>
-     <path d="M34,22 Q46,20 54,32 Q46,26 40,28Z"/><path d="M26,22 Q14,20 6,32 Q14,26 20,28Z"/>`,
-    // II · engranaje del gremio con martillo y cincel
-    `${engranaje}<path d="M10,14 L20,24 M8,16 l4,-4 l3,3 l-4,4Z"/><path d="M50,14 L40,24 M48,12 l4,4"/><path d="M14,70 H46 M18,74 H42" stroke-dasharray="1.5 2.5"/>`,
-    // III · torre almenada con corona
-    `<path d="M18,74 V36 H42 V74"/><path d="M16,36 V28 H21 V32 H26 V28 H34 V32 H39 V28 H44 V36"/><path d="M27,74 V62 Q30,57 33,62 V74"/><path d="M28,46 V40 Q30,37 32,40 V46Z"/><path d="M18,52 H42 M18,60 H27 M33,60 H42" stroke-width="1" stroke-dasharray="2 2"/>
-     <path d="M20,22 L22,10 L26,16 L30,6 L34,16 L38,10 L40,22Z"/><circle cx="30" cy="6" r="1.6"/><circle cx="22" cy="10" r="1.2"/><circle cx="38" cy="10" r="1.2"/><path d="M8,74 H52"/>`,
+  /* Ilustraciones a carta completa (60×84). I: mina con cristales y faroles; II: caravana o taller; III: palacio.
+     g/o = color claro/oscuro de la gema de la carta; v = variante (según la carta). Los degradados van en DEFS (uno por pantalla). */
+  const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+    <radialGradient id="mgx-cueva" cx=".55" cy=".55" r=".75"><stop offset="0" stop-color="#7a5434"/><stop offset=".6" stop-color="#46301d"/><stop offset="1" stop-color="#22150c"/></radialGradient>
+    <radialGradient id="mgx-tunel" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#7fb4cf"/><stop offset=".35" stop-color="#2f4f63"/><stop offset="1" stop-color="#120b07"/></radialGradient>
+    <radialGradient id="mgx-luz"><stop offset="0" stop-color="#ffe39a" stop-opacity=".95"/><stop offset=".45" stop-color="#ffb84a" stop-opacity=".45"/><stop offset="1" stop-color="#ff9a2a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="mgx-cielo2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb2e0"/><stop offset=".55" stop-color="#bfe0ef"/><stop offset="1" stop-color="#f7dca6"/></linearGradient>
+    <linearGradient id="mgx-arena" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8b86c"/><stop offset="1" stop-color="#c07f3c"/></linearGradient>
+    <linearGradient id="mgx-pared" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a6a40"/><stop offset="1" stop-color="#5c3a22"/></linearGradient>
+    <radialGradient id="mgx-forja" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd27a"/><stop offset=".4" stop-color="#ff8a2a" stop-opacity=".7"/><stop offset="1" stop-color="#b4502a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="mgx-cielo3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f5f9e"/><stop offset=".55" stop-color="#7fa9d6"/><stop offset="1" stop-color="#f2c76a"/></linearGradient>
+    <linearGradient id="mgx-fachada" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e7c6"/><stop offset="1" stop-color="#d7b98c"/></linearGradient>
+    <linearGradient id="mgx-cupula" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3f8f80"/><stop offset=".45" stop-color="#7cc3b0"/><stop offset="1" stop-color="#255a50"/></linearGradient>
+    <linearGradient id="mgx-agua" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f93c2"/><stop offset="1" stop-color="#1f4c78"/></linearGradient>
+  </defs></svg>`;
+  const cristales = (x, y, k, g, o) => `<g transform="translate(${x},${y}) scale(${k})" stroke="${o}" stroke-width="1" stroke-linejoin="round"><polygon points="0,0 3,-14 6,0" fill="${g}"/><polygon points="5,0 10,-20 14,0" fill="${g}"/><polygon points="12,0 16,-11 19,0" fill="${g}"/><polygon points="-4,0 -2,-8 1,0" fill="${g}"/><path d="M8,-3 L10,-16 M2,-3 L3,-10" stroke="#fff" stroke-width="1.2" opacity=".75"/></g>`;
+  const farol = (x, y) => `<circle cx="${x}" cy="${y + 7}" r="11" fill="url(#mgx-luz)"/><path d="M${x},${y - 4} V${y + 2}" stroke="#3a2416" stroke-width=".8"/><rect x="${x - 2.6}" y="${y + 2}" width="5.2" height="8" rx="1.2" fill="#ffcf6b" stroke="#3a2416" stroke-width="1"/><path d="M${x - 3.4},${y + 2} h6.8 M${x - 3.4},${y + 10} h6.8" stroke="#3a2416" stroke-width="1.4"/>`;
+  const ESCENA = [
+    // I · mina subterránea
+    (g, o, v) => `<rect width="60" height="84" fill="url(#mgx-cueva)"/>
+      <path d="M0,22 L8,28 L4,40 L10,52 L0,60Z M60,24 L52,32 L56,44 L50,56 L60,64Z" fill="#2a1a0f" opacity=".7"/><path d="M6,30 l4,6 M54,36 l-3,5 M3,48 l5,3" stroke="#a07a52" stroke-width=".8" opacity=".6"/>
+      <path d="M17,76 V44 Q30,28 43,44 V76Z" fill="url(#mgx-tunel)"/>
+      <g fill="#8a5a2e" stroke="#3a2214" stroke-width="1"><rect x="14" y="40" width="4.5" height="38"/><rect x="41.5" y="40" width="4.5" height="38"/><rect x="11" y="36" width="38" height="5" transform="rotate(-2 30 38)"/></g>
+      <path d="M14.5,48 h3.5 M42,52 h3.5" stroke="#5c3a20" stroke-width=".8"/>
+      <g stroke="#5a4434" stroke-width="1.1"><path d="M24,84 L28.5,58 M36,84 L31.5,58"/><path d="M23,80 h14 M24.5,72 h11 M26,65 h8 M27.5,60 h5" stroke="#7a5432" stroke-width="1.6"/></g>
+      ${v ? `<g><path d="M23,70 h14 l-2,7 h-10Z" fill="#5a3a22" stroke="#2a180c" stroke-width="1"/><circle cx="26" cy="78" r="1.8" fill="#2a180c"/><circle cx="34" cy="78" r="1.8" fill="#2a180c"/><polygon points="25,70 27,66 29,70" fill="${g}" stroke="${o}" stroke-width=".6"/><polygon points="29,70 31.5,65 34,70" fill="${g}" stroke="${o}" stroke-width=".6"/><circle cx="33.5" cy="69" r="1.6" fill="#f3c858" stroke="#8a5f12" stroke-width=".5"/></g>` : `<circle cx="30" cy="52" r="5" fill="#9fd3ea" opacity=".35"/>`}
+      ${farol(50, 24)}${farol(10, 26)}
+      ${cristales(44, 82, 0.9, g, o)}${cristales(50, 50, 0.45, g, o)}`,
+    // II · caravana mercante o taller artesanal
+    (g, o, v) => v
+      ? `<rect width="60" height="84" fill="url(#mgx-pared)"/><path d="M0,62 H60 V84 H0Z" fill="#6b4226"/><path d="M0,62 H60" stroke="#3a2214" stroke-width="1"/>
+        <rect x="32" y="22" width="20" height="20" rx="1" fill="url(#mgx-cielo2)" stroke="#3a2214" stroke-width="1.6"/><path d="M42,22 V42 M32,32 H52" stroke="#3a2214" stroke-width="1.4"/><circle cx="47" cy="27" r="2.5" fill="#fff1c2"/>
+        <path d="M30,42 L22,62 H58 L54,42Z" fill="#ffd27a" opacity=".12"/>
+        <rect x="4" y="30" width="22" height="2.5" fill="#4a2b18"/><rect x="6" y="24" width="4" height="6" rx="1" fill="#b4502a"/><rect x="12" y="25" width="3.5" height="5" rx="1.5" fill="#2f66b0"/><rect x="18" y="23" width="5" height="7" rx="1" fill="#d9a441"/>
+        <circle cx="16" cy="70" r="14" fill="url(#mgx-forja)"/><path d="M8,74 h16 l-2,-6 h-12Z" fill="#3a2214"/><path d="M12,68 q2,-6 4,-2 q2,-5 4,0" fill="#ffcf6b" stroke="#ff8a2a" stroke-width=".8"/>
+        <rect x="30" y="56" width="26" height="4" fill="#8a5a2e" stroke="#3a2214" stroke-width=".8"/><path d="M33,60 V72 M53,60 V72" stroke="#5a3520" stroke-width="2"/>
+        <path d="M38,56 h8 l-1,-3 h-6Z" fill="#2b2a2e"/><polygon points="47,56 49.5,50 52,56" fill="${g}" stroke="${o}" stroke-width=".8"/><path d="M49,53 l.6,-1.6" stroke="#fff" stroke-width=".8"/>
+        <path d="M34,52 l4,4 M33,53 l2,-2" stroke="#d8cbb8" stroke-width="1.2"/>`
+      : `<rect width="60" height="84" fill="url(#mgx-cielo2)"/><circle cx="46" cy="28" r="5" fill="#fff1c2"/><circle cx="46" cy="28" r="8" fill="#fff1c2" opacity=".35"/>
+        <path d="M0,50 L10,40 L18,46 L28,36 L40,48 L50,40 L60,46 V84 H0Z" fill="#c99a6a" opacity=".75"/>
+        <path d="M0,56 Q18,48 34,56 T60,54 V84 H0Z" fill="url(#mgx-arena)"/>
+        <path d="M0,70 Q24,64 44,70 T60,68 V84 H0Z" fill="#b8763a"/>
+        <g><path d="M6,58 V44 M30,58 V44" stroke="#5a3520" stroke-width="1.4"/><path d="M3,44 Q18,36 33,44Z" fill="#b4502a"/><path d="M8,42 Q12,40 13,44 M18,40 v4 M23,40 Q25,41 28,44" stroke="#f6e7c6" stroke-width="2.4" fill="none"/><path d="M3,44 h30 l-2,3 h-26Z" fill="#8f3a1d"/>
+          <rect x="9" y="52" width="6" height="6" fill="#8a5a2e" stroke="#4a2b18" stroke-width=".6"/><rect x="21" y="50" width="7" height="8" fill="#2f66b0" opacity=".85"/><polygon points="11,52 12.5,48.5 14,52" fill="${g}" stroke="${o}" stroke-width=".6"/></g>
+        <path d="M34,66 q1,-8 7,-9 l2,-4 q2,-2 3,0 l1,5 q5,0 6,4 l2,-2 l1,1 l-2,5 v8 h-1.6 v-6 h-8 v6 h-1.6 v-7 q-4,0 -5,-1 l-1,8 h-1.6Z" fill="#7a4a26"/><path d="M41,57 q3,-4 6,0" fill="#b4502a"/>
+        <path d="M24,74 v-8 q0,-3 2,-3 q2,0 2,3 v8Z" fill="#2f66b0"/><circle cx="26" cy="61.5" r="1.8" fill="#c68a5a"/>`,
+    // III · palacio renacentista
+    (g, o, v) => `<rect width="60" height="84" fill="url(#mgx-cielo3)"/><path d="M4,30 q4,-3 8,0 q4,-2 6,1 h-14Z M40,26 q3,-2 7,0 q3,-1 5,1 h-12Z" fill="#fff6dc" opacity=".7"/>
+      <rect x="2" y="34" width="9" height="34" fill="url(#mgx-fachada)" stroke="#a88a62" stroke-width=".6"/><path d="M1,34 Q6.5,24 12,34Z" fill="url(#mgx-cupula)"/><path d="M6.5,26 V20 l4,1.5 -4,1.5" fill="${g}" stroke="${o}" stroke-width=".5"/>
+      <rect x="49" y="34" width="9" height="34" fill="url(#mgx-fachada)" stroke="#a88a62" stroke-width=".6"/><path d="M48,34 Q53.5,24 59,34Z" fill="url(#mgx-cupula)"/><path d="M53.5,26 V20 l4,1.5 -4,1.5" fill="${g}" stroke="${o}" stroke-width=".5"/>
+      <rect x="8" y="44" width="44" height="26" fill="url(#mgx-fachada)" stroke="#a88a62" stroke-width=".6"/><path d="M8,44 H52 M8,56 H52" stroke="#b89a6e" stroke-width="1"/>
+      <rect x="22" y="36" width="16" height="9" fill="#ecdcb8" stroke="#a88a62" stroke-width=".6"/><path d="M20,37 Q30,14 40,37Z" fill="url(#mgx-cupula)" stroke="#1f4a42" stroke-width=".6"/><path d="M25,34 Q30,22 35,34" stroke="#bfe6da" stroke-width=".8" fill="none" opacity=".7"/>
+      <rect x="28.5" y="17" width="3" height="5" fill="#ecdcb8"/><circle cx="30" cy="16" r="1.6" fill="#f3c858" stroke="#8a5f12" stroke-width=".5"/>
+      <g fill="#5d4a3a">${[11, 17, 23, 29, 35, 41, 47].map((x) => `<path d="M${x},56 v-6 q1.5,-2.5 3,0 v6Z" opacity=".75"/>`).join("")}${[11, 19, 27, 35, 43].map((x) => `<path d="M${x},70 v-8 q3,-5 6,0 v8Z"/>`).join("")}</g>
+      <g fill="${g}" stroke="${o}" stroke-width=".5">${[24, 36].map((x) => `<circle cx="${x}" cy="40.5" r="1.4"/>`).join("")}</g>
+      ${v ? `<rect y="70" width="60" height="14" fill="url(#mgx-agua)"/><path d="M4,74 h8 M20,78 h10 M40,75 h12" stroke="#bfe0ef" stroke-width=".8" opacity=".7"/><path d="M34,78 q8,3 18,-2 l1,-2 q-10,4 -19,3Z" fill="#1a1410"/><path d="M50,74 v-4" stroke="#1a1410" stroke-width=".8"/>`
+          : `<path d="M0,70 H60 V84 H0Z" fill="#c9ab7e"/><path d="M0,74 H60 M0,79 H60 M10,70 L6,84 M22,70 L20,84 M38,70 L40,84 M50,70 L54,84" stroke="#a88a62" stroke-width=".6"/><path d="M26,70 h8 l3,14 h-14Z" fill="#a8322e"/>`}`,
   ];
   /* Emblemas de los clientes VIP (baldosas de piedra con marco dorado) */
   const EMBLEMA = [
@@ -85,13 +123,13 @@
   background:radial-gradient(ellipse at 28% 18%,rgba(255,255,255,.6),transparent 55%),radial-gradient(ellipse at 85% 95%,rgba(170,130,75,.2),transparent 60%),
     repeating-linear-gradient(115deg,rgba(120,90,50,.04) 0 1px,transparent 1px 4px),repeating-linear-gradient(25deg,rgba(120,90,50,.025) 0 1px,transparent 1px 6px),linear-gradient(170deg,#fcf7ec,#efe3c9);
   box-shadow:inset 0 0 0 1px #c9b28a,inset 0 0 0 3px #fbf5e8,inset 0 0 0 4px color-mix(in srgb,var(--n1) 60%,transparent),0 3px 0 #b89f82,0 6px 8px rgba(42,29,21,.18);transition:transform .15s}
-.mg-c .marca{position:absolute;left:14%;right:4%;top:calc(var(--bh) + 4px);bottom:5px;width:82%;height:calc(100% - var(--bh) - 9px);fill:none;stroke:var(--n2);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.2;pointer-events:none}
-.mg-c .cab{position:absolute;left:4px;right:4px;top:4px;height:var(--bh);border-radius:5px 5px 3px 3px;display:flex;justify-content:space-between;align-items:center;padding:0 3px 0 5px;
-  background:linear-gradient(180deg,color-mix(in srgb,var(--n1) 30%,rgba(255,255,255,.35)),color-mix(in srgb,var(--n1) 12%,transparent));box-shadow:inset 0 -1.5px 0 color-mix(in srgb,var(--n2) 40%,transparent)}
+.mg-c .esc{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);border-radius:6px;pointer-events:none}
+.mg-c .cab{position:absolute;z-index:1;left:3px;right:3px;top:3px;height:var(--bh);border-radius:5px 5px 3px 3px;display:flex;justify-content:space-between;align-items:center;padding:0 3px 0 5px;
+  background:rgba(250,246,240,.88);box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--n1) 75%,transparent),0 1px 3px rgba(42,29,21,.25)}
 .mg-c .cab .p{font-family:var(--titulo);font-weight:800;font-size:calc(var(--bh) * 1.08);line-height:1;color:var(--n2);text-shadow:0 1px 0 rgba(255,255,255,.8)}
 .mg-c .cab .gm svg{width:calc(var(--bh) - 2px);height:calc(var(--bh) - 2px);display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
-.mg-c .cost{position:absolute;left:5px;bottom:5px;display:flex;flex-direction:column;gap:2px}
-.mg-c .cost b{width:var(--cs);height:var(--cs);border-radius:50%;font-size:calc(var(--cs) * .64);font-style:normal;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;border:1.5px solid #fff;box-shadow:0 1px 2px rgba(42,29,21,.5)}
+.mg-c .cost{position:absolute;z-index:1;left:5px;bottom:5px;display:flex;flex-direction:column;gap:2px}
+.mg-c .cost b{width:var(--cs);height:var(--cs);border-radius:50%;font-size:calc(var(--cs) * .64);font-style:normal;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;border:2px solid #faf6f0;box-shadow:0 0 0 1px rgba(42,29,21,.55),0 2px 3px rgba(0,0,0,.5)}
 .mg-c.vacio{background:rgba(250,246,240,.25);box-shadow:inset 0 0 0 2px rgba(90,53,32,.25);pointer-events:none}
 .mg-c.puedo{box-shadow:inset 0 0 0 1px #c9b28a,inset 0 0 0 3px #fbf5e8,inset 0 0 0 4px color-mix(in srgb,var(--n1) 60%,transparent),0 0 0 3px #f2c94c,0 0 12px 2px rgba(242,201,76,.85),0 3px 0 #b89f82;transform:translateY(-2px)}
 .mg-chip{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;flex:none;position:relative;
@@ -127,7 +165,6 @@
 .mg-acc{display:flex;gap:6px;flex:1;min-width:0}
 .mg-acc .btn{min-height:34px;margin:0;font-size:.92rem;padding:4px 10px}
 .mg-info{color:var(--terracota-o,#8a3a1e);font-size:.8rem;line-height:1.15;min-width:0}
-.mg-c.mini .marca{display:none}
 .mg-c.mini .cab{right:auto;width:calc(100% - 8px)}
 .mg-c.mini .cost{flex-direction:row}
 .mg-pie{display:flex;gap:6px;align-items:flex-end;margin-top:2px}
@@ -267,7 +304,7 @@
             const bh = mini ? 17 : Math.max(16, Math.min(26, Math.round(h * 0.24))), nc = Math.max(3, c.c.filter(Boolean).length);
             const cs = mini ? 16 : Math.max(12, Math.min(20, Math.floor((h - bh - 4 - 4 - 5 - (nc - 1) * 2) / nc)));
             return `<button class="mg-c ${mini ? "mini" : ""} ${ok ? "puedo" : miTurno ? "nopuedo" : ""}" data-t="${tipo}" data-l="${l}" data-i="${i}" style="width:${w}px;height:${h}px;--n1:${NIVEL[c.l][0]};--n2:${NIVEL[c.l][1]};--bh:${bh}px;--cs:${cs}px" aria-label="Taller de ${NOM[c.b]}, nivel ${c.l + 1}${c.pt ? ", " + c.pt + " puntos" : ""}">
-              <svg class="marca" viewBox="0 0 60 80" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${MARCA[c.l]}</svg>
+              <svg class="esc" viewBox="0 0 60 84" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ESCENA[c.l](COL[c.b], OSC[c.b], (c.id >> 1) % 2)}</svg>
               <span class="cab"><span class="p">${c.pt || ""}</span><span class="gm">${gemaSVG(c.b)}</span></span>
               <span class="cost">${costes(c)}</span></button>`;
           };
@@ -284,7 +321,7 @@
           const aviso = sel.length ? (valido === true ? `Coger: ${sel.map((k) => NOM[k]).join(", ")}` : valido) : e.ultima ? "¡Última ronda! Alguien ha llegado a 15" : "";
           const mio = `<div class="mg-yo"><div class="cab">${aviso ? `<span class="mg-info" role="status">${aviso}</span>` : `<span>Tus gemas (${total(P)}/${MAXG}) y descuentos</span>`}<span class="pt">⭐ ${P.pts} pts</span></div>${mias}
             ${P.res.length ? `<div class="mg-res">${P.res.map((c, i) => tarjeta(c, 0, i, "cr", Math.floor((W - 30) / 3), 44, true)).join("")}</div>` : ""}</div>`;
-          el.innerHTML = `<div class="mg"><div class="mg-vip">${vip}</div>${filas}${banco}
+          el.innerHTML = `<div class="mg">${DEFS}<div class="mg-vip">${vip}</div>${filas}${banco}
             ${mio}<div class="mg-pie">${
               sel.length && miTurno ? `<div class="mg-acc"><button class="btn crece" id="mg-no">Cancelar</button><button class="btn tomate crece" id="mg-si" ${valido === true ? "" : "disabled"}>Coger</button></div>`
               : miTurno && total(P) >= MAXG ? `<div class="mg-acc"><button class="btn mostaza crece" id="mg-pasa">Tienes 10: pasar turno</button></div>`
