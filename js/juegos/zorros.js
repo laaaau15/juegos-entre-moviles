@@ -1,7 +1,7 @@
 /* ============================================================
    Zorros en el bosque — puzle de lógica para un jugador.
    Un zorro por fila, por columna y por zona de color, y ningún
-   par de zorros se toca (ni en diagonal). 100 niveles fijos
+   par de zorros se toca (ni en diagonal). 500 niveles fijos
    (datos/zorros.js) con solución única; las reglas y las pistas
    están en js/juegos/zorros-logica.js.
    ============================================================ */
@@ -12,10 +12,13 @@
   const B = (window.Iconos && Iconos.bosque) || { zorro: () => "", equis: () => "", bellota: () => "", esquina: () => "" };
   const UI = (n, c) => (window.Iconos ? Iconos.ui(n, c || "") : "");
   // terracota suave, salvia, miel, azul cielo apagado, lavanda, crema, ocre, rosa palo, verde agua
-  const COL = ["#e8a088", "#a9c49b", "#f0cb74", "#a3c2dc", "#c7b5de", "#f6ead0", "#dcaa60", "#ecbcc4", "#a9d5ca"];
-  const NCOL = ["terracota", "salvia", "miel", "azul cielo", "lavanda", "crema", "ocre", "rosa", "verde agua"];
-  const TRAMO = (n) => (n <= 15 ? "Fácil" : n <= 35 ? "Normal" : n <= 60 ? "Intermedio" : n <= 85 ? "Difícil" : "Experto");
-  const TRAMOS = [["Fácil", 1, 15], ["Normal", 16, 35], ["Intermedio", 36, 60], ["Difícil", 61, 85], ["Experto", 86, 100]];
+  const COL = ["#e9785e", "#86b46e", "#efb846", "#6fa6d8", "#a98ad6", "#ecc89c", "#d99a4e", "#ec97a6", "#62bfae"];
+  // tono oscuro de cada color (para la ✕ y la silueta de los mini-zorros)
+  const OSC = ["#9c3a24", "#456b31", "#93670f", "#2c5d8c", "#5e3f8f", "#8f6534", "#82531a", "#9c4253", "#2a7568"];
+  const NCOL = ["coral", "salvia", "miel", "azul cielo", "lavanda", "arena", "ocre", "rosa", "verde agua"];
+  const TRAMOS = [["Fácil", 1, 15], ["Normal", 16, 35], ["Intermedio", 36, 60], ["Difícil", 61, 85], ["Experto", 86, 100], ["Sabio", 101, 200], ["Maestro", 201, 350], ["Leyenda", 351, 500]]
+    .filter(([, a]) => a <= NIV.length).map(([t, a, z]) => [t, a, Math.min(z, NIV.length)]);
+  const TRAMO = (n) => (TRAMOS.find(([, a, z]) => n >= a && n <= z) || TRAMOS[TRAMOS.length - 1])[0];
   const LSK = "jm_zorros";
   const prog = () => { try { return Object.assign({ abierto: 1, ult: 1, est: {}, rec: {} }, JSON.parse(localStorage.getItem(LSK)) || {}); } catch (e) { return { abierto: 1, ult: 1, est: {}, rec: {} }; } };
   const guardaProg = (p) => { try { localStorage.setItem(LSK, JSON.stringify(p)); } catch (e) {} };
@@ -32,26 +35,33 @@
 .zr-vidas .cae{animation:zrCae .6s ease-in}
 @keyframes zrCae{0%{transform:scale(1.4) rotate(-15deg)}100%{transform:none}}
 .zr-reloj{font-weight:800;font-variant-numeric:tabular-nums;font-size:.92rem;min-width:3.2em;text-align:right;color:#5b4636}
-.zr-marco{position:relative;box-sizing:border-box;padding:12px;border-radius:18px;
-  background:repeating-linear-gradient(96deg,rgba(255,255,255,.06) 0 3px,transparent 3px 10px),linear-gradient(135deg,#8a5a30,#b07a46 30%,#7c4e28 60%,#9c6a3a 85%,#6e4422);
-  box-shadow:inset 0 0 0 1.5px rgba(255,230,190,.35),inset 0 2px 0 rgba(255,240,210,.35),0 5px 0 var(--nogal),0 10px 18px rgba(42,29,21,.28)}
-.zr-esq{position:absolute;width:30px;height:30px;pointer-events:none;z-index:3}
-.zr-esq.a{left:-3px;top:-3px}.zr-esq.b{right:-3px;top:-3px;transform:scaleX(-1)}.zr-esq.c{left:-3px;bottom:-3px;transform:scaleY(-1)}.zr-esq.d{right:-3px;bottom:-3px;transform:scale(-1)}
-.zr-tab{position:relative;width:100%;height:100%;border-radius:6px;overflow:hidden;box-shadow:0 0 0 2.5px #4a2e1a,inset 0 2px 6px rgba(0,0,0,.25)}
-.zr-rej{display:grid;width:100%;height:100%;touch-action:none}
-.zr-c{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;
-  box-shadow:inset 0 0 0 .5px rgba(74,46,26,.28),inset 0 1.5px 0 rgba(255,255,255,.35)}
-.zr-c svg{width:86%;height:86%;pointer-events:none}
-.zr-c .zx{width:62%;height:62%}
-.zr-c .zz{filter:drop-shadow(0 1.5px 0 rgba(74,46,26,.55));animation:zrPon .28s cubic-bezier(.2,1.5,.5,1)}
-@keyframes zrPon{0%{transform:scale(.3)}100%{transform:none}}
-.zr-c:focus-visible{outline:3px solid #2a1d15;outline-offset:-3px;z-index:2}
-.zr-c.foco::after{content:"";position:absolute;inset:0;background:rgba(255,236,150,.55);pointer-events:none}
+.zr-marco{position:relative;box-sizing:border-box;padding:9px;border-radius:16px;border:6px solid transparent;
+  background:linear-gradient(#f6efe4,#f6efe4) padding-box,repeating-linear-gradient(96deg,rgba(255,255,255,.08) 0 3px,transparent 3px 9px) border-box,linear-gradient(135deg,#a8743f,#d1a06a 30%,#9c6a3a 60%,#c38f58 85%,#8a5a30) border-box;
+  box-shadow:inset 0 2px 5px rgba(42,29,21,.12),0 4px 0 #8a5a30,0 9px 16px rgba(42,29,21,.22)}
+.zr-esq{position:absolute;width:26px;height:26px;pointer-events:none;z-index:3}
+.zr-esq.a{left:-9px;top:-9px}.zr-esq.b{right:-9px;top:-9px;transform:scaleX(-1)}.zr-esq.c{left:-9px;bottom:-9px;transform:scaleY(-1)}.zr-esq.d{right:-9px;bottom:-9px;transform:scale(-1)}
+.zr-tab{position:relative;width:100%;height:100%}
+.zr-rej{display:grid;width:100%;height:100%;touch-action:none;gap:var(--gap,5px)}
+.zr-c{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:var(--rad,8px);
+  background-image:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%,rgba(42,29,21,.06));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(42,29,21,.12),0 3px 0 rgba(42,29,21,.22);transition:transform .08s}
+.zr-c:active{transform:translateY(1px)}
+.zr-c svg{width:84%;height:84%;pointer-events:none}
+.zr-c .zx{width:56%;height:56%;opacity:.78}
+.zr-c .zz{animation:zrPon .42s cubic-bezier(.2,1.6,.45,1)}
+@keyframes zrPon{0%{transform:scale(.2) translateY(30%)}55%{transform:scale(1.15) translateY(-12%)}100%{transform:none}}
+.zr-c:focus-visible{outline:3px solid #2a1d15;outline-offset:1px;z-index:2}
+.zr-c.foco::after{content:"";position:absolute;inset:0;border-radius:inherit;background:rgba(255,240,170,.55);pointer-events:none}
 .zr-c.obj{z-index:2;animation:zrObj .7s ease-in-out infinite alternate}
-@keyframes zrObj{from{box-shadow:inset 0 0 0 3px #b4502a}to{box-shadow:inset 0 0 0 5px #b4502a,inset 0 0 0 99px rgba(180,80,42,.18)}}
+@keyframes zrObj{from{box-shadow:0 0 0 3px #b4502a,0 3px 0 rgba(42,29,21,.22)}to{box-shadow:0 0 0 5px #b4502a,0 3px 0 rgba(42,29,21,.22)}}
 .zr-c.mal{animation:zrMal .45s}
 @keyframes zrMal{0%,100%{transform:none}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
-.zr-bordes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.zr-minis{display:flex;justify-content:center;gap:var(--mg,6px);width:100%}
+.zr-minis svg{width:var(--ms,34px);height:var(--ms,34px);display:block}
+@media (max-height:700px){.zr{gap:6px}.zr-cab{padding:5px 12px!important}.zr-tit b{font-size:1.12rem}.zr-vidas svg{width:24px;height:24px}
+  .zr-minis svg{width:calc(var(--ms,34px) - 8px);height:calc(var(--ms,34px) - 8px)}.zr-marco{padding:6px;border-width:5px}
+  .zr-modo button{min-height:36px;padding:4px 14px}.zr-bot .btn{min-height:42px}.zr-pie .btn{min-height:40px}.zr-info{min-height:2.3em;font-size:.84rem}}
+.zr-minis .si svg{animation:zrPon .42s cubic-bezier(.2,1.6,.45,1)}
 .zr-info{margin:0;min-height:2.5em;width:100%;text-align:center;font-weight:700;font-size:.9rem;line-height:1.25;color:var(--tinta);display:flex;align-items:center;justify-content:center}
 .zr-modo{display:flex;background:#c9a77e;border-radius:999px;padding:4px;gap:4px;box-shadow:inset 0 2px 4px rgba(42,29,21,.3)}
 .zr-modo button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;padding:6px 16px;min-height:40px;border-radius:999px;font-weight:800;cursor:pointer;color:var(--tinta)}
@@ -70,9 +80,9 @@
 .zr-fin h2{margin:0}
 .zr-estr{display:flex;justify-content:center;gap:4px}.zr-estr svg{width:40px;height:40px}
 .zr-niv .tarjeta{max-width:440px;width:calc(100% - 20px);max-height:88vh;display:flex;flex-direction:column;gap:10px;box-sizing:border-box}
-.zr-niv .chips{justify-content:center;gap:6px}
+.zr-niv .chips{justify-content:center;gap:6px;flex:none}
 .zr-niv .chip{padding:7px 11px;font-size:.88rem}
-.zr-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;overflow:auto;padding:4px 2px 6px}
+.zr-grid{display:grid;min-height:0;flex:1;grid-template-columns:repeat(5,1fr);gap:7px;overflow:auto;padding:4px 2px 6px}
 .zr-grid button{all:unset;box-sizing:border-box;min-height:52px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--marco),0 3px 0 var(--canto);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:1.05rem;cursor:pointer;color:var(--tinta)}
 .zr-grid button.hecho{background:#e4efd9}
 .zr-grid button.aqui{box-shadow:inset 0 0 0 3px #b4502a,0 3px 0 var(--canto)}
@@ -80,7 +90,7 @@
 .zr-grid button:focus-visible{outline:3px solid #2a1d15}
 .zr-grid small{display:flex;gap:1px;height:12px}
 .zr-grid small svg{width:12px;height:12px}
-@media (prefers-reduced-motion:reduce){.zr-c.obj,.zr-c.mal,.zr-c .zz,.zr-vidas .cae{animation:none}.zr-c.obj{box-shadow:inset 0 0 0 4px #b4502a}}
+@media (prefers-reduced-motion:reduce){.zr-c.obj,.zr-c.mal,.zr-c .zz,.zr-vidas .cae,.zr-minis .si svg{animation:none}.zr-c.obj{box-shadow:0 0 0 4px #b4502a}}
 `);
 
   App.registrar({
@@ -96,7 +106,7 @@
       "Dos zorros <b>nunca pueden tocarse</b>: ni de lado, ni arriba o abajo, ni en diagonal.",
       "<b>Un toque</b> (o arrastrar el dedo) pone una ✕ para descartar casillas. <b>Doble toque</b> pone o quita un zorro. Si lo prefieres, cambia abajo al modo «Zorro» y bastará un toque.",
       "Tienes <b>3 bellotas</b>: pierdes una cada vez que pones un zorro donde no puede ir.",
-      "«Pista» te señala una deducción; si la vuelves a pulsar, la aplica. Hay <b>100 niveles</b>, de 5×5 a 9×9, y cada uno tiene una sola solución.",
+      "«Pista» te señala una deducción; si la vuelves a pulsar, la aplica. Hay <b>500 niveles</b>, de 5×5 a 9×9, y cada uno tiene una sola solución.",
     ],
     preparar() { return {}; },
     iniciar(ctx) {
@@ -120,17 +130,17 @@
       const guarda = () => ctx.guardar(S);
       const zorros = () => S.m.reduce((a, v, k) => (v === 2 ? a.concat(k) : a), []);
       const etiqueta = (k) => `Fila ${((k / N) | 0) + 1}, columna ${(k % N) + 1}, ${NCOL[+reg[k]]}: ${S.m[k] === 2 ? "zorro" : S.m[k] === 1 ? "descartada" : "vacía"}`;
-      const celda = (k) => `<button class="zr-c" data-k="${k}" style="background:${COL[+reg[k]]}" aria-label="${etiqueta(k)}">${S.m[k] === 2 ? B.zorro("zz") : S.m[k] === 1 ? B.equis("zx") : ""}</button>`;
-      function bordes() {
-        let d = "";
-        for (let k = 0; k < N * N; k++) {
-          const r = (k / N) | 0, c = k % N;
-          if (c < N - 1 && reg[k] !== reg[k + 1]) d += `M${c + 1} ${r}V${r + 1}`;
-          if (r < N - 1 && reg[k] !== reg[k + N]) d += `M${c} ${r + 1}H${c + 1}`;
-        }
-        return `<svg class="zr-bordes" viewBox="0 0 ${N} ${N}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" stroke="#4a2e1a" stroke-width="${(0.085 * N) / 6}" stroke-linecap="round" fill="none"/></svg>`;
+      const equis = (k) => `<svg class="zx" viewBox="0 0 40 40" aria-hidden="true"><path d="M11 11l18 18M29 11L11 29" stroke="${OSC[+reg[k]]}" stroke-width="4.2" stroke-linecap="round"/></svg>`;
+      const dentro = (k) => (S.m[k] === 2 ? B.zorro("zz") : S.m[k] === 1 ? equis(k) : "");
+      const celda = (k) => `<button class="zr-c" data-k="${k}" data-z="${S.m[k] === 2 ? 1 : ""}" style="background-color:${COL[+reg[k]]}" aria-label="${etiqueta(k)}">${dentro(k)}</button>`;
+      // mini-zorros: uno por color; silueta del color si falta, carita si ya tiene su zorro
+      const SILUETA = "M5.5 13L9 2.5l8 7q3-.9 6 0l8-7L34.5 13q3 7-1.5 13.5Q27.5 33.5 20 35.5 12.5 33.5 7 26.5 2.5 20 5.5 13z";
+      const mini = (z, ok) => ok ? `<span class="si">${B.zorro()}</span>` : `<span><svg viewBox="0 0 40 40" aria-hidden="true"><path d="${SILUETA}" fill="${COL[z]}" stroke="${OSC[z]}" stroke-width="1.6" stroke-linejoin="round" opacity=".9"/></svg></span>`;
+      function minis() {
+        const hay = new Set(zorros().map((k) => +reg[k]));
+        return Array.from({ length: N }, (_, z) => mini(z, hay.has(z))).join("");
       }
-
+      function refrescaMinis() { const m = el.querySelector(".zr-minis"); if (m) { m.innerHTML = minis(); m.setAttribute("aria-label", `${zorros().length} de ${N} colores con zorro`); } }
       function pintar() {
         if (!vivo) return;
         const n = S.nivel;
@@ -140,8 +150,9 @@
             <div class="zr-vidas" role="img" aria-label="Te quedan ${S.vidas} de 3 bellotas">${[0, 1, 2].map((i) => `<span class="${i === cayo ? "cae" : ""}">${B.bellota(i < S.vidas)}</span>`).join("")}</div>
             <span class="zr-reloj" aria-label="Tiempo">${reloj(S.t)}</span>
           </div>
+          <div class="zr-minis" role="img" aria-label="${zorros().length} de ${N} colores con zorro" style="--ms:${N >= 8 ? 30 : 34}px;--mg:${N >= 9 ? 4 : 6}px">${minis()}</div>
           <div class="zr-marco">${["a", "b", "c", "d"].map((x) => B.esquina("zr-esq " + x)).join("")}
-            <div class="zr-tab"><div class="zr-rej" role="group" aria-label="Bosque de ${N} por ${N}" style="grid-template-columns:repeat(${N},1fr);grid-template-rows:repeat(${N},1fr)">${S.m.map((_, k) => celda(k)).join("")}</div>${bordes()}</div>
+            <div class="zr-tab"><div class="zr-rej" role="group" aria-label="Bosque de ${N} por ${N}" style="grid-template-columns:repeat(${N},1fr);grid-template-rows:repeat(${N},1fr);--gap:${N >= 8 ? 4 : 5}px;--rad:${N >= 8 ? 6 : 8}px">${S.m.map((_, k) => celda(k)).join("")}</div></div>
           </div>
           <p class="zr-info" aria-live="polite"><span>${msg}</span></p>
           <div class="zr-modo" role="group" aria-label="Qué pone un toque">
@@ -176,7 +187,9 @@
       function refrescar(k) {
         const c = el.querySelector(`.zr-c[data-k="${k}"]`);
         if (!c) return;
-        c.innerHTML = S.m[k] === 2 ? B.zorro("zz") : S.m[k] === 1 ? B.equis("zx") : "";
+        c.innerHTML = dentro(k);
+        if (S.m[k] === 2 || c.dataset.z === "1") refrescaMinis();
+        c.dataset.z = S.m[k] === 2 ? "1" : "";
         c.setAttribute("aria-label", etiqueta(k));
       }
       function info(t) { msg = t; const p = el.querySelector(".zr-info"); if (p) p.innerHTML = `<span>${t}</span>`; }
