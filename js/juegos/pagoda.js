@@ -61,16 +61,18 @@
 .pg-est.on{fill:#e7b53c;stroke:#8a5a00}
 .pg-estrellas{display:flex;justify-content:center;gap:6px}
 .pg-estrellas .pg-est{width:34px;height:34px}
-.pg-velo .tarjeta{max-width:460px;padding:14px 12px;gap:10px}
+.pg-velo .tarjeta{max-width:460px;padding:12px 12px;gap:8px}
 .pg-total{display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:.9rem}
 .pg-total .pg-est{width:18px;height:18px}
 .pg-leyenda{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.72rem;font-weight:700;color:var(--carbon)}
 .pg-leyenda span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:var(--pgc)}
 .pg-rejilla{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
-.t0{--pgc:#cfe3c4}.t1{--pgc:#f3dc9e}.t2{--pgc:#f1c3a4}.t3{--pgc:#d9c7e6}
-.pg-n{position:relative;min-width:0;height:36px;border:0;border-radius:8px;background:var(--pgc);color:var(--carbon);font:800 .82rem/1 inherit;font-family:inherit;padding:2px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;box-shadow:inset 0 0 0 1.5px rgba(90,60,30,.35),0 2px 0 rgba(90,60,30,.35);cursor:pointer}
-.pg-n span{margin-top:6px}
-.pg-n.ok span{margin-top:3px}
+.pg-k0{--pgc:#cfe3c4}.pg-k1{--pgc:#f3dc9e}.pg-k2{--pgc:#f1c3a4}.pg-k3{--pgc:#d9c7e6}.pg-k4{--pgc:#c4dde6}.pg-k5{--pgc:#efc7d3}.pg-k6{--pgc:#dcd5ae}.pg-k7{--pgc:#c9d2ee}.pg-k8{--pgc:#e9c49b}
+.pg-pags{display:flex;gap:4px}
+.pg-pags .chip{flex:1;min-width:0;padding:4px 2px;font-size:.74rem;min-height:32px}
+.pg-n{position:relative;min-width:0;height:32px;border:0;border-radius:8px;background:var(--pgc);color:var(--carbon);font:800 .82rem/1 inherit;font-family:inherit;padding:2px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;box-shadow:inset 0 0 0 1.5px rgba(90,60,30,.35),0 2px 0 rgba(90,60,30,.35);cursor:pointer}
+.pg-n span{margin-top:5px}
+.pg-n.ok span{margin-top:2px}
 .pg-n i{display:flex;gap:0}
 .pg-n i .pg-est{width:9px;height:9px;stroke-width:1.6}
 .pg-n.act{outline:3px solid #8a3a1c;outline-offset:1px}
@@ -80,19 +82,27 @@
 `);
   const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 
-  /* ---------- 100 niveles ----------
+  /* ---------- 500 niveles ----------
      Cada nivel es siempre el mismo (semilla = número de nivel). La forma se
      construye como un "mapa de alturas" simétrico: cuántas fichas apiladas hay
      en cada casilla. Luego las caras se reparten "desmontando" el montón al
      revés (generación inversa), así que todo nivel tiene solución. */
-  // [desde, hasta, fichas mín, fichas máx, capas mín, capas máx, columnas, filas, nombre]
+  // [desde, hasta, fichas mín, fichas máx, capas mín, capas máx, columnas, filas, nombre, dibujos distintos, candidatos]
+  // Pasado el 100 ya no caben más fichas en la pantalla, así que la dificultad sube con
+  // pilas más altas, menos dibujos distintos (más parejas repetidas = más trampas) y
+  // eligiendo, entre varias formas posibles, la que empieza con menos fichas libres.
   const TRAMOS = [
-    [1, 20, 48, 64, 2, 2, 6, 8, "Abiertas"],
-    [21, 50, 72, 96, 3, 4, 6, 8, "Intermedias"],
-    [51, 80, 104, 128, 4, 5, 6, 8, "Torres"],
-    [81, 100, 136, 144, 5, 5, 8, 8, "Clásicas"],
+    [1, 20, 48, 64, 2, 2, 6, 8, "abiertas", 23, 1],
+    [21, 50, 72, 96, 3, 4, 6, 8, "intermedias", 23, 1],
+    [51, 80, 104, 128, 4, 5, 6, 8, "torres", 23, 1],
+    [81, 100, 136, 144, 5, 5, 8, 8, "clásicas", 23, 1],
+    [101, 180, 136, 144, 5, 5, 8, 8, "clásicas II", 22, 2],
+    [181, 260, 136, 144, 5, 6, 6, 8, "rascacielos", 21, 3],
+    [261, 340, 140, 144, 5, 6, 8, 8, "murallas", 19, 5],
+    [341, 420, 144, 144, 6, 6, 6, 8, "maestras", 17, 7],
+    [421, 500, 144, 144, 6, 6, 8, 8, "leyenda", 15, 10],
   ];
-  const NIVELES = 100;
+  const NIVELES = 500, PAGINA = 100;
   // Formas (valor 0..1 = altura deseada; 0 = hueco). ax = distancia al centro en horizontal (0..1), y = vertical (-1..1)
   const FORMAS = [
     ["Pirámide", (ax, ay) => 1 - 0.85 * Math.max(ax, ay)],
@@ -110,7 +120,7 @@
   function datosNivel(n) {
     const t = TRAMOS.find((x) => n <= x[1]), f = (n - t[0]) / (t[1] - t[0]);
     return {
-      tramo: TRAMOS.indexOf(t), nombreTramo: t[8], cols: t[6], filas: t[7],
+      tramo: TRAMOS.indexOf(t), nombreTramo: t[8], cols: t[6], filas: t[7], dibujos: t[9], candidatos: t[10],
       fichas: 2 * Math.round((t[2] + f * (t[3] - t[2])) / 2),
       capas: Math.round(t[4] + f * (t[5] - t[4])),
       forma: (n * 7 + Math.floor(n / 10)) % FORMAS.length, f,
@@ -119,7 +129,16 @@
 
   /** Posiciones {x,y,z} del nivel n (cada ficha ocupa 2×2 unidades) */
   function formaNivel(n) {
-    const d = datosNivel(n), r = rng(n * 7919 + 17);
+    const d = datosNivel(n);
+    let mejor = null, menos = Infinity;
+    for (let c = 0; c < d.candidatos; c++) {
+      const pos = formaCandidata(n, d, rng(n * 7919 + 17 + c * 1000003));
+      const lib = libres(pos, pos.map((_, i) => i)).length;
+      if (lib < menos) { menos = lib; mejor = pos; }
+    }
+    return mejor;
+  }
+  function formaCandidata(n, d, r) {
     const C = d.cols, R = d.filas, H = C / 2;
     const fv = FORMAS[d.forma][1];
     // columnas en parejas espejo: k = 0 (las del centro) .. H-1 (los bordes)
@@ -130,7 +149,8 @@
       if (d.tramo === 0) {
         // niveles fáciles: calles vacías que parten las filas en trozos cortos (muchas fichas libres)
         if (k === 1 && (n <= 10 || fi % 2 === n % 2)) x = -1;
-      } else if (d.tramo >= 2) x = 0.12 + 0.88 * x; // torres: sin huecos y con más bloqueo
+      } else if (d.tramo === 6 || d.tramo === 8) x = 0.35 + 0.65 * x; // murallas y leyenda: filas largas y llenas, casi todo bloqueado
+      else if (d.tramo >= 2) x = 0.12 + 0.88 * x; // torres: sin huecos y con más bloqueo
       v.push({ k, fi, d: x, ruido: r() * 0.35 });
     }
     let capas = d.capas;
@@ -197,7 +217,8 @@
     // caras distintas: primero una pareja de cada dibujo, luego se repiten (más repeticiones = más trampas)
     const orden = Array.from({ length: NCARAS }, (_, i) => i);
     for (let i = orden.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [orden[i], orden[j]] = [orden[j], orden[i]]; }
-    for (let k = 0; k < nPares; k++) pares.push(orden[k % NCARAS]);
+    const nd = Math.min(NCARAS, datosNivel(n).dibujos);
+    for (let k = 0; k < nPares; k++) pares.push(orden[k % nd]);
     const cara = reparte(pos, pos.map((_, i) => i), pares, r);
     return { pos, cara };
   }
@@ -219,9 +240,9 @@
     nombre: "Pagoda",
     icono: "\u25A4",
     color: "linear-gradient(140deg,#2f9e6e,#c98f00)",
-    desc: "Solitario de fichas apiladas: 100 niveles.",
+    desc: "Solitario de fichas apiladas: 500 niveles.",
     reglas: [
-      "Hay <b>100 niveles</b>: empiezan con montones bajos y abiertos (48 fichas) y acaban en torres altas y cerradas (144 fichas). Todos tienen solución.",
+      "Hay <b>500 niveles</b>: empiezan con montones bajos y abiertos (48 fichas) y van subiendo hasta torres altas y cerradas de 144 fichas, con menos dibujos distintos para que haya más trampas. Todos tienen solución.",
       "Tienes que quitar todas las fichas, <b>de dos en dos</b>. Solo puedes quitar parejas <b>iguales</b> (mismo dibujo y mismo color) y que estén <b>libres</b>.",
       "Una ficha está libre si <b>no tiene ninguna encima</b> y puede deslizarse hacia la izquierda o hacia la derecha (al menos uno de sus dos lados está vacío). Las fichas libres se ven claras y las atrapadas, oscuras.",
       "Toca una ficha libre y luego su pareja. Si te equivocas, toca otra.",
@@ -254,16 +275,21 @@
       };
       const ir = (n) => { nuevoNivel(n); hist = []; sel = null; pista = null; aviso = ""; panel = false; nuevaMarca = 0; guarda(); pintar(); };
 
+      let pagina = 0;
       function htmlPanel() {
-        const celdas = Array.from({ length: NIVELES }, (_, k) => {
-          const n = k + 1, abierto = n <= prog.hasta, e = prog.estrellas[n] || 0, t = datosNivel(n).tramo;
+        const d0 = pagina * PAGINA + 1, d1 = Math.min(NIVELES, d0 + PAGINA - 1);
+        const celdas = Array.from({ length: d1 - d0 + 1 }, (_, k) => {
+          const n = d0 + k, abierto = n <= prog.hasta, e = prog.estrellas[n] || 0, t = datosNivel(n).tramo;
           const etiqueta = `Nivel ${n}${abierto ? (e ? `, ${e} ${e === 1 ? "estrella" : "estrellas"}` : ", sin completar") : ", bloqueado"}`;
-          return `<button class="pg-n t${t}${n === S.nivel ? " act" : ""}${e ? " ok" : ""}" data-n="${n}" ${abierto ? "" : "disabled"} aria-label="${etiqueta}"${n === S.nivel ? ' aria-current="true"' : ""}><span>${n}</span>${abierto ? (e ? `<i>${[1, 2, 3].map((x) => ESTRELLA(x <= e)).join("")}</i>` : "") : CANDADO}</button>`;
+          return `<button class="pg-n pg-k${t}${n === S.nivel ? " act" : ""}${e ? " ok" : ""}" data-n="${n}" ${abierto ? "" : "disabled"} aria-label="${etiqueta}"${n === S.nivel ? ' aria-current="true"' : ""}><span>${n}</span>${abierto ? (e ? `<i>${[1, 2, 3].map((x) => ESTRELLA(x <= e)).join("")}</i>` : "") : CANDADO}</button>`;
         }).join("");
         const total = Object.values(prog.estrellas).reduce((a, b) => a + b, 0);
+        const tramos = TRAMOS.map((t, i) => [t, i]).filter(([t]) => t[1] >= d0 && t[0] <= d1);
+        const pags = Array.from({ length: Math.ceil(NIVELES / PAGINA) }, (_, i) => `<button class="chip" data-pag="${i}" aria-pressed="${i === pagina}">${i * PAGINA + 1}–${Math.min(NIVELES, (i + 1) * PAGINA)}</button>`).join("");
         return `<div class="velo pg-velo" role="dialog" aria-modal="true" aria-labelledby="pg-tit-niv"><div class="tarjeta col pg-panel">
-          <div class="fila" style="justify-content:space-between;align-items:center;gap:8px"><h3 id="pg-tit-niv" style="margin:0">Niveles</h3><span class="pg-total">${ESTRELLA(true)} ${total} / ${NIVELES * 3}</span></div>
-          <div class="pg-leyenda"><span class="t0">1–20 abiertas</span><span class="t1">21–50 intermedias</span><span class="t2">51–80 torres</span><span class="t3">81–100 clásicas</span></div>
+          <div class="fila" style="justify-content:space-between;align-items:center;gap:8px"><h3 id="pg-tit-niv" style="margin:0">Niveles</h3><span class="pg-total" aria-label="${total} de ${NIVELES * 3} estrellas">${ESTRELLA(true)} ${total} / ${NIVELES * 3}</span></div>
+          <div class="pg-pags" role="group" aria-label="Páginas de niveles">${pags}</div>
+          <div class="pg-leyenda">${tramos.map(([t, i]) => `<span class="pg-k${i}">${t[0]}–${t[1]} ${t[8]}</span>`).join("")}</div>
           <div class="pg-rejilla">${celdas}</div>
           <div class="fila" style="gap:8px"><button class="btn crece" id="pg-rei" aria-label="Reiniciar el nivel ${S.nivel}">Reiniciar</button><button class="btn tomate crece" id="pg-cerrar">Cerrar</button></div>
         </div></div>`;
@@ -296,7 +322,7 @@
         }).join("")}</div>
         <div class="pg-info"><b class="pg-nv">Nivel ${S.nivel}</b> · ${aviso || (ganado ? "¡Despejado!" : hay ? `Quedan ${S.vivas.length / 2} parejas` : "Sin parejas: pulsa Mezclar")}</div>
         <div class="pg-barra"><button class="btn" id="pg-und" ${hist.length ? "" : "disabled"}>Deshacer</button><button class="btn mostaza" id="pg-pis" ${hay ? "" : "disabled"}>Pista</button><button class="btn ${hay ? "" : "tomate"}" id="pg-mez" ${S.vivas.length > 2 ? "" : "disabled"}>Mezclar</button><button class="btn" id="pg-niv" aria-haspopup="dialog">Niveles</button></div>
-        ${ganado && !panel ? `<div class="pg-fin"><div class="tarjeta col" style="gap:8px"><h2 style="margin:0">¡Nivel ${S.nivel} despejado!</h2><div class="pg-estrellas" role="img" aria-label="${e} de 3 estrellas">${[1, 2, 3].map((x) => ESTRELLA(x <= e)).join("")}</div><p class="peq" style="margin:0">${S.movs} parejas${S.pistas ? ` · ${S.pistas} ${S.pistas === 1 ? "pista" : "pistas"}` : ""}${S.mezclas ? ` · ${S.mezclas} ${S.mezclas === 1 ? "mezcla" : "mezclas"}` : ""}${nuevaMarca ? " · ¡nuevo récord!" : ""}</p><div class="fila"><button class="btn crece" id="pg-repe">Repetir</button>${S.nivel < NIVELES ? `<button class="btn tomate crece" id="pg-sig">Nivel ${S.nivel + 1}</button>` : `<button class="btn tomate crece" id="pg-menu">¡Los 100! Otro juego</button>`}</div></div></div>` : ""}
+        ${ganado && !panel ? `<div class="pg-fin"><div class="tarjeta col" style="gap:8px"><h2 style="margin:0">¡Nivel ${S.nivel} despejado!</h2><div class="pg-estrellas" role="img" aria-label="${e} de 3 estrellas">${[1, 2, 3].map((x) => ESTRELLA(x <= e)).join("")}</div><p class="peq" style="margin:0">${S.movs} parejas${S.pistas ? ` · ${S.pistas} ${S.pistas === 1 ? "pista" : "pistas"}` : ""}${S.mezclas ? ` · ${S.mezclas} ${S.mezclas === 1 ? "mezcla" : "mezclas"}` : ""}${nuevaMarca ? " · ¡nuevo récord!" : ""}</p><div class="fila"><button class="btn crece" id="pg-repe">Repetir</button>${S.nivel < NIVELES ? `<button class="btn tomate crece" id="pg-sig">Nivel ${S.nivel + 1}</button>` : `<button class="btn tomate crece" id="pg-menu">¡Los 500! Otro juego</button>`}</div></div></div>` : ""}
         ${panel ? htmlPanel() : ""}`;
         el.querySelector(".pg").onclick = (ev) => { const t = ev.target.closest(".pg-t"); if (t) toca(+t.dataset.i); else { sel = null; pintar(); } };
         const b = (id, f) => { const x = el.querySelector(id); if (x) x.onclick = f; };
@@ -309,11 +335,12 @@
           if (nuevo) { S.cara = nuevo; S.mezclas++; sel = null; pista = null; guarda(); ctx.sonido.bien(); } else hist.pop();
           pintar();
         });
-        b("#pg-niv", () => { panel = true; pintar(); const a = el.querySelector(".pg-n.act") || el.querySelector("#pg-cerrar"); if (a) a.focus(); });
+        b("#pg-niv", () => { panel = true; pagina = Math.floor((S.nivel - 1) / PAGINA); pintar(); const a = el.querySelector(".pg-n.act") || el.querySelector("#pg-cerrar"); if (a) a.focus(); });
         b("#pg-cerrar", () => { panel = false; pintar(); const x = el.querySelector("#pg-niv"); if (x) x.focus(); });
         b("#pg-rei", async () => { panel = false; if (ganado || S.movs === 0 || (await ctx.confirmar(`¿Empezar otra vez el nivel ${S.nivel}?`, "Sí, otra vez", "No"))) ir(S.nivel); else pintar(); });
         const pv = el.querySelector(".pg-velo");
         if (pv) {
+          pv.querySelectorAll("[data-pag]").forEach((x) => (x.onclick = () => { pagina = +x.dataset.pag; pintar(); const y = el.querySelector(`[data-pag="${pagina}"]`); if (y) y.focus(); }));
           pv.querySelectorAll(".pg-n[data-n]").forEach((x) => (x.onclick = async () => {
             const n = +x.dataset.n;
             if (n === S.nivel && !ganado) { panel = false; return pintar(); }
