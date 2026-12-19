@@ -7,25 +7,51 @@
 (function () {
   "use strict";
   const N = 5;
-  const COL = [["#ff6b81", "#d6293f"], ["#6aa0ff", "#2f55cc"], ["#3fe0a0", "#0f9c7a"], ["#ffd966", "#e09a00"], ["#c3a3ff", "#7a4fdb"]];
+  /* Seis esmaltes mate en tonos cálidos: [color, canto oscuro, nombre] */
+  const COL = [["#b4502a", "#7f3418", "terracota"], ["#d39a3a", "#946419", "miel"], ["#2e6f40", "#1b4527", "verde"],
+    ["#2f4f7f", "#1c3354", "azul"], ["#8b7aa6", "#5c4d74", "lavanda"], ["#efe5d2", "#b9a585", "marfil"]];
+  const NC = COL.length;
+  const veta = "repeating-linear-gradient(93deg,rgba(60,30,10,.05) 0 1px,transparent 1px 6px,rgba(255,255,255,.035) 6px 7px,transparent 7px 11px)";
   App.util.css("mosaico", `
-.mo{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
-.mo-top{display:flex;gap:12px;align-items:center;justify-content:center;width:100%}
-.mo-muestra{background:#fff;border-radius:14px;padding:6px;box-shadow:0 4px 0 rgba(42,29,21,.2);text-align:center;font-weight:800;font-size:.8rem;flex:none}
-.mo-muestra .g{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:3px}
-.mo-prog{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
-.mo-p{background:rgba(255,255,255,.6);border-radius:12px;padding:4px 8px;font-weight:800;font-size:.78rem;display:flex;align-items:center;gap:6px}
-.mo-p .n{flex:none;width:68px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.mo-p .b{flex:1;height:10px;background:rgba(42,29,21,.15);border-radius:6px;overflow:hidden}
-.mo-p .b i{display:block;height:100%;background:linear-gradient(90deg,#1fd1a5,#4d7cff);border-radius:6px;transition:width .3s}
-.mo-p b{flex:none;width:28px;text-align:right}
-.mo-tab{touch-action:none;position:relative;background:var(--nogal);border-radius:16px;padding:5px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),var(--relieve)}
-.mo-f{position:absolute;border-radius:22%;transition:left .14s ease-out,top .14s ease-out;box-shadow:inset 0 -4px 0 rgba(0,0,0,.22),inset 0 3px 0 rgba(255,255,255,.45),0 3px 0 rgba(0,0,0,.35);cursor:pointer}
-.mo-f::after{content:"";position:absolute;left:14%;top:12%;width:30%;height:22%;border-radius:50%;background:rgba(255,255,255,.55)}
-.mo-z{position:absolute;border:3px solid #fff;border-radius:12px;pointer-events:none;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
-.mo-hueco{position:absolute;border-radius:22%;background:rgba(0,0,0,.28)}
-.mo-cuenta{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:5rem;font-weight:800;color:#fff;text-shadow:0 4px 0 rgba(42,29,21,.4);background:rgba(90,58,34,.82);border-radius:16px;z-index:5}
-.mo-info{text-align:center;font-weight:800;font-size:.85rem;color:var(--tinta);text-shadow:none;min-height:1.3em}
+.mo{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+.mo-top{display:flex;gap:10px;align-items:stretch;justify-content:center;width:100%}
+/* «Muestra»: tarjetita de marfil con doble marco fino */
+.mo-muestra{background:var(--marfil);color:var(--carbon);border-radius:12px;padding:8px 9px 9px;flex:none;text-align:center;
+  box-shadow:inset 0 0 0 3px var(--marfil),inset 0 0 0 4px #c9b79b,inset 0 0 0 6px var(--marfil),inset 0 0 0 6.8px #dccdb6,0 4px 0 var(--canto),0 7px 12px rgba(42,29,21,.18)}
+.mo-muestra .t{font-family:var(--titulo);font-weight:700;font-size:.72rem;letter-spacing:.14em;color:#5b4636;line-height:1}
+.mo-muestra .g{display:grid;grid-template-columns:repeat(3,auto);gap:3px;margin-top:5px;padding:4px;border-radius:6px;background:#e9dcc6;box-shadow:inset 0 1px 2px rgba(42,29,21,.25)}
+.mo-muestra .g span{display:block;width:24px;height:24px;border-radius:4px}
+.mo-prog{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0}
+.mo-p{background:var(--marfil);color:var(--carbon);border-radius:12px;padding:6px 10px;font-weight:800;font-size:.82rem;display:flex;align-items:center;gap:8px;
+  box-shadow:inset 0 0 0 3px var(--marfil),inset 0 0 0 4px var(--marco),0 3px 0 var(--canto)}
+.mo-p .n{flex:0 1 auto;min-width:0;max-width:45%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.mo-p .b{flex:1;min-width:30px;height:9px;background:#e6d9c4;border-radius:6px;overflow:hidden;box-shadow:inset 0 1px 2px rgba(42,29,21,.25)}
+.mo-p .b i{display:block;height:100%;background:linear-gradient(#3d8452,var(--tapete));border-radius:6px;transition:width .3s}
+.mo-p b{flex:none;text-align:right;font-variant-numeric:tabular-nums}
+/* tablero: marco de nogal con cantoneras de latón y fondo hundido */
+.mo-tab{touch-action:none;position:relative;border-radius:14px;
+  background:${veta},linear-gradient(135deg,#6b4428,#4a2c17 30%,#5e3a20 55%,#3f2513 80%,#55341c);
+  box-shadow:inset 0 1px 0 rgba(255,220,170,.25),inset 0 -2px 0 rgba(0,0,0,.35),0 6px 0 #2e1a0d,0 12px 20px rgba(42,29,21,.3)}
+.mo-pozo{position:absolute;border-radius:7px;background:radial-gradient(ellipse at 50% 40%,#3a2414,#22140a 75%);
+  box-shadow:inset 0 3px 8px rgba(0,0,0,.65),inset 0 0 0 1px rgba(0,0,0,.6),0 1px 0 rgba(255,220,170,.2)}
+.mo-esq{position:absolute;width:22px;height:22px;pointer-events:none;border:0 solid #c9a24a;filter:drop-shadow(0 1px 0 #6e4f18)}
+.mo-esq.a{left:-1px;top:-1px;border-width:4px 0 0 4px;border-radius:14px 0 0 0}
+.mo-esq.b{right:-1px;top:-1px;border-width:4px 4px 0 0;border-radius:0 14px 0 0}
+.mo-esq.c{left:-1px;bottom:-1px;border-width:0 0 4px 4px;border-radius:0 0 0 14px}
+.mo-esq.d{right:-1px;bottom:-1px;border-width:0 4px 4px 0;border-radius:0 0 14px 0}
+/* ficha: madera biselada con esmalte mate, borde interior y sombra sólida */
+.mo-f{position:absolute;border-radius:12%;transition:left .14s ease-out,top .14s ease-out;cursor:pointer;
+  background:linear-gradient(170deg,rgba(255,255,255,.08),rgba(0,0,0,.07)),${veta},var(--c);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.18),inset 0 2px 0 rgba(255,255,255,.16),inset 0 -3px 0 rgba(0,0,0,.18),0 3px 0 var(--o),0 4px 3px rgba(0,0,0,.35)}
+.mo-f::after{content:"";position:absolute;inset:9%;border-radius:8%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.07),0 1px 0 rgba(255,255,255,.1);pointer-events:none}
+.mo-muestra .g span{background:linear-gradient(170deg,rgba(255,255,255,.08),rgba(0,0,0,.07)),var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15),0 2px 0 var(--o)}
+.mo-hueco{position:absolute;border-radius:12%;background:#1a0f07;box-shadow:inset 0 4px 8px rgba(0,0,0,.7),inset 0 -1px 0 rgba(255,220,170,.08)}
+/* zona objetivo 3×3: marco de latón que va por las juntas, sin tapar fichas */
+.mo-z{position:absolute;box-sizing:border-box;pointer-events:none;z-index:2;border:var(--g,4px) solid #c9a24a;
+  border-image:linear-gradient(135deg,#e8cf86,#b68c35 35%,#f0d995 55%,#9c7428) 1;
+  box-shadow:0 0 0 .5px rgba(60,40,10,.6)}
+.mo-cuenta{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--titulo);font-size:5rem;font-weight:700;color:var(--marfil);text-shadow:0 4px 0 rgba(0,0,0,.4);background:rgba(42,24,12,.82);border-radius:14px;z-index:5}
+.mo-info{display:flex;align-items:center;gap:6px;justify-content:center;font-weight:800;font-size:.9rem;color:var(--tinta);text-shadow:none;min-height:1.3em}
 .mo-fin{position:fixed;left:0;right:0;bottom:0;padding:0 14px calc(14px + var(--sa-b));z-index:60;display:flex;justify-content:center;animation:subeFin .35s cubic-bezier(.2,1.3,.5,1)}
 .mo-fin .tarjeta{max-width:520px;width:100%;text-align:center;padding:14px 16px}
 `);
@@ -48,8 +74,8 @@
 
   function generar(seed, nivel) {
     const r = rng(seed), cols = [];
-    // 24 fichas: 5 colores repartidos, mínimo 4 de cada uno
-    for (let k = 0; k < 24; k++) cols.push(k % 5);
+    // 24 fichas: 6 colores, 4 de cada uno
+    for (let k = 0; k < 24; k++) cols.push(k % NC);
     for (let i = cols.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [cols[i], cols[j]] = [cols[j], cols[i]]; }
     const tab = [...cols.slice(0, 24), -1]; // hueco abajo a la derecha
     const objetivo = centro.map((i) => tab[i]);
@@ -77,7 +103,7 @@
     desc: "Carrera de fichas: copia el dibujo antes que nadie.",
     reglas: [
       "Todos tenéis <b>el mismo tablero de 5×5</b> con 24 fichas de colores y un hueco.",
-      "Arriba ves el <b>dibujo de muestra</b> (3×3). Tienes que conseguir ese dibujo <b>en el cuadrado central</b> del tablero (marcado con un borde blanco).",
+      "Arriba ves el <b>dibujo de muestra</b> (3×3). Tienes que conseguir ese dibujo <b>en el cuadrado central</b> del tablero (marcado con un marco dorado).",
       "Toca (o arrastra con el dedo) una ficha que esté en la misma fila o columna que el hueco y se desliza hacia él (si hay varias en medio, se mueven todas).",
       "Cada uno juega en su móvil a la vez: arriba ves cuántas fichas del dibujo lleva cada rival. <b>Gana quien lo complete primero.</b>",
       "Contra la máquina, ella también va avanzando: tienes que ser más rápido.",
@@ -140,23 +166,29 @@
         if (!vivo) return;
         const el = ctx.el;
         const top = el.getBoundingClientRect().top + window.scrollY;
-        const lado = Math.floor(Math.min(el.clientWidth || 360, window.innerHeight - top - 190));
-        const cel = Math.floor((lado - 10) / N), gap = 3, paso = cel;
-        const ancho = cel * N + 10;
+        const lado = Math.floor(Math.min(el.clientWidth || 360, 520, window.innerHeight - top - 190));
+        const M = Math.max(10, Math.round(lado * 0.04)); // grosor del marco de nogal
+        const pad = 4, cel = Math.floor((lado - 2 * M - 2 * pad) / N), g = cel >= 60 ? 6 : 5;
+        const pozo = cel * N + 2 * pad, ancho = pozo + 2 * M;
+        const pos = (i) => `left:${pad + (i % N) * cel + g / 2}px;top:${pad + Math.floor(i / N) * cel + g / 2}px;width:${cel - g}px;height:${cel - g}px`;
+        const tinte = (v) => `--c:${COL[v][0]};--o:${COL[v][1]}`;
         const mias = aciertos(S.tab, objetivo);
-        const ficha = (i, v) => `<div class="mo-f" data-i="${i}" style="left:${5 + (i % N) * paso + 1}px;top:${5 + Math.floor(i / N) * paso + 1}px;width:${cel - 2}px;height:${cel - 2}px;background:linear-gradient(150deg,${COL[v][0]},${COL[v][1]})"></div>`;
+        const ficha = (i, v) => `<div class="mo-f" data-i="${i}" style="${pos(i)};${tinte(v)}"></div>`;
         const filas = [{ id: yoId, n: mias }, ...rivales.map((p) => ({ id: p.id, n: S.prog[p.id] || 0 }))];
         el.innerHTML = `<div class="mo">
           <div class="mo-top">
-            <div class="mo-muestra">MUESTRA<div class="g">${objetivo.map((v) => `<span style="display:block;width:26px;height:26px;border-radius:6px;background:linear-gradient(150deg,${COL[v][0]},${COL[v][1]});box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)"></span>`).join("")}</div></div>
+            <div class="mo-muestra" role="img" aria-label="Muestra: ${objetivo.map((v) => COL[v][2]).join(", ")}"><div class="t" aria-hidden="true">MUESTRA</div><div class="g">${objetivo.map((v) => `<span style="${tinte(v)}"></span>`).join("")}</div></div>
             <div class="mo-prog">${filas.map((f) => `<div class="mo-p"><span class="n">${ctx.esc(nombre(f.id))}</span><span class="b"><i style="width:${f.n / 9 * 100}%"></i></span><b>${f.n}/9</b></div>`).join("")}</div>
           </div>
           <div class="mo-tab" style="width:${ancho}px;height:${ancho}px">
-            ${S.tab.map((v, i) => (v < 0 ? `<div class="mo-hueco" style="left:${5 + (i % N) * paso + 1}px;top:${5 + Math.floor(i / N) * paso + 1}px;width:${cel - 2}px;height:${cel - 2}px"></div>` : ficha(i, v))).join("")}
-            <div class="mo-z" style="left:${5 + paso - 1}px;top:${5 + paso - 1}px;width:${paso * 3 + 2}px;height:${paso * 3 + 2}px"></div>
+            <i class="mo-esq a"></i><i class="mo-esq b"></i><i class="mo-esq c"></i><i class="mo-esq d"></i>
+            <div class="mo-pozo" style="left:${M}px;top:${M}px;width:${pozo}px;height:${pozo}px">
+            ${S.tab.map((v, i) => (v < 0 ? `<div class="mo-hueco" style="${pos(i)}"></div>` : ficha(i, v))).join("")}
+            <div class="mo-z" style="--g:${g - 1}px;left:${pad + cel - (g - 1) / 2}px;top:${pad + cel - (g - 1) / 2}px;width:${cel * 3 + g - 1}px;height:${cel * 3 + g - 1}px"></div>
+            </div>
             ${cuenta > 0 ? `<div class="mo-cuenta">${cuenta}</div>` : ""}
           </div>
-          <div class="mo-info">${S.fin ? "" : cuenta > 0 ? "¡Preparados!" : `${S.movs} movimientos`}</div>
+          <div class="mo-info">${S.fin ? "" : cuenta > 0 ? "¡Preparados!" : `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>${S.movs} ${S.movs === 1 ? "movimiento" : "movimientos"}`}</div>
         </div>
         ${S.fin ? `<div class="mo-fin"><div class="tarjeta col" style="gap:8px">
           <h2>${S.fin.ganador === yoId ? "¡Has ganado!" : `Gana ${ctx.esc(nombre(S.fin.ganador))}`}</h2>

@@ -89,7 +89,8 @@ input.codigo{text-transform:uppercase;letter-spacing:.35em;text-align:center;fon
 .barra .sala{background:var(--tinta);color:#fff;border-radius:999px;padding:5px 11px;font-size:.85rem;letter-spacing:.1em}
 .barra .vs{flex:1;display:flex;gap:6px;align-items:center;justify-content:center;font-size:.95rem;min-width:0}
 .ficha-p{display:inline-flex}.ficha-p.ausente{opacity:.35}
-.barra .vs b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:30vw}
+.barra .vs b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.barra .vs>span:not(.ficha):not(.punto):not(.ficha-p){flex:none}
 .barra .btn.mini{margin:0;box-shadow:none;background:#f3ecf7;border-radius:999px;min-height:34px}
 .punto{width:11px;height:11px;border-radius:50%;background:#bbb;flex:none;box-shadow:0 0 0 2px #fff}
 .punto.si{background:var(--menta)} .punto.no{background:var(--tomate);animation:late 1s infinite}
@@ -166,7 +167,8 @@ input.codigo{text-transform:uppercase;letter-spacing:.35em;text-align:center;fon
 .sorpresa{margin:2px 0 4px}
 .sub-menu{font-size:1.15rem;margin:20px 0 10px}
 .juego.pronto::before{display:none}
-@media (max-width:380px){.barra .vs b{display:none}.barra .vs>span:not(.ficha-p):not(.punto){font-size:.8rem}}
+/* móvil estrecho: fuera las fichas de la barra para que «Laura vs Máquina» se lea entero */
+@media (max-width:420px){.barra{gap:5px}.barra .sala{padding:4px 8px;letter-spacing:.05em;font-size:.78rem}.barra .vs{gap:5px;font-size:.9rem}.barra .vs>.ficha{display:none}.barra .vs>span:not(.ficha-p):not(.punto){font-size:.8rem}}
 @media (max-height:700px){h2{font-size:1.4rem}.turno{padding:6px 12px;margin-bottom:6px;font-size:1rem}.t-jug{margin-bottom:6px}.barra{margin-bottom:8px}}
 
 
