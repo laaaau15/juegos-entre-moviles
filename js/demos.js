@@ -684,4 +684,32 @@
       ],
     };
   });
+  /* ================= ZORROS EN EL BOSQUE ================= */
+  D("zorros", () => {
+    const REG = "2200022011220112203124444", N = 5, ZC = ["#e8a088", "#a9c49b", "#f0cb74", "#a3c2dc", "#c7b5de"];
+    const g = h.rejilla(N, N, 10, 14, 80, 80, (i, j) => ZC[+REG[j * N + i]], "borde");
+    const P = (k) => g.p(k % N, (k / N) | 0);
+    const BQ = window.Iconos && Iconos.bosque;
+    let lin = "";
+    for (let k = 0; k < N * N; k++) { const r = (k / N) | 0, c = k % N; if (c < N - 1 && REG[k] !== REG[k + 1]) lin += `M${c + 1} ${r}V${r + 1}`; if (r < N - 1 && REG[k] !== REG[k + N]) lin += `M${c} ${r + 1}H${c + 1}`; }
+    const zr = (k) => ({ x: P(k)[0], y: P(k)[1], w: 14, cl: "vd-caja vdx-zr", z: 5, o: 1, html: BQ ? BQ.zorro() : "" });
+    const ex = (k) => ({ x: P(k)[0], y: P(k)[1], w: 10, cl: "vd-caja vdx-zr", z: 4, o: 1, html: BQ ? BQ.equis() : "" });
+    const bell = (i, si) => ({ x: 74 + i * 8, y: 6.5, w: 7, cl: "vd-caja vdx-zr", z: 4, o: 1, html: BQ ? BQ.bellota(si) : "" });
+    const xs = (...ks) => Object.assign({}, ...ks.map((k) => ({ ["x" + k]: ex(k) })));
+    const doble = (k) => [{ dedo: h.dedo(P(k)[0], P(k)[1], 1), _ms: 180 }, { dedo: h.dedo(P(k)[0], P(k)[1], 0), _ms: 80 }, { dedo: h.dedo(P(k)[0], P(k)[1], 1), ["z" + k]: zr(k), _ms: 650 }];
+    return {
+      css: ".vdx-zr{background:none!important;box-shadow:none!important}.vdx-zr svg{width:100%;height:100%}.vdx-marco{border-radius:3cqw;background:linear-gradient(135deg,#8a5a30,#b07a46 30%,#7c4e28 60%,#9c6a3a 85%,#6e4422);box-shadow:0 1cqw 0 #5a3a22}",
+      fondo: h.rect(7, 11, 86, 86, "#8a5a30", "vdx-marco") + g.html + `<svg viewBox="0 0 5 5" preserveAspectRatio="none" style="position:absolute;left:10%;top:14%;width:80%;height:80%"><path d="${lin}" stroke="#4a2e1a" stroke-width=".07" stroke-linecap="round" fill="none"/></svg>`,
+      pasos: [
+        { t: "Pon <b>un zorro en cada fila, cada columna y cada color</b>. Este color azul solo tiene una casilla: ahí va uno seguro.",
+          f: [{ b0: bell(0, 1), b1: bell(1, 1), b2: bell(2, 1), _ms: 500 }, { l: h.luz(P(18)[0], P(18)[1], 16), _ms: 1200 }, { l: null }, ...doble(18), { dedo: h.dedo(97, 50, 0), _ms: 500 }] },
+        { t: "Ese zorro ocupa su fila, su columna y su color, y <b>nadie puede tocarlo</b>. Toca o arrastra el dedo para tachar con ✕.",
+          f: [{ dedo: h.dedo(P(15)[0], P(15)[1], 1), _ms: 250 }, Object.assign(xs(15), { _ms: 200 }), { dedo: h.dedo(P(17)[0], P(17)[1], 1), ...xs(16, 17), _ms: 300 }, { dedo: h.dedo(P(19)[0], P(19)[1], 1), ...xs(19), _ms: 300 }, { dedo: h.dedo(P(12)[0], P(12)[1], 0), _ms: 300 }, { ...xs(12, 13, 14, 22, 23, 24, 3, 8), _ms: 900 }] },
+        { t: "Si pones un zorro donde no puede ir, <b>pierdes una bellota</b>. Tienes tres.",
+          f: [...doble(0).slice(0, 2), { dedo: h.dedo(P(0)[0], P(0)[1], 1), m: h.luz(P(0)[0], P(0)[1], 16, { cl: "mal" }), _ms: 500 }, { b2: bell(2, 0), m: null, x0: ex(0), w: h.txt(50, 5.5, "¡Ahí no!", { cl: "mal" }), _ms: 1300 }, { w: null, dedo: h.dedo(97, 50, 0), _ms: 300 }] },
+        { t: "<b>Doble toque</b> pone un zorro. «Pista» te señala la siguiente deducción si te atascas.",
+          f: [...doble(9), { ...xs(4, 5, 6, 7), _ms: 600 }, ...doble(2), { ...xs(1), _ms: 400 }, ...doble(21), { ...xs(11, 20), _ms: 400 }, ...doble(10), { dedo: h.dedo(97, 50, 0), w: h.txt(30, 5.5, "¡Bosque en orden!", { cl: "bien" }), _ms: 1600 }] },
+      ],
+    };
+  });
 })();
