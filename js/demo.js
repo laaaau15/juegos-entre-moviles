@@ -73,6 +73,7 @@
     st.textContent = `
 .vd .tarjeta{padding:16px 16px 14px}
 .vd h3{margin:0 0 8px;font-size:1.15rem;display:flex;gap:8px;align-items:center}
+.vd h3 .ic{width:1.6em;height:1.6em;flex:none}
 .vd-esc{position:relative;width:100%;margin:0 auto;border-radius:14px;overflow:hidden;container-type:size;
   background:#ecd9bd;box-shadow:inset 0 0 0 2px #c9ae8c,inset 0 2px 10px rgba(42,29,21,.18)}
 .vd-esc.sin *{transition:none!important}
