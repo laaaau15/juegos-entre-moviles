@@ -19,7 +19,7 @@
   // [artículo, nombre, nombre corto para las cabeceras]
   const SOS = [["la", "Condesa"], ["el", "Mayor"], ["el", "Chef"], ["el", "Jardinero", "Jardin."], ["la", "Doctora"], ["el", "Mayordomo", "Mayord."], ["la", "Pintora"], ["el", "Notario"]];
   const LUG = [["la", "Biblioteca", "Biblio.", "Biblio."], ["el", "Jardín", "Jardín", "Jardín"], ["el", "Estudio", "Estudio", "Estud."], ["la", "Cocina", "Cocina", "Cocina"], ["la", "Bodega", "Bodega", "Bodega"], ["el", "Invernadero", "Inverna.", "Inver."], ["el", "Salón", "Salón", "Salón"], ["el", "Taller", "Taller", "Taller"]];
-  const OBJ = [["la", "Llave", "Llave", "Llave"], ["el", "Candelabro", "Candel.", "Cand."], ["la", "Carta", "Carta", "Carta"], ["el", "Reloj", "Reloj", "Reloj"], ["el", "Maletín", "Maletín", "Malet."], ["el", "Bastón", "Bastón", "Bastón"], ["el", "Frasco", "Frasco", "Frasco"], ["la", "Brújula", "Brújula", "Brúj."]];
+  const OBJ = [["la", "Llave", "Llave", "Llave"], ["el", "Candelabro", "Candel.", "Cand."], ["la", "Carta", "Carta", "Carta"], ["el", "Reloj", "Reloj", "Reloj"], ["el", "Maletín", "Maletín", "Malet."], ["el", "Paraguas", "Paragu.", "Parag."], ["el", "Frasco", "Frasco", "Frasco"], ["la", "Brújula", "Brújula", "Brúj."]];
   const ICO = { S: (i, c) => IR.sos(i, c), L: (i, c) => IR.lug(i, c), O: (i, c) => IR.obj(i, c) };
   const TRAMOS = [["Aprendiz", 1, 63, "3×3"], ["Detective", 64, 163, "4×4"], ["Inspector", 164, TOT, "4–5"]].filter((t) => t[1] <= TOT).map((t) => [t[0], t[1], Math.min(t[2], TOT), t[3]]);
   const LSK = "jm_relojero";

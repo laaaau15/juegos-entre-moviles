@@ -34,3 +34,5 @@ Para probar con otro servidor MQTT: `?broker=wss://servidor/mqtt`.
 ## El Caso del Relojero
 
 Deducción lógica al estilo Murdle (`js/juegos/relojero.js`). 250 casos fijos en `datos/relojero.js`, generados con `node tools/gen-relojero.js js/juegos/relojero-logica.js datos/relojero.js` (semilla fija) y verificados con el solver de `js/juegos/relojero-logica.js`: cada caso tiene una única solución y ninguna pista sobra. Casos 1–63 con 3×3, 64–163 con 4×4 y 164–250 con 4 o 5 elementos y pistas negativas, «o… o…» y condicionales.
+
+Los iconos de El Caso del Relojero son de [Game Icons](https://game-icons.net) (CC BY 3.0), guardados como `.svg` reales en `assets/iconos/` (se regeneran con `tools/iconos-relojero.js`). Regla del proyecto en `CLAUDE.md`: nada de dibujar personajes o escenas con `<path>` a mano.
