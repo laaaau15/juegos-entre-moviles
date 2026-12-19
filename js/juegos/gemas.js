@@ -34,14 +34,26 @@
   const chip = (k, extra) => `<span class="mg-chip ${extra || ""}" style="--c:${k === 5 ? ORO.c : COL[k]};--o:${k === 5 ? ORO.o : OSC[k]};--s:${k === 5 ? ORO.s : RAYA[k]}">${k === 5 ? oroSVG : gemaSVG(k)}</span>`;
   const cosa = (k, n, cl) => `<b class="${cl || ""}" style="background:${COL[k]};color:${TXT(k)}">${n}</b>`;
 
-  /* Ilustraciones de cabecera (100×64). Nivel I: minas; II: talleres y caravanas; III: palacios. g = color de la gema de la carta */
-  const ESCENA = {
-    mina: (g, o) => `<rect width="100" height="64" fill="#bcdde3"/><circle cx="82" cy="12" r="6" fill="#fff6cf"/><path d="M-4,50 L20,14 L36,32 L56,6 L84,38 L104,24 V64 H-4Z" fill="#8c9b8e"/><path d="M56,6 L63,15 L58,14 L54,18 L50,13Z M20,14 L25,21 L20,20 L16,22Z" fill="#f4f1ea"/><path d="M-4,54 Q26,42 56,52 T104,46 V64 H-4Z" fill="#6c9757"/><path d="M-4,60 Q30,54 60,60 T104,58 V64 H-4Z" fill="#557d44"/><path d="M33,56 V43 Q43,31 53,43 V56Z" fill="#20160f"/><path d="M31,57 V42 Q43,27 55,42 V57" fill="none" stroke="#8a5a2e" stroke-width="3.2" stroke-linejoin="round"/><path d="M38,56 L34,64 M48,56 L52,64" stroke="#6b4a32" stroke-width="1.4"/><g stroke="${o}" stroke-width="1.2" stroke-linejoin="round"><polygon points="62,58 66,46 70,58" fill="${g}"/><polygon points="68,59 73,50 76,59" fill="${g}" opacity=".85"/><polygon points="20,60 24,51 27,60" fill="${g}"/><polygon points="58,60 61,53 64,60" fill="${g}" opacity=".75"/></g><path d="M64,50 l1.5,-3" stroke="#fff" stroke-width="1.3" opacity=".8"/>`,
-    taller: (g, o) => `<rect width="100" height="64" fill="#f6dcad"/><circle cx="18" cy="14" r="7" fill="#fff3c2"/><path d="M-4,50 Q30,42 60,48 T104,44 V64 H-4Z" fill="#e0b273"/><rect x="18" y="26" width="64" height="26" fill="#a26b3a"/><rect x="22" y="30" width="56" height="18" fill="#6e4424"/><path d="M14,18 H86 L82,28 H18Z" fill="#faf6f0"/><path d="M14,18 h9 l-1,10 h-5Z M32,18 h9 l-0.5,10 h-8Z M50,18 h9 v10 h-8.6Z M68,18 h9 l1,10 h-9Z" fill="#b4502a"/><path d="M18,28 q4,4 8,0 q4,4 8,0 q4,4 8,0 q4,4 8,0 q4,4 8,0 q4,4 8,0 q4,4 8,0 q4,4 8,0" fill="#faf6f0"/><rect x="20" y="44" width="60" height="5" fill="#c8955a"/><g stroke="${o}" stroke-width="1"><polygon points="30,44 33,38 36,44" fill="${g}"/><polygon points="46,44 49,36 52,44" fill="${g}"/><polygon points="62,44 65,39 68,44" fill="${g}"/></g><rect x="40" y="37" width="6" height="7" rx="1" fill="#e6c98f"/><rect x="54" y="38" width="5" height="6" rx="1" fill="#e6c98f"/><rect x="16" y="26" width="3" height="28" fill="#5a3520"/><rect x="81" y="26" width="3" height="28" fill="#5a3520"/>`,
-    caravana: (g, o) => `<rect width="100" height="64" fill="#f8d9a6"/><circle cx="78" cy="14" r="7" fill="#fff0b8"/><path d="M-4,44 Q24,34 50,42 T104,38 V64 H-4Z" fill="#e9bc7c"/><path d="M-4,54 Q34,46 70,54 T104,52 V64 H-4Z" fill="#d79f5c"/><path d="M40,46 V30 Q55,18 70,30 V46Z" fill="#f4ead6" stroke="#9c7f5c" stroke-width="1"/><path d="M45,30 V46 M55,24 V46 M65,30 V46" stroke="#d8cbb8" stroke-width="1"/><rect x="36" y="44" width="38" height="5" fill="#8a5a2e"/><circle cx="44" cy="52" r="5" fill="none" stroke="#4a2b18" stroke-width="2"/><circle cx="66" cy="52" r="5" fill="none" stroke="#4a2b18" stroke-width="2"/><path d="M44,47 v10 M39,52 h10 M66,47 v10 M61,52 h10" stroke="#4a2b18" stroke-width=".8"/><path d="M18,42 q2,-7 8,-7 h4 q3,-5 6,-3 l-1,4 q-1,3 -4,4 v8 h-2 v-6 h-7 v6 h-2Z" fill="#6b4226"/><path d="M36,47 L31,40" stroke="#4a2b18" stroke-width="1"/><rect x="76" y="36" width="4" height="12" rx="2" fill="#2e6f40"/><circle cx="78" cy="33" r="2.5" fill="#c68a5a"/><polygon points="49,44 52,38 55,44" fill="${g}" stroke="${o}" stroke-width="1"/>`,
-    palacio: (g, o) => `<rect width="100" height="64" fill="#cfe3ef"/><circle cx="16" cy="12" r="5" fill="#fffbe6"/><path d="M-4,50 H104 V64 H-4Z" fill="#6f9a5a"/><path d="M44,64 L48,50 H52 L56,64Z" fill="#e8dcc0"/><rect x="8" y="28" width="84" height="22" fill="#e8dcc4"/><rect x="34" y="20" width="32" height="30" fill="#efe5d1"/><path d="M6,28 L14,20 H34 V28Z M66,28 V20 H86 L94,28Z" fill="#5d6f80"/><path d="M32,20 L50,10 L68,20Z" fill="#5d6f80"/><path d="M42,10 Q50,-2 58,10Z" fill="#7d8f9d"/><rect x="49" y="0" width="2" height="5" fill="${o}"/><circle cx="50" cy="0" r="2" fill="${g}" stroke="${o}" stroke-width=".8"/><rect x="4" y="22" width="8" height="28" fill="#dcceb2"/><path d="M3,22 L8,12 L13,22Z" fill="#5d6f80"/><rect x="88" y="22" width="8" height="28" fill="#dcceb2"/><path d="M87,22 L92,12 L97,22Z" fill="#5d6f80"/><g fill="#4f6577">${[12, 18, 24, 72, 78, 84].map((x) => `<rect x="${x}" y="32" width="3" height="5" rx="1"/><rect x="${x}" y="41" width="3" height="5" rx="1"/>`).join("")}${[38, 44, 53, 59].map((x) => `<rect x="${x}" y="25" width="3" height="6" rx="1.5"/><rect x="${x}" y="35" width="3" height="6" rx="1.5"/>`).join("")}</g><path d="M46,50 V43 Q50,38 54,43 V50Z" fill="#6b4a32"/><g fill="#3f7a4a">${[2, 14, 26, 70, 82, 94].map((x) => `<circle cx="${x}" cy="52" r="3.5"/>`).join("")}</g>`,
-  };
-  const escena = (c) => (c.l === 0 ? ESCENA.mina : c.l === 1 ? (c.id % 2 ? ESCENA.caravana : ESCENA.taller) : ESCENA.palacio)(COL[c.b], OSC[c.b]);
+  /* Grabados de fondo (marca de agua en tinta suave, 60×80). I: picos de mina; II: engranaje del gremio; III: torre coronada */
+  const engranaje = (() => {
+    const cx = 30, cy = 44, R = 17, r = 13, n = 10, pts = [];
+    for (let i = 0; i < n; i++) {
+      const a0 = (i / n) * Math.PI * 2, d = Math.PI / n;
+      [[a0 - d * 0.55, r], [a0 - d * 0.35, R], [a0 + d * 0.35, R], [a0 + d * 0.55, r]].forEach(([a, rr]) => pts.push((cx + rr * Math.cos(a)).toFixed(1) + "," + (cy + rr * Math.sin(a)).toFixed(1)));
+    }
+    return `<polygon points="${pts.join(" ")}"/><circle cx="30" cy="44" r="7"/><circle cx="30" cy="44" r="2.5"/>${[0, 1, 2, 3, 4, 5].map((i) => { const a = (i / 6) * Math.PI * 2; return `<path d="M${(30 + 7 * Math.cos(a)).toFixed(1)},${(44 + 7 * Math.sin(a)).toFixed(1)} L${(30 + 11.5 * Math.cos(a)).toFixed(1)},${(44 + 11.5 * Math.sin(a)).toFixed(1)}"/>`; }).join("")}`;
+  })();
+  const MARCA = [
+    // I · picos cruzados sobre las montañas de la mina
+    `<path d="M2,70 L16,50 L24,58 L36,40 L48,56 L58,48"/><path d="M14,53 l3,3 M35,43 l2,4 m3,-1 l-2,3" stroke-width="1"/><path d="M6,72 H54" stroke-dasharray="2 3"/>
+     <g stroke-width="2.4"><path d="M14,66 L44,26"/><path d="M46,66 L16,26"/></g>
+     <path d="M34,22 Q46,20 54,32 Q46,26 40,28Z"/><path d="M26,22 Q14,20 6,32 Q14,26 20,28Z"/>`,
+    // II · engranaje del gremio con martillo y cincel
+    `${engranaje}<path d="M10,14 L20,24 M8,16 l4,-4 l3,3 l-4,4Z"/><path d="M50,14 L40,24 M48,12 l4,4"/><path d="M14,70 H46 M18,74 H42" stroke-dasharray="1.5 2.5"/>`,
+    // III · torre almenada con corona
+    `<path d="M18,74 V36 H42 V74"/><path d="M16,36 V28 H21 V32 H26 V28 H34 V32 H39 V28 H44 V36"/><path d="M27,74 V62 Q30,57 33,62 V74"/><path d="M28,46 V40 Q30,37 32,40 V46Z"/><path d="M18,52 H42 M18,60 H27 M33,60 H42" stroke-width="1" stroke-dasharray="2 2"/>
+     <path d="M20,22 L22,10 L26,16 L30,6 L34,16 L38,10 L40,22Z"/><circle cx="30" cy="6" r="1.6"/><circle cx="22" cy="10" r="1.2"/><circle cx="38" cy="10" r="1.2"/><path d="M8,74 H52"/>`,
+  ];
   /* Emblemas de los clientes VIP (baldosas de piedra con marco dorado) */
   const EMBLEMA = [
     `<path d="M4 17 5 7.5l4.5 4.5L12 5l2.5 7L19 7.5l1 9.5z" fill="#e6b84a" stroke="#7a5a1e" stroke-width="1.1" stroke-linejoin="round"/><rect x="4" y="17" width="16" height="3" rx=".8" fill="#c9962f" stroke="#7a5a1e" stroke-width="1.1"/><circle cx="12" cy="14" r="1.4" fill="#c8283c"/><circle cx="8" cy="15" r="1" fill="#2563c9"/><circle cx="16" cy="15" r="1" fill="#1f9a5c"/>`,
@@ -54,14 +66,14 @@
 
   App.util.css("gemas", `
 .mg{display:flex;flex-direction:column;gap:4px;width:100%}
-.mg-vip{display:flex;gap:4px;justify-content:center}
-.mg-v{display:flex;gap:3px;align-items:center;padding:3px 7px 3px 4px;border-radius:9px;font-weight:800;font-size:.85rem;color:var(--tinta);
+.mg-vip{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+.mg-v{display:flex;gap:3px;align-items:center;padding:3px 6px 3px 3px;border-radius:9px;font-weight:800;font-size:.85rem;min-width:0;color:var(--tinta);
   background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.5),transparent 40%),radial-gradient(circle at 80% 80%,rgba(140,110,70,.18),transparent 45%),linear-gradient(160deg,#f5ead2,#e2d0a8);
   box-shadow:inset 0 0 0 1.5px #b8902f,inset 0 0 0 3px #f8efd9,inset 0 0 0 4px #c9a24a,0 3px 0 #9c7f5c,0 5px 6px rgba(42,29,21,.2)}
-.mg-v .av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 40% 35%,#fffaf0,#ead9b4);box-shadow:inset 0 0 0 1.5px #b8902f}
-.mg-v .av svg{width:21px;height:21px}
-.mg-v .tr{font-family:var(--titulo);font-weight:800;color:#6e4a0e;margin:0 2px}
-.mg-v .r{min-width:18px;height:19px;border-radius:4px;font-size:.78rem;display:inline-flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.mg-v .av{width:24px;height:24px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 40% 35%,#fffaf0,#ead9b4);box-shadow:inset 0 0 0 1.5px #b8902f}
+.mg-v .av svg{width:18px;height:18px}
+.mg-v .tr{font-family:var(--titulo);font-weight:800;color:#6e4a0e;margin:0 1px}
+.mg-v .r{min-width:17px;height:19px;border-radius:4px;font-size:.78rem;display:inline-flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
 .mg-fila{display:flex;gap:5px;align-items:stretch}
 .mg-mazo{flex:none;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;
   background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.18),transparent 60%),linear-gradient(160deg,var(--n1),var(--n2));
@@ -69,18 +81,19 @@
 .mg-mazo b{font-family:var(--titulo);font-size:1.45rem;line-height:1;color:#f8e3a0;letter-spacing:.02em;text-shadow:0 1px 0 rgba(0,0,0,.5)}
 .mg-mazo small{font-size:.7rem;font-weight:800;color:#fff;background:rgba(0,0,0,.4);border-radius:8px;padding:0 6px}
 .mg-mazo.vacio{opacity:.4}
-.mg-c{border:0;padding:3px;border-radius:9px;background:var(--marfil);display:flex;flex-direction:column;overflow:hidden;position:relative;cursor:pointer;font:inherit;color:var(--tinta);flex:none;
-  box-shadow:inset 0 0 0 1px var(--marco),0 3px 0 #b89f82,0 6px 8px rgba(42,29,21,.18);transition:transform .15s}
-.mg-c .cab{flex:none;height:22px;border-radius:6px 6px 0 0;display:flex;justify-content:space-between;align-items:center;padding:0 3px 0 6px;
-  background:linear-gradient(180deg,var(--n1),var(--n2));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1.5px 0 rgba(0,0,0,.25)}
-.mg-c .cab .p{font-family:var(--titulo);font-weight:800;font-size:1.2rem;line-height:1;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.5)}
-.mg-c .cab .gm svg{width:19px;height:19px;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))}
-.mg-c .art{flex:1;min-height:0;position:relative;border-radius:0 0 6px 6px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
-.mg-c .art svg{width:100%;height:100%;display:block}
-.mg-c .cost{position:absolute;left:4px;bottom:4px;top:3px;display:flex;flex-direction:column-reverse;flex-wrap:wrap;align-content:flex-start;gap:2px}
-.mg-c .cost b{width:18px;height:18px;border-radius:50%;font-size:.75rem;font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.55)}
+.mg-c{border:0;padding:0;border-radius:8px;display:block;overflow:hidden;position:relative;cursor:pointer;font:inherit;color:var(--tinta);flex:none;
+  background:radial-gradient(ellipse at 28% 18%,rgba(255,255,255,.6),transparent 55%),radial-gradient(ellipse at 85% 95%,rgba(170,130,75,.2),transparent 60%),
+    repeating-linear-gradient(115deg,rgba(120,90,50,.04) 0 1px,transparent 1px 4px),repeating-linear-gradient(25deg,rgba(120,90,50,.025) 0 1px,transparent 1px 6px),linear-gradient(170deg,#fcf7ec,#efe3c9);
+  box-shadow:inset 0 0 0 1px #c9b28a,inset 0 0 0 3px #fbf5e8,inset 0 0 0 4px color-mix(in srgb,var(--n1) 60%,transparent),0 3px 0 #b89f82,0 6px 8px rgba(42,29,21,.18);transition:transform .15s}
+.mg-c .marca{position:absolute;left:14%;right:4%;top:calc(var(--bh) + 4px);bottom:5px;width:82%;height:calc(100% - var(--bh) - 9px);fill:none;stroke:var(--n2);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.2;pointer-events:none}
+.mg-c .cab{position:absolute;left:4px;right:4px;top:4px;height:var(--bh);border-radius:5px 5px 3px 3px;display:flex;justify-content:space-between;align-items:center;padding:0 3px 0 5px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--n1) 30%,rgba(255,255,255,.35)),color-mix(in srgb,var(--n1) 12%,transparent));box-shadow:inset 0 -1.5px 0 color-mix(in srgb,var(--n2) 40%,transparent)}
+.mg-c .cab .p{font-family:var(--titulo);font-weight:800;font-size:calc(var(--bh) * 1.08);line-height:1;color:var(--n2);text-shadow:0 1px 0 rgba(255,255,255,.8)}
+.mg-c .cab .gm svg{width:calc(var(--bh) - 2px);height:calc(var(--bh) - 2px);display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.mg-c .cost{position:absolute;left:5px;bottom:5px;display:flex;flex-direction:column;gap:2px}
+.mg-c .cost b{width:var(--cs);height:var(--cs);border-radius:50%;font-size:calc(var(--cs) * .64);font-style:normal;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;border:1.5px solid #fff;box-shadow:0 1px 2px rgba(42,29,21,.5)}
 .mg-c.vacio{background:rgba(250,246,240,.25);box-shadow:inset 0 0 0 2px rgba(90,53,32,.25);pointer-events:none}
-.mg-c.puedo{box-shadow:inset 0 0 0 1px var(--marco),0 0 0 3px #f2c94c,0 0 12px 2px rgba(242,201,76,.85),0 3px 0 #b89f82;transform:translateY(-2px)}
+.mg-c.puedo{box-shadow:inset 0 0 0 1px #c9b28a,inset 0 0 0 3px #fbf5e8,inset 0 0 0 4px color-mix(in srgb,var(--n1) 60%,transparent),0 0 0 3px #f2c94c,0 0 12px 2px rgba(242,201,76,.85),0 3px 0 #b89f82;transform:translateY(-2px)}
 .mg-chip{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;flex:none;position:relative;
   background:repeating-conic-gradient(from 11deg,var(--c) 0 26deg,var(--s) 26deg 36deg);
   box-shadow:0 1.5px 0 var(--o),0 3px 0 var(--o),0 4.5px 0 color-mix(in srgb,var(--o) 80%,#000),0 6px 4px rgba(0,0,0,.4),inset 0 0 0 1.5px rgba(0,0,0,.25)}
@@ -88,22 +101,22 @@
   box-shadow:inset 0 0 0 1.5px var(--o),0 0 0 1.5px rgba(255,255,255,.35)}
 .mg-chip::after{content:"";position:absolute;inset:22%;border-radius:50%;border:1px dashed var(--s);opacity:.7}
 .mg-chip svg{position:relative;z-index:1;width:52%;height:52%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))}
-.mg-banco{display:flex;gap:2px;justify-content:space-between;border-radius:14px;padding:8px 6px 4px;border:4px solid #6b4226;
+.mg-banco{display:flex;gap:2px;justify-content:space-between;border-radius:14px;padding:7px 6px 5px;border:4px solid #6b4226;
   background:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 3px,transparent 3px 9px,rgba(0,0,0,.06) 9px 10px,transparent 10px 16px),linear-gradient(180deg,#4d2e19,#5e3a21 40%,#6a4326);
   box-shadow:inset 0 5px 9px rgba(0,0,0,.6),inset 0 -1px 0 rgba(255,214,160,.2),0 0 0 1px #3a2213,0 4px 0 1px #3a2213,0 7px 10px rgba(42,29,21,.3)}
-.mg-g{flex:1;border:0;border-radius:12px;padding:2px 0;font:inherit;display:flex;flex-direction:column;align-items:center;gap:5px;background:transparent;cursor:pointer;min-width:0;position:relative}
+.mg-g{flex:1;border:0;border-radius:12px;padding:2px 0 4px;font:inherit;display:flex;flex-direction:column;align-items:center;gap:0;background:transparent;cursor:pointer;min-width:0;position:relative}
 .mg-g .mg-chip{width:40px;height:40px}
-.mg-g small{font-size:.8rem;font-weight:800;color:#f6ead6;line-height:1}
+.mg-g small{position:absolute;right:calc(50% - 26px);bottom:-1px;z-index:2;min-width:19px;height:19px;padding:0 5px;border-radius:999px;font-size:.78rem;font-weight:800;line-height:19px;text-align:center;color:#fff;background:#2a1d15;box-shadow:0 0 0 1.5px #f6ead6}
 .mg-g .mas{position:absolute;top:-6px;right:0;z-index:2;background:var(--terracota);color:#fff;border-radius:999px;font-size:.72rem;font-weight:800;padding:0 6px;box-shadow:0 2px 0 var(--terracota-o)}
 .mg-g.sel .mg-chip{transform:translateY(-5px);box-shadow:0 0 0 3px #f2c94c,0 1.5px 0 var(--o),0 3px 0 var(--o),0 9px 6px rgba(0,0,0,.45)}
 .mg-yo{background:var(--marfil);border-radius:14px;padding:5px 7px 7px;display:flex;flex-direction:column;gap:4px;box-shadow:inset 0 0 0 4px var(--marfil),inset 0 0 0 5.5px var(--marco),0 4px 0 #b89f82}
-.mg-yo .cab{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:.85rem;padding:0 3px}
-.mg-yo .cab .pt{background:var(--carbon);color:#fff;border-radius:999px;padding:1px 10px;font-size:.82rem}
+.mg-yo .cab{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:800;font-size:.85rem;padding:0 3px}
+.mg-yo .cab .pt{white-space:nowrap;flex:none;background:var(--carbon);color:#fff;border-radius:999px;padding:1px 10px;font-size:.82rem}
 .mg-mias{display:flex;gap:4px;justify-content:space-between}
-.mg-mi{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;position:relative;padding:5px 0 3px;border-radius:9px;background:linear-gradient(180deg,#eadbc0,#f3e8d4);box-shadow:inset 0 2px 3px rgba(90,53,32,.25)}
+.mg-mi{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;position:relative;padding:4px 0;border-radius:9px;background:linear-gradient(180deg,#eadbc0,#f3e8d4);box-shadow:inset 0 2px 3px rgba(90,53,32,.25)}
 .mg-mi .mg-chip{width:30px;height:30px}
 .mg-mi .n{position:absolute;top:-4px;right:-1px;background:var(--carbon);color:#fff;border-radius:999px;font-size:.72rem;font-weight:800;min-width:18px;text-align:center;padding:0 4px}
-.mg-mi .d{font-size:.62rem;font-weight:800;border-radius:6px;padding:0 4px;margin-top:3px;line-height:1.35}
+.mg-mi .d{position:absolute;left:-1px;bottom:-4px;font-size:.66rem;font-weight:800;border-radius:6px;padding:0 4px;line-height:1.4;box-shadow:0 0 0 1.5px #faf6f0}
 .mg-mi.cero .mg-chip{opacity:.75;filter:grayscale(.25)}
 .mg-res{display:flex;gap:6px}
 .mg-riv{font-size:.72rem;font-weight:800;color:var(--carbon);display:flex;gap:5px;align-items:center;flex-wrap:wrap;background:var(--marfil);border-radius:10px;padding:2px 8px;box-shadow:inset 0 0 0 1px var(--marco)}
@@ -111,12 +124,16 @@
 .mg-riv .mini .mg-chip{width:15px;height:15px;box-shadow:0 1px 0 var(--o)}
 .mg-riv .mini .mg-chip::after{display:none}
 .mg-riv .mini u{text-decoration:none;font-size:.7rem;border-radius:4px;padding:0 4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
-.mg-acc{display:flex;gap:8px}
-.mg-acc .btn{min-height:40px;margin:0;font-size:.95rem}
-.mg-info{font-weight:800;color:var(--tinta);text-align:center;font-size:.82rem;min-height:1.1em}
-.mg-info:empty{display:none}
-.mg-pie{display:flex;justify-content:center;margin-top:2px}
-.mg-pie .btn.mini{min-height:36px;margin:0;padding:5px 16px}
+.mg-acc{display:flex;gap:6px;flex:1;min-width:0}
+.mg-acc .btn{min-height:34px;margin:0;font-size:.92rem;padding:4px 10px}
+.mg-info{color:var(--terracota-o,#8a3a1e);font-size:.8rem;line-height:1.15;min-width:0}
+.mg-c.mini .marca{display:none}
+.mg-c.mini .cab{right:auto;width:calc(100% - 8px)}
+.mg-c.mini .cost{flex-direction:row}
+.mg-pie{display:flex;gap:6px;align-items:flex-end;margin-top:2px}
+.mg-rivs{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.mg-rivs .mg-riv{min-height:28px}
+.mg-pie .btn.mini{min-height:32px;margin:0 0 0 auto;padding:4px 12px;flex:none;font-size:.88rem}
 @media (max-height:700px){.mg-chip{width:28px;height:28px}.mg-g .mg-chip{width:34px;height:34px}.mg-mi .mg-chip{width:26px;height:26px}.mg-g{gap:4px}}
 `);
 
@@ -164,9 +181,10 @@
     preparar() { return { seed: Math.floor(Math.random() * 1e9) }; },
     iniciar(ctx) {
       const NP = ctx.jugadores.length;
-      let sel = [], ajuste = { h: 0, px: 0 };
+      let sel = [], ajuste = { h: 0, otros: 0, n: 0 };
       return App.turnos(ctx, {
         fichaJugador: true,
+        marcadorFino: true,
         retardo: 1100,
         textoTurno: () => "Tu turno: coge, reserva o compra",
         puntos: (e) => e.pj.map((p) => p.pts),
@@ -233,18 +251,25 @@
         pintar(el, e, api) {
           const yo = api.yo, P = e.pj[yo], miTurno = api.miTurno;
           if (!miTurno) sel = [];
-          const W = Math.min(el.clientWidth || 360, 460), dw = Math.round(W * 0.14), cw = Math.floor((W - dw - 20) / 4);
-          const resta = 40 + 62 + 112 + 30 * (e.np - 1) + (P.res.length ? 60 : 0) + 150;
+          const W = Math.min(el.clientWidth || 360, 460), dw = Math.round(W * 0.13), cw = Math.floor((W - dw - 20) / 4);
+          const resta = 250 + 26 * (e.np - 1) + (P.res.length ? 84 : 0) + (sel.length || total(P) >= MAXG ? 46 : 0);
           const top = el.getBoundingClientRect().top;
-          if (ajuste.h !== window.innerHeight) ajuste = { h: window.innerHeight, px: 0 };
-          const ch = Math.max(62, Math.min(Math.round(cw * 1.32), Math.floor((window.innerHeight - top - resta) / 3) - 5 - ajuste.px));
+          if (ajuste.h !== window.innerHeight) ajuste = { h: window.innerHeight, otros: 0, n: 0 };
+          const pie = parseFloat(getComputedStyle(document.getElementById("app") || document.body).paddingBottom) || 10;
+          // alto de las cartas: todo lo que sobra de pantalla, repartido entre las 3 filas (con proporción de naipe como tope)
+          const ch = Math.max(66, Math.min(Math.round(cw * 1.4), Math.floor((window.innerHeight - top - pie - (ajuste.otros || resta)) / 3)));
           const costes = (c) => c.c.map((n, k) => (n ? cosa(k, n) : "")).join("");
-          const tarjeta = (c, l, i, tipo, w, h) => {
+          const tarjeta = (c, l, i, tipo, w, h, mini) => {
             if (!c) return `<div class="mg-c vacio" style="width:${w}px;height:${h}px"></div>`;
             const pg = pago(P, c), ok = miTurno && pg;
-            return `<button class="mg-c ${ok ? "puedo" : miTurno ? "nopuedo" : ""}" data-t="${tipo}" data-l="${l}" data-i="${i}" style="width:${w}px;height:${h}px;--n1:${NIVEL[c.l][0]};--n2:${NIVEL[c.l][1]}" aria-label="Taller de ${NOM[c.b]}, nivel ${c.l + 1}${c.pt ? ", " + c.pt + " puntos" : ""}">
+            // banda de arriba y costes en columna: el tamaño de los círculos sale del alto que queda (caben hasta 4)
+            // (las reservadas van en miniatura apaisada: costes en fila)
+            const bh = mini ? 17 : Math.max(16, Math.min(26, Math.round(h * 0.24))), nc = Math.max(3, c.c.filter(Boolean).length);
+            const cs = mini ? 16 : Math.max(12, Math.min(20, Math.floor((h - bh - 4 - 4 - 5 - (nc - 1) * 2) / nc)));
+            return `<button class="mg-c ${mini ? "mini" : ""} ${ok ? "puedo" : miTurno ? "nopuedo" : ""}" data-t="${tipo}" data-l="${l}" data-i="${i}" style="width:${w}px;height:${h}px;--n1:${NIVEL[c.l][0]};--n2:${NIVEL[c.l][1]};--bh:${bh}px;--cs:${cs}px" aria-label="Taller de ${NOM[c.b]}, nivel ${c.l + 1}${c.pt ? ", " + c.pt + " puntos" : ""}">
+              <svg class="marca" viewBox="0 0 60 80" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${MARCA[c.l]}</svg>
               <span class="cab"><span class="p">${c.pt || ""}</span><span class="gm">${gemaSVG(c.b)}</span></span>
-              <span class="art"><svg viewBox="0 0 100 64" preserveAspectRatio="xMidYMid slice">${escena(c)}</svg><span class="cost">${costes(c)}</span></span></button>`;
+              <span class="cost">${costes(c)}</span></button>`;
           };
           const vip = e.nobles.map((rq, i) => `<div class="mg-v" role="img" aria-label="Cliente VIP: 3 puntos si tienes ${rq.map((n, k) => (n ? n + " de " + NOM[k] : "")).filter(Boolean).join(", ")}"><span class="av"><svg viewBox="0 0 24 24" aria-hidden="true">${EMBLEMA[i % EMBLEMA.length]}</svg></span><span class="tr">3</span>${rq.map((n, k) => (n ? `<span class="r" style="background:${COL[k]};color:${TXT(k)}">${n}</span>` : "")).join("")}</div>`).join("");
           const filas = [2, 1, 0].map((l) => `<div class="mg-fila"><div class="mg-mazo l${l} ${e.mazos[l].length ? "" : "vacio"}" style="width:${dw}px;height:${ch}px;--n1:${NIVEL[l][0]};--n2:${NIVEL[l][1]}" role="img" aria-label="Mazo de nivel ${l + 1}: quedan ${e.mazos[l].length}"><b aria-hidden="true">${"I".repeat(l + 1)}</b><small aria-hidden="true">${e.mazos[l].length}</small></div>${e.mesa[l].map((c, i) => tarjeta(c, l, i, "c", cw, ch)).join("")}</div>`).join("");
@@ -254,21 +279,23 @@
           const mini = (p) => `${p.gem.map((n, k) => (n ? `<span class="mini">${chip(k)}<u>${n}</u></span>` : "")).join("")}${p.com ? `<span class="mini">${chip(5)}<u>${p.com}</u></span>` : ""}${p.bonos.map((n, k) => (n ? `<span class="mini"><u style="background:${COL[k]};color:${TXT(k)}">${n}</u></span>` : "")).join("")}`;
           const rivales = e.pj.map((p, s) => (s === yo ? "" : `<div class="mg-riv"><b>${api.esc(api.nombre(s))}</b> ⭐${p.pts} ${mini(p)}${p.res.length ? `<span>📌${p.res.length}</span>` : ""}</div>`)).join("");
           const valido = validar(e, sel);
-          const mias = `<div class="mg-mias">${[0, 1, 2, 3, 4].map((k) => `<div class="mg-mi ${P.gem[k] ? "" : "cero"}">${chip(k)}<span class="n">${P.gem[k]}</span>${P.bonos[k] ? `<span class="d" style="background:${COL[k]};color:${TXT(k)}">−${P.bonos[k]} desc.</span>` : `<span class="d" style="opacity:0">·</span>`}</div>`).join("")}
-            <div class="mg-mi ${P.com ? "" : "cero"}">${chip(5)}<span class="n">${P.com}</span><span class="d" style="opacity:0">·</span></div></div>`;
-          const mio = `<div class="mg-yo"><div class="cab"><span>Tus gemas (${total(P)}/${MAXG}) y descuentos</span><span class="pt">⭐ ${P.pts} pts</span></div>${mias}
-            ${P.res.length ? `<div class="mg-res">${P.res.map((c, i) => tarjeta(c, 0, i, "cr", Math.min(cw, 62), 56)).join("")}</div>` : ""}</div>`;
+          const mias = `<div class="mg-mias">${[0, 1, 2, 3, 4].map((k) => `<div class="mg-mi ${P.gem[k] ? "" : "cero"}">${chip(k)}<span class="n">${P.gem[k]}</span>${P.bonos[k] ? `<span class="d" style="background:${COL[k]};color:${TXT(k)}" title="Descuento permanente">−${P.bonos[k]}</span>` : ""}</div>`).join("")}
+            <div class="mg-mi ${P.com ? "" : "cero"}">${chip(5)}<span class="n">${P.com}</span></div></div>`;
+          const aviso = sel.length ? (valido === true ? `Coger: ${sel.map((k) => NOM[k]).join(", ")}` : valido) : e.ultima ? "¡Última ronda! Alguien ha llegado a 15" : "";
+          const mio = `<div class="mg-yo"><div class="cab">${aviso ? `<span class="mg-info" role="status">${aviso}</span>` : `<span>Tus gemas (${total(P)}/${MAXG}) y descuentos</span>`}<span class="pt">⭐ ${P.pts} pts</span></div>${mias}
+            ${P.res.length ? `<div class="mg-res">${P.res.map((c, i) => tarjeta(c, 0, i, "cr", Math.floor((W - 30) / 3), 44, true)).join("")}</div>` : ""}</div>`;
           el.innerHTML = `<div class="mg"><div class="mg-vip">${vip}</div>${filas}${banco}
-            <div class="mg-info">${sel.length ? (valido === true ? `Coger: ${sel.map((k) => NOM[k]).join(", ")}` : valido) : e.ultima ? "¡Última ronda! Alguien ha llegado a 15" : ""}</div>
-            ${miTurno && total(P) >= MAXG && !sel.length ? `<div class="mg-acc"><button class="btn mostaza crece" id="mg-pasa">Tienes 10 gemas: pasar turno</button></div>` : ""}
-            ${sel.length && miTurno ? `<div class="mg-acc"><button class="btn crece" id="mg-no">Cancelar</button><button class="btn tomate crece" id="mg-si" ${valido === true ? "" : "disabled"}>Coger gemas</button></div>` : ""}
-            ${mio}${rivales}
-            ${e.final ? "" : `<div class="mg-pie"><button class="btn mini" id="mg-rinde">${Iconos.ui("flag", "ic-s")} Rendirse</button></div>`}</div>`;
+            ${mio}<div class="mg-pie">${
+              sel.length && miTurno ? `<div class="mg-acc"><button class="btn crece" id="mg-no">Cancelar</button><button class="btn tomate crece" id="mg-si" ${valido === true ? "" : "disabled"}>Coger</button></div>`
+              : miTurno && total(P) >= MAXG ? `<div class="mg-acc"><button class="btn mostaza crece" id="mg-pasa">Tienes 10: pasar turno</button></div>`
+              : `<div class="mg-rivs">${rivales}</div>`}${e.final ? "" : `<button class="btn mini" id="mg-rinde">${Iconos.ui("flag", "ic-s")} Rendirse</button>`}</div></div>`;
           const rinde = el.querySelector("#mg-rinde");
           if (rinde) rinde.onclick = () => App.rendirse && App.rendirse();
-          // si aun así no cabe (móviles bajitos, letra grande…), achica las cartas y vuelve a pintar
-          const sobra = document.documentElement.scrollHeight - window.innerHeight;
-          if (sobra > 0 && ch > 62 && ajuste.px < 60) { ajuste.px += Math.ceil(sobra / 3) + 1; return api.refrescar(); }
+          // mide lo que ocupa todo menos las cartas y, si no cuadra, vuelve a pintar con la medida real (como mucho 2 veces seguidas)
+          const otros = Math.ceil(el.querySelector(".mg").getBoundingClientRect().height) - 3 * ch;
+          const ideal = Math.max(66, Math.min(Math.round(cw * 1.4), Math.floor((window.innerHeight - top - pie - otros) / 3)));
+          if (ideal !== ch && ajuste.n < 2) { ajuste.otros = otros; ajuste.n++; return api.refrescar(); }
+          ajuste.n = 0;
           el.querySelectorAll(".mg-g[data-g]").forEach((b) => (b.onclick = () => {
             if (!miTurno) return api.aviso("Espera tu turno");
             const k = +b.dataset.g, n = sel.filter((x) => x === k).length;
@@ -308,7 +335,7 @@
         if (s.length === 3) return true;
         const quedan = [0, 1, 2, 3, 4].filter((c) => e.banco[c] > 0 && !s.includes(c)).length;
         if (!quedan) return true;
-        return s.length === 1 ? "Elige hasta 3 colores distintos (o toca otra vez para 2 iguales)" : "Elige un color más (3 distintos)";
+        return s.length === 1 ? "Elige 2 más, o repite para 2 iguales" : "Elige un color más (3 distintos)";
       }
     },
   });
