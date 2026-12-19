@@ -11,6 +11,7 @@
      fin(e)                 -> null o {ganador: 0|1|-1 (empate), texto}
      fichas: ["🔴","🟡"]    -> cómo se ve cada jugador (0 = el que empieza)
      puntos(e)              -> opcional, [p0, p1] para el marcador de la partida
+     marcadorFino: true     -> opcional, marcador en una sola barra delgada (deja sitio al tablero)
    })
    ============================================================ */
 (function () {
@@ -22,6 +23,16 @@
 .t-jug .f{font-size:1.4rem;line-height:1;flex:none;display:flex}
 .t-jug .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;font-size:.95rem}
 .t-jug .p{font-size:1.3rem}
+.t-jug.fino{gap:0;margin-bottom:2px;background:var(--marfil,#faf6f0);border-radius:999px;padding:2px;box-shadow:inset 0 0 0 1.5px var(--marco,#d9c7ae),0 3px 0 var(--canto,#b89f82)}
+.t-jug.fino>div{background:transparent;border-radius:999px;padding:2px 10px 2px 4px;gap:6px;min-height:26px;box-shadow:none;transform:none}
+.t-jug.fino>div+div{position:relative}
+.t-jug.fino>div+div::before{content:"";position:absolute;left:0;top:5px;bottom:5px;width:1.5px;background:var(--marco,#d9c7ae)}
+.t-jug.fino>div.activo{background:color-mix(in srgb,var(--tapete,#2f6b46) 16%,#fff);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--tapete,#2f6b46) 55%,transparent)}
+.t-jug.fino>div.activo::before{display:none}
+.t-jug.fino>div.activo+div::before{display:none}
+.t-jug.fino .f{font-size:.95rem}
+.t-jug.fino .n{font-size:.85rem}
+.t-jug.fino .p{font-size:1rem;font-family:var(--titulo,inherit)}
 .t-zona{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:0}
 .t-pie{display:flex;justify-content:center;margin-top:10px}
 .t-pie .btn{background:rgba(255,255,255,.6);box-shadow:none;min-height:38px;font-size:.88rem;padding:6px 14px}
@@ -113,7 +124,7 @@
       const turnoTxt = S.fin ? "Partida terminada" : S.e.turno === yo ? (cfg.textoTurno ? cfg.textoTurno(S.e, true) : "Te toca") : `Le toca a ${esc(nombres[S.e.turno])}`;
       ctx.el.innerHTML = `
         <div class="turno ${!S.fin && S.e.turno === yo ? "mio" : "suyo"}">${!S.fin && S.e.turno === yo ? Iconos.ui("mano", "ic-s") + " " : Iconos.ui("reloj", "ic-s") + " "}${turnoTxt}</div>
-        <div class="t-jug">${nombres.map((_, i) => `<div class="${t === i ? "activo" : ""}"><span class="f">${fichas[i]}</span><span class="n">${esc(nombres[i])}</span>${pts ? `<span class="p">${pts[i]}</span>` : ""}</div>`).join("")}</div>
+        <div class="t-jug${cfg.marcadorFino ? " fino" : ""}">${nombres.map((_, i) => `<div class="${t === i ? "activo" : ""}"><span class="f">${fichas[i]}</span><span class="n">${esc(nombres[i])}</span>${pts ? `<span class="p">${pts[i]}</span>` : ""}</div>`).join("")}</div>
         <div class="t-zona" id="t-zona"></div>
         ${S.fin ? `<div class="t-fin"><div class="tarjeta col" style="gap:8px">
           <div class="emoji-fin">${Iconos.ui(S.fin.gano === true ? "trofeo" : S.fin.gano === false ? "triste" : "apreton", "ic-fin")}</div>
