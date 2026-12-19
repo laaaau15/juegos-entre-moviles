@@ -359,6 +359,23 @@
       ],
     };
   });
+  /* ================= CHAPAS ================= */
+  D("chapas", () => {
+    const T = "#b5532f", A = "#2f4f7f", num = (n) => `<b style="font-size:.7em;color:#fbf7ef">${n}</b>`;
+    return {
+      fondo: h.rect(4, 4, 92, 92, "#2E6F40", "vdx-redondo") + h.rect(4, 49, 92, 0.8, "#f5efe0") + h.rect(36, 4, 28, 12, "#f5efe0", "vdx-porteria") + h.rect(36, 84, 28, 12, "#f5efe0", "vdx-porteria"),
+      css: ".vdx-porteria{opacity:.22}.vdx-redondo{border-radius:3%}",
+      pasos: [
+        { t: "Arrastra hacia atrás una <b>chapa tuya</b>, como un tirachinas. La flecha dorada marca la dirección.",
+          f: [{ c: h.ficha(40, 78, T, { w: 11, t: num(1) }), b: h.ficha(60, 42, "#fbf7ef", { w: 6 }), r: h.ficha(55, 58, A, { w: 11, t: num(2) }), _ms: 500 }, toca(40, 78, 500), { f: h.luz(40, 78, 17, { cl: "red" }), _ms: 100 }, vete(32, 90, 900), { l: h.luz(48, 60, 8), _ms: 500 }] },
+        { t: "Suelta: la chapa rueda, <b>choca y rebota</b> en el balón, las chapas y las paredes.",
+          f: [{ f: null, l: null, dedo: null, _ms: 200 }, mueve("c", 58, 50, 800), mueve("b", 70, 22, 900), mueve("c", 60, 46, 300)] },
+        { t: "Mete el balón en la portería de arriba. <b>Gana el primero en llegar a 3 goles.</b>",
+          f: [mueve("b", 50, 5, 700), { w: h.txt(50, 50, "¡Gol!", { cl: "bien grande" }), _ms: 1400 }] },
+      ],
+    };
+  });
+
   /* ================= 4 EN RAYA ================= */
   D("cuatro", () => {
     const g = h.rejilla(7, 6, 4, 14, 92, 78.9, "#fbf7ef", "vdx-hoyo");

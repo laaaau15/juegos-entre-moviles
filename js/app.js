@@ -311,6 +311,7 @@
       });
   }
 
+  let filtroMenu = LS.get("jm_filtro_menu", "todos");
   function irMenu() {
     App.rendirse = null;
     ayudaDe = null;
@@ -321,19 +322,55 @@
     const nj = 1 + (sala.solo ? 1 : presentes.length);
     const cabe = (j) => { const [a, b] = j.jugadores || [2, 2]; return sala.solo ? !!j.solo : nj >= a && nj <= b; };
     const rango = (j) => { const [a, b] = j.jugadores || [2, 2]; return a === b ? `Para ${a}` : `De ${a} a ${b}`; };
-    const CATS = { tablero: [UI("tablero", "ic-s"), "Tablero", ["cuatro", "cajas", "reversi", "damas", "ajedrez", "hex", "laberinto", "flota", "parchis", "palillos", "gemas"]], cartas: [UI("cartas", "ic-s"), "Cartas y dados", ["diezmil", "mentiroso", "colorines", "brisca", "cinquillo", "escoba", "klondike", "spider"]], fiesta: [UI("fiesta", "ic-s"), "Fiesta y palabras", ["quien", "colores", "termometro", "espia", "coco", "palabreo", "mosaico", "clave", "pagoda"]] };
+    const CATS = {
+      tablero: [UI("tablero", "ic-s"), "Tablero", ["cuatro", "cajas", "reversi", "damas", "ajedrez", "hex", "laberinto", "flota", "parchis", "palillos", "gemas"], "Tablero"],
+      cartas: [UI("cartas", "ic-s"), "Cartas y dados", ["diezmil", "mentiroso", "colorines", "brisca", "cinquillo", "escoba", "klondike", "spider"], "Cartas"],
+      puzles: [UI("puzle", "ic-s"), "Puzles", ["mosaico", "pagoda", "zorros"], "Puzles"],
+      palabras: [UI("letras", "ic-s"), "Palabras", ["palabreo", "clave", "palabrilla"], "Palabras"],
+      accion: [UI("mano", "ic-s"), "Minijuegos de acción", ["chapas"], "Acción"],
+      fiesta: [UI("fiesta", "ic-s"), "Fiesta y adivinanzas", ["quien", "colores", "termometro", "espia", "coco"], "Fiesta"],
+    };
     const catDe = (j) => Object.keys(CATS).find((k) => CATS[k][2].includes(j.id)) || "fiesta";
     const tile = (j) => `<button class="juego" data-j="${j.id}"><span class="ico">${ICO(j)}</span><b>${esc(j.nombre)}</b><small>${esc(j.desc)}</small><span class="ins">${sala.solo ? (j.sinRival ? UI("users", "ic-s") + " 1 jugador" : UI("bot", "ic-s") + " solo") : UI("users", "ic-s") + " " + (rango(j).replace("Para ", "").replace("De ", "").replace(" a ", "–"))}${j.solo && !sala.solo ? " · " + UI("bot", "ic-s") : ""}</span></button>`;
-    const bloques = Object.keys(CATS).map((k) => { const l = JUEGOS.filter(cabe).filter((j) => catDe(j) === k); return l.length ? `<div class="sub-menu">${CATS[k][0]} ${CATS[k][1]}</div><div class="juegos">${l.map(tile).join("")}</div>` : ""; }).join("");
+    const bloques = Object.keys(CATS).map((k) => { const l = JUEGOS.filter(cabe).filter((j) => catDe(j) === k); return l.length ? `<section class="cat-menu" data-cat="${k}"><div class="sub-menu">${CATS[k][0]} ${CATS[k][1]}</div><div class="juegos">${l.map(tile).join("")}</div></section>` : ""; }).join("");
+    // píldoras de filtro: solo las categorías que tienen algún juego en el catálogo
+    const conJuegos = Object.keys(CATS).filter((k) => JUEGOS.some((j) => catDe(j) === k));
+    if (filtroMenu !== "todos" && !conJuegos.includes(filtroMenu)) filtroMenu = "todos";
+    const pildora = (k, ico, txt) => `<button class="pildora" type="button" data-f="${k}" aria-pressed="${filtroMenu === k}">${ico}${esc(txt)}</button>`;
+    const pildoras = `<nav class="filtros" aria-label="Filtrar juegos por tipo">${pildora("todos", "", "Todos")}${conJuegos.map((k) => pildora(k, CATS[k][0], CATS[k][3])).join("")}</nav>`;
     pintar("menu", `${barra()}
       <h2 class="titulo-menu">¿A qué jugamos?</h2>
+      ${pildoras}
       ${sala.solo ? "" : `<button class="btn grande azul sorpresa" id="b-azar">${UI("dados", "ic-s")} ¡Sorpréndenos!</button>`}
       ${bloques}
-      ${JUEGOS.some((j) => !cabe(j)) ? `<div class="sub-menu">${sala.solo ? "Para jugar con alguien" : `Ahora sois ${nj}: estos piden otro número`}</div><div class="juegos">${JUEGOS.filter((j) => !cabe(j)).map((j) => `<div class="juego pronto"><span class="sello">${sala.solo ? "CON ALGUIEN" : rango(j).toUpperCase()}</span><span class="ico">${ICO(j)}</span><b>${esc(j.nombre)}</b></div>`).join("")}</div>` : ""}
+      ${JUEGOS.some((j) => !cabe(j)) ? `<section class="cat-menu" data-cat="otros"><div class="sub-menu">${sala.solo ? "Para jugar con alguien" : `Ahora sois ${nj}: estos piden otro número`}</div><div class="juegos">${JUEGOS.filter((j) => !cabe(j)).map((j) => `<div class="juego pronto" data-cat="${catDe(j)}"><span class="sello">${sala.solo ? "CON ALGUIEN" : rango(j).toUpperCase()}</span><span class="ico">${ICO(j)}</span><b>${esc(j.nombre)}</b></div>`).join("")}</div></section>` : ""}
+      <p class="centro lema nada-filtro" hidden>Ahora mismo no hay juegos de este tipo para ${sala.solo ? "jugar solo" : `${nj} jugadores`}.</p>
       ${sala.solo ? "" : `<p class="centro lema" style="font-size:.9rem;margin-top:12px">Lo que elijas empieza también en ${presentes.length > 1 ? "los otros móviles" : "el móvil de " + esc(sala.rival.nombre)}.</p>`}
-      ${PRONTO.length ? `<div class="sub-menu">Muy pronto</div><div class="juegos">${PRONTO.map(([i, n]) => `<div class="juego pronto"><span class="sello">PRONTO</span><span class="ico">${UI("reloj")}</span><b>${esc(n)}</b></div>`).join("")}</div>` : ""}`,
+      ${PRONTO.length ? `<section class="cat-menu" data-cat="pronto"><div class="sub-menu">Muy pronto</div><div class="juegos">${PRONTO.map(([i, n]) => `<div class="juego pronto"><span class="sello">PRONTO</span><span class="ico">${UI("reloj")}</span><b>${esc(n)}</b></div>`).join("")}</div></section>` : ""}`,
       (el) => {
         el.querySelectorAll("[data-j]").forEach((b) => (b.onclick = () => elegir(b.dataset.j)));
+        const filtrar = () => {
+          const f = filtroMenu, todos = f === "todos";
+          el.querySelectorAll(".pildora").forEach((p) => p.setAttribute("aria-pressed", p.dataset.f === f));
+          let visibles = 0;
+          el.querySelectorAll(".cat-menu").forEach((sec) => {
+            const c = sec.dataset.cat;
+            if (c === "otros") {
+              let n = 0;
+              sec.querySelectorAll(".juego[data-cat]").forEach((t) => { const v = todos || t.dataset.cat === f; t.hidden = !v; if (v) n++; });
+              sec.hidden = !n;
+            } else sec.hidden = !(todos || c === f);
+            if (!sec.hidden && c !== "otros" && c !== "pronto") visibles++;
+          });
+          el.querySelector(".nada-filtro").hidden = todos || visibles > 0;
+        };
+        el.querySelectorAll(".pildora").forEach((p) => (p.onclick = () => {
+          filtroMenu = p.dataset.f; LS.set("jm_filtro_menu", filtroMenu); filtrar();
+          p.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+        }));
+        filtrar();
+        const act = el.querySelector('.pildora[aria-pressed="true"]');
+        if (act && act.dataset.f !== "todos") { const nav = act.parentElement; nav.scrollLeft = act.offsetLeft - (nav.clientWidth - act.offsetWidth) / 2; }
         const z = el.querySelector("#b-azar");
         if (z) z.onclick = () => { const l = JUEGOS.filter(cabe); if (l.length) elegir(l[Math.floor(Math.random() * l.length)].id); };
       });
