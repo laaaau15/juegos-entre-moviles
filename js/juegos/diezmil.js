@@ -24,6 +24,7 @@
 .dz-d.rueda{animation:rueda .45s ease-out}
 @keyframes rueda{0%{transform:translateY(-40px) rotate(-200deg);opacity:0}70%{transform:rotate(12deg)}100%{transform:none;opacity:1}}
 .dz.bloq .dz-d{cursor:default}
+.dz.fallo .dz-d:not(.ap):not(.vacio){opacity:.55;filter:grayscale(.5)}
 .dz-msg{font-weight:800;text-align:center;color:var(--tinta);min-height:1.4em;margin:-2px 0}
 .dz-msg.mal{color:#fff;background:var(--terracota);border-radius:999px;padding:4px 16px}
 .dz-acc{width:100%;display:flex;flex-direction:column;gap:6px}
@@ -61,6 +62,7 @@
 
   /** Máquina: aparta lo que más rinde y se planta según los dados que le quedan */
   function botDiezmil(e, q, meta) {
+    if (e.fase === "fallo") return { a: "pasa" };
     if (e.fase === "tirar") return { a: "tira", d: Array.from({ length: e.n }, () => 1 + Math.floor(Math.random() * 6)) };
     const v = e.dados, n = v.length;
     let mejor = null;
@@ -91,7 +93,7 @@
       "En tu turno tiras 6 dados. Debes <b>apartar al menos un dado que puntúe</b>: cada <b>1</b> vale 100, cada <b>5</b> vale 50.",
       "Tres dados iguales valen su número × 100 (tres 1 valen 1.000). Cada dado extra del mismo número dobla el valor. Escalera del 1 al 6: 1.500. Tres parejas: 1.000.",
       "Tras apartar, puedes <b>plantarte</b> (te apuntas lo acumulado en el turno) o <b>tirar los dados que quedan</b> para sumar más.",
-      "Si en una tirada <b>no sale ningún dado que puntúe</b>, es un <b>«Farkle»</b>: pierdes todo lo acumulado en ese turno y pasa el turno.",
+      "Si en una tirada <b>no sale ningún dado que puntúe</b>, es un <b>fallo</b>: pierdes lo acumulado en ese turno y tienes que <b>pasar el turno</b> (sale un botón para hacerlo).",
       "Si puntúan los 6 dados, ¡vuelves a tirar los 6!",
       "Toca los dados que quieras apartar: se rodean de dorado y quedan bloqueados con un candado. Tienen que puntuar todos.",
     ],
@@ -104,7 +106,7 @@
       return App.turnos(ctx, {
         fichas: ["🎲", "🎲"],
         bot: (e, q) => botDiezmil(e, q, meta),
-        textoTurno: (e) => (e.fase === "tirar" ? "Te toca tirar" : "Aparta los dados que puntúan"),
+        textoTurno: (e) => (e.fase === "tirar" ? "Te toca tirar" : e.fase === "fallo" ? "Sin puntos: pasa el turno" : "Aparta los dados que puntúan"),
         puntos: (e) => e.tot,
         inicial: () => ({ turno: 0, np: ctx.jugadores.length, q: 0, tot: Array(ctx.jugadores.length).fill(0), dados: [], pts: 0, n: 6, fase: "tirar", farkle: false, nt: 0, ap: [] }),
         aplicar(e, mov, quien) {
@@ -114,8 +116,11 @@
             if (!Array.isArray(mov.d) || mov.d.length !== e.n) return;
             e.dados = mov.d.map((x) => Math.min(6, Math.max(1, x | 0))); e.nt++;
             e.farkle = false; e.banco = null;
-            if (!hayPuntos(e.dados)) { e.farkle = true; e.perdido = e.pts; e.pts = 0; e.n = 6; e.apF = e.ap || []; e.ap = []; e.fase = "tirar"; e.turno = (quien + 1) % e.np; }
+            // Fallo: ningún dado puntúa. Se pierde lo del turno y el jugador lo ve antes de pasar el turno
+            if (!hayPuntos(e.dados)) { e.farkle = true; e.perdido = e.pts; e.pts = 0; e.n = 6; e.apF = e.ap || []; e.ap = []; e.fase = "fallo"; }
             else e.fase = "elegir";
+          } else if (mov.a === "pasa" && e.fase === "fallo") {
+            e.fase = "tirar"; e.turno = (quien + 1) % e.np;
           } else if (mov.a === "guarda" && e.fase === "elegir") {
             const idx = [...new Set(mov.i)].filter((i) => i >= 0 && i < e.dados.length);
             if (!idx.length) return;
@@ -144,16 +149,21 @@
           if (!eligiendo) sel = new Set();
           const nueva = e.nt !== ultVisto; ultVisto = e.nt;
           const v = e.dados;
-          const msg = e.farkle ? `💥 ¡Farkle! ${api.esc(api.nombre(e.q))} pierde ${fmt(e.perdido || 0)} puntos` : e.banco ? `✅ ${api.esc(api.nombre(e.q))} se apunta ${fmt(e.banco)}` : e.cal && !v.length ? "🔥 ¡Los 6 dados puntúan! Tira otra vez los 6" : "";
-          el.innerHTML = `<div class="dz ${api.miTurno ? "" : "bloq"}">
+          const suyo = e.q === api.yo, quienF = api.esc(api.nombre(e.q));
+          const msg = e.farkle ? (suyo ? `💥 ¡Sin puntos! Ningún dado puntúa` : `💥 ${quienF}: ningún dado puntúa`) : e.banco ? (suyo ? `✅ Te apuntas ${fmt(e.banco)}` : `✅ ${quienF} se apunta ${fmt(e.banco)}`) : e.cal && !v.length ? "🔥 ¡Los 6 dados puntúan! Tira otra vez los 6" : "";
+          el.innerHTML = `<div class="dz ${api.miTurno ? "" : "bloq"} ${e.farkle ? "fallo" : ""}">
             <div class="dz-info"><div><small>En el turno</small><b id="dz-pts">${fmt(e.pts)}</b></div><div><small>Meta</small><b>${fmt(meta)}</b></div></div>
             <div class="dz-msg ${e.farkle ? "mal" : ""}" role="status">${msg}</div>
             <div class="dz-mesa marco-madera tapete" id="dz-mesa" role="group" aria-label="Dados">${mesaHTML(e, nueva)}</div>
             <div class="dz-acc" id="dz-acc"></div></div>`;
           const acc = el.querySelector("#dz-acc");
           const mesa = el.querySelector("#dz-mesa");
-          if (api.miTurno && e.fase === "tirar") {
-            acc.innerHTML = `<button class="btn grande tomate" id="dz-tira">🎲 Tirar ${e.n} dado${e.n > 1 ? "s" : ""}</button>${e.pts ? `<p class="lema">Llevas ${fmt(e.pts)} sin apuntar</p>` : ""}`;
+          const perdio = (e.perdido ? `pierde${suyo ? "s" : ""} los ${fmt(e.perdido)} puntos de este turno` : "");
+          if (api.miTurno && e.fase === "fallo") {
+            acc.innerHTML = `<p class="lema" role="status">${perdio ? "Mala suerte: " + perdio + "." : "Mala suerte: esta vez no sumas nada."}</p><button class="btn grande tomate" id="dz-pasa">Pasar el turno</button>`;
+            acc.querySelector("#dz-pasa").onclick = () => { api.sonido.toc(); api.jugar({ a: "pasa" }); };
+          } else if (api.miTurno && e.fase === "tirar") {
+            acc.innerHTML = `<button class="btn grande tomate" id="dz-tira">🎲 Tirar ${e.n} dado${e.n > 1 ? "s" : ""}</button>${e.pts ? `<p class="lema">Llevas ${fmt(e.pts)} sin apuntar</p>` : e.farkle && !suyo && e.perdido ? `<p class="lema">${quienF} ${perdio}.</p>` : ""}`;
             acc.querySelector("#dz-tira").onclick = () => {
               api.sonido.toc(); api.vibrar(25);
               api.jugar({ a: "tira", d: Array.from({ length: e.n }, () => 1 + Math.floor(Math.random() * 6)) });
@@ -178,7 +188,7 @@
             sg.onclick = () => { const i = [...sel]; sel = new Set(); api.sonido.bien(); api.jugar({ a: "guarda", i, banca: false }); };
             pl.onclick = () => { const i = [...sel]; sel = new Set(); api.sonido.bien(); api.vibrar(30); api.jugar({ a: "guarda", i, banca: true }); };
           } else {
-            acc.innerHTML = `<p class="lema">${e.fase === "elegir" ? "Está eligiendo qué dados aparta…" : `${api.esc(api.nombre(e.turno))} va a tirar…`}</p>`;
+            acc.innerHTML = `<p class="lema">${e.fase === "fallo" ? `${quienF} ${perdio ? perdio + " y " : ""}pasa el turno…` : e.fase === "elegir" ? "Está eligiendo qué dados aparta…" : `${api.esc(api.nombre(e.turno))} va a tirar…`}</p>`;
           }
         },
       });
