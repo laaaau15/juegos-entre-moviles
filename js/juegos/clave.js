@@ -10,31 +10,32 @@
   const INT = 7;
   const TECLAS = ["qwertyuiop", "asdfghjklñ", "zxcvbnm"];
   App.util.css("clave", `
-.cl{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+.cl{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;min-height:calc(100dvh - 92px);justify-content:space-evenly}
 .cl-prog{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
-.cl-p{background:rgba(255,255,255,.6);border-radius:12px;padding:3px 10px;font-weight:800;font-size:.76rem}
-.cl-tab{display:flex;flex-direction:column;gap:4px;background:rgba(255,255,255,.35);border-radius:16px;padding:8px}
-.cl-f{display:flex;gap:4px;align-items:center}
-.cl-l{width:40px;height:40px;border-radius:9px;background:linear-gradient(160deg,#fffaf0,#f0d9a6);box-shadow:inset 0 -3px 0 rgba(120,80,20,.25),0 2px 0 rgba(42,29,21,.35);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.4rem;color:var(--tinta)}
-.cl-l.m1{background:linear-gradient(160deg,#3fe0a0,#0f9c7a);color:#fff}
-.cl-l.m2{background:linear-gradient(160deg,#ffd966,#e09a00);color:var(--tinta)}
-.cl-l.m3{background:linear-gradient(160deg,#ff6b81,#d6293f);color:#fff}
+.cl-p{background:var(--marfil);color:var(--tinta);border-radius:12px;padding:3px 10px;font-weight:800;font-size:.76rem;box-shadow:0 2px 0 var(--canto)}
+.cl-tab{display:flex;flex-direction:column;gap:5px;width:100%;box-sizing:border-box;background:var(--marfil);border:6px solid var(--nogal);border-radius:16px;padding:6px;box-shadow:inset 0 0 0 2px var(--marco),0 5px 0 #3d2616,0 9px 16px rgba(42,29,21,.25)}
+.cl-f{display:grid;grid-template-columns:repeat(5,minmax(0,1.3fr)) repeat(3,minmax(0,1fr));gap:4px;align-items:stretch;justify-content:stretch}
+.cl-l{aspect-ratio:1;border-radius:9px;background:linear-gradient(160deg,#fffaf0,#e9cf9a);border:1.5px solid #b98f55;box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -4px 0 rgba(120,80,20,.28),0 2px 0 rgba(42,29,21,.4);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.45rem;color:var(--tinta)}
+.cl-l.m1{background:linear-gradient(160deg,#4b9a62,var(--tapete));color:#fff;border-color:var(--tapete-o)}
+.cl-l.m2{background:linear-gradient(160deg,#e3b36f,var(--miel));color:var(--tinta);border-color:var(--miel-o)}
+.cl-l.m3{background:linear-gradient(160deg,#d46a45,var(--terracota));color:#fff;border-color:var(--terracota-o)}
 .cl-l.t{cursor:pointer}
-.cl-l.v{background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 2px rgba(42,29,21,.45)}
-.cl-l.esc{background:#fff;box-shadow:0 0 0 3px #ffc93c}
-.cl-c{display:flex;gap:3px;margin-left:6px}
-.cl-c span{min-width:28px;height:40px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:1.05rem;color:#fff;line-height:1}
-.cl-c span small{font-size:.7rem;font-weight:700;opacity:.9;margin-top:1px}
-.cl-c .a{background:linear-gradient(160deg,#3fe0a0,#0f9c7a)}
-.cl-c .m{background:linear-gradient(160deg,#ffd966,#e09a00)}
-.cl-c .x{background:linear-gradient(160deg,#9a8fb0,#6f6488)}
+.cl-l.v{background:#efe6d6;border-color:var(--marco);box-shadow:inset 0 2px 3px rgba(42,29,21,.18)}
+.cl-l.esc{background:#fff;border-color:var(--miel-o);box-shadow:0 0 0 3px var(--miel)}
+.cl-c{display:contents}
+.cl-c span{min-width:0;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:1.2rem;color:#fff;line-height:1;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2),0 2px 0 rgba(42,29,21,.3)}
+.cl-c span small{font-size:.62rem;font-weight:700;margin-top:2px;letter-spacing:-.02em}
+.cl-c .a{background:var(--tapete)}
+.cl-c .m{background:var(--miel);color:var(--carbon)}
+.cl-c .x{background:#6f665c}
 .cl-info{text-align:center;font-weight:800;font-size:.95rem;color:var(--tinta);text-shadow:none;min-height:1.3em}
-.cl-teclado{display:flex;flex-direction:column;gap:5px;width:100%;align-items:center}
+.cl-teclado{display:flex;flex-direction:column;gap:7px;width:100%;align-items:center}
 .cl-teclado .r{display:flex;gap:4px;justify-content:center;width:100%}
-.cl-teclado button{flex:1;max-width:38px;min-width:30px;height:48px;border:0;border-radius:9px;background:#fff;box-shadow:0 3px 0 rgba(42,29,21,.25);font:inherit;font-weight:800;font-size:1.05rem;color:var(--tinta);cursor:pointer;padding:0}
-.cl-teclado button.ancha{max-width:none;flex:1.6;font-size:.78rem}
-.cl-teclado button.ok{background:#1fd1a5;color:var(--carbon)}
-.cl-teclado button.tach{opacity:.35}
+.cl-teclado button{flex:1;min-width:0;height:48px;border:1.5px solid var(--marco);border-radius:10px;background:var(--marfil);box-shadow:0 4px 0 var(--canto);font:inherit;font-weight:800;font-size:1.1rem;color:var(--tinta);cursor:pointer;padding:0}
+.cl-teclado button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--canto)}
+.cl-teclado button.ancha{flex:1.9;font-size:.8rem}
+.cl-teclado button.ok{background:var(--tapete);border-color:var(--tapete-o);box-shadow:0 4px 0 var(--tapete-o);color:#fff}
+.cl-teclado button.del{background:var(--terracota);border-color:var(--terracota-o);box-shadow:0 4px 0 var(--terracota-o);color:#fff}
 .cl-fin{position:fixed;left:0;right:0;bottom:0;padding:0 14px calc(14px + var(--sa-b));z-index:60;display:flex;justify-content:center;animation:subeFin .35s cubic-bezier(.2,1.3,.5,1)}
 .cl-fin .tarjeta{max-width:520px;width:100%;text-align:center;padding:14px 16px}
 .cl-fin .pal{font-size:1.8rem;font-weight:800;letter-spacing:.12em}
@@ -124,7 +125,7 @@
           ${!solo ? `<div class="cl-prog">${rivales.map((p) => `<span class="cl-p">${ctx.esc(p.nombre)}: ${S.fuera[p.id] && S.fin && S.fin.ganador !== p.id ? "sin intentos" : (S.prog[p.id] || 0) + "/" + INT}</span>`).join("")}</div>` : ""}
           <div class="cl-tab">${filas.join("")}</div>
           <div class="cl-info">${aviso || (fuera && !acabado ? "Te has quedado sin intentos. Esperando a los demás…" : acabado ? "" : `Intento ${Math.min(S.ints.length + 1, INT)} de ${INT}`)}</div>
-          <div class="cl-teclado">${TECLAS.map((f, r) => `<div class="r">${r === 2 ? `<button class="ancha ok" data-k="enter">Enviar</button>` : ""}${f.split("").map((l) => `<button data-k="${l}">${l.toUpperCase()}</button>`).join("")}${r === 2 ? `<button class="ancha" data-k="del">Borrar</button>` : ""}</div>`).join("")}</div>
+          <div class="cl-teclado">${TECLAS.map((f, r) => `<div class="r">${r === 2 ? `<button class="ancha ok" data-k="enter">Enviar</button>` : ""}${f.split("").map((l) => `<button data-k="${l}">${l.toUpperCase()}</button>`).join("")}${r === 2 ? `<button class="ancha del" data-k="del">Borrar</button>` : ""}</div>`).join("")}</div>
         </div>
         ${acabado ? `<div class="cl-fin"><div class="tarjeta col" style="gap:6px">
           <h2>${S.fin.ganador === yoId ? "¡Acertaste!" : S.fin.ganador ? `Gana ${ctx.esc(nombre(S.fin.ganador))}` : solo ? "Se acabaron los intentos" : "Nadie la acertó"}</h2>
