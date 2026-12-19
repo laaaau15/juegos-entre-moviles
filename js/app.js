@@ -521,9 +521,44 @@
     return { instalar, posible, refrescaBotones };
   })();
 
+  /* ---------- versión nueva ----------
+     Una app instalada (o una pestaña dejada abierta) no se recarga sola, y por eso se seguía viendo la web
+     vieja tras publicar cambios. Al volver a la app, y cada 10 min, se mira index.html sin caché: si el
+     número ?v= es otro, sale un botón «Actualizar» (no se recarga solo para no cortar una partida). */
+  function avisoVersion() {
+    const mia = (document.querySelector('link[href*="estilo.css?v="]') || {}).href;
+    const num = (t) => { const m = /estilo\.css\?v=(\d+)/.exec(t || ""); return m ? m[1] : null; };
+    const actual = num(mia);
+    if (!actual) return;
+    let avisado = false;
+    async function mira() {
+      if (avisado || !navigator.onLine) return;
+      try {
+        const r = await fetch("index.html?_=" + Date.now(), { cache: "no-store" });
+        const nueva = num(await r.text());
+        if (!nueva || nueva === actual) return;
+        avisado = true;
+        const b = document.createElement("button");
+        b.className = "btn tomate";
+        b.setAttribute("role", "status");
+        b.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;min-height:44px;padding:8px 18px;margin:0";
+        b.textContent = "Hay una versión nueva · Actualizar";
+        b.onclick = async () => {
+          try { const rg = await navigator.serviceWorker.getRegistration(); if (rg) await rg.update(); const ks = await caches.keys(); await Promise.all(ks.map((k) => caches.delete(k))); } catch (e) {}
+          location.reload();
+        };
+        document.body.appendChild(b);
+      } catch (e) {}
+    }
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") mira(); });
+    setInterval(mira, 600000);
+    setTimeout(mira, 4000);
+  }
+
   /* ---------- arranque ---------- */
   function arrancar() {
     if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+    avisoVersion();
     const q = Conexion.limpiarCodigo(new URLSearchParams(location.search).get("sala"));
     const y = yo();
     if (q.length === 4 && y.nombre) {
